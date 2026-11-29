@@ -7,6 +7,7 @@
 
 import Link from 'next/link'
 import type { ComponentPropsWithoutRef } from 'react'
+import { withBlogAttribution } from '@/lib/blog/attribution'
 
 export const mdxComponents = {
   h1: (props: ComponentPropsWithoutRef<'h1'>) => (
@@ -60,4 +61,13 @@ export const mdxComponents = {
   hr: (props: ComponentPropsWithoutRef<'hr'>) => (
     <hr className="my-8 border-neutral-200 dark:border-gray-700" {...props} />
   ),
+}
+
+/** mdxComponents for one post: assessment links carry blog attribution. */
+export function blogMdxComponents(postSlug: string) {
+  return {
+    ...mdxComponents,
+    a: ({ href = '#', ...props }: ComponentPropsWithoutRef<'a'>) =>
+      mdxComponents.a({ href: withBlogAttribution(href, postSlug), ...props }),
+  }
 }

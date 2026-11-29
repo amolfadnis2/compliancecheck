@@ -1,22 +1,100 @@
 /**
- * AssessmentCTA — conversion card linking a guide/article to the relevant
- * assessment. Pulls name + route + price from the assessment-meta single source
- * of truth so copy stays in sync with the product.
+ * AssessmentCTA — conversion block linking content (blog posts, topic hubs,
+ * state pages) to the relevant assessment. Name, route and price come from
+ * the assessment-meta single source of truth so copy stays in sync with the
+ * product.
+ *
+ * Variants:
+ *   - top:    slim one-line banner under the post intro
+ *   - inline: card placed mid-article
+ *   - end:    full card (what you get free, price, sample report)
+ *
+ * With a `postSlug`, the link goes to the landing page with
+ * `?src=blog&post=<postSlug>` (picked up by entry attribution, see
+ * @/lib/analytics/entry-source) and each click sends `blog_cta_clicked`.
  */
 
-import Link from 'next/link'
-import { type AssessmentType } from '@/lib/constants/assessment-types'
+import { type AssessmentType, ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { getAssessmentMeta, describeAssessment } from '@/lib/seo/assessment-meta'
 import { formatPrice } from '@/lib/constants/india'
 import { getSampleReportPath } from '@/lib/pdf/sample-report-paths'
+import { CtaLink } from './CtaLink'
 
-export function AssessmentCTA({ type }: { type: AssessmentType }) {
-  const d = describeAssessment(getAssessmentMeta(type))
+export type AssessmentCTAVariant = 'top' | 'inline' | 'end'
+
+/** "Check if your business complies with ___." */
+const COMPLIES_WITH: Record<AssessmentType, string> = {
+  [ASSESSMENT_TYPES.STATUTORY_HEALTH]: 'PF, ESI, Professional Tax, gratuity and bonus rules',
+  [ASSESSMENT_TYPES.LABOUR_CODE]: 'the new Labour Codes',
+  [ASSESSMENT_TYPES.DPDP]: 'the DPDP Act',
+  [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: "your state's Professional Tax, LWF and Shops Act rules",
+  [ASSESSMENT_TYPES.FOOD_BUSINESS]: 'FSSAI and restaurant licensing rules',
+  [ASSESSMENT_TYPES.POSH]: 'the POSH Act',
+  [ASSESSMENT_TYPES.AUTO_DEALER]: 'dealership compliance rules',
+}
+
+export function assessmentCtaHref(landingPath: string, postSlug?: string): string {
+  if (!postSlug) return landingPath
+  return `${landingPath}?${new URLSearchParams({ src: 'blog', post: postSlug }).toString()}`
+}
+
+interface AssessmentCTAProps {
+  assessment: AssessmentType
+  variant?: AssessmentCTAVariant
+  /** Blog post slug (or content id such as "guides-posh"). Enables attribution + click tracking. */
+  postSlug?: string
+}
+
+export function AssessmentCTA({ assessment, variant = 'end', postSlug }: AssessmentCTAProps) {
+  const meta = getAssessmentMeta(assessment)
+  const d = describeAssessment(meta)
+  const href = assessmentCtaHref(d.landingPath, postSlug)
+  const track = postSlug
+    ? { post_slug: postSlug, assessment_slug: meta.assessmentRoute, assessment_type: assessment, variant }
+    : undefined
   const priceLabel = d.isFree
     ? 'Free'
     : `Free summary - full report ${formatPrice(d.pricePaise / 100)}`
-  const samplePath = getSampleReportPath(type)
 
+  if (variant === 'top') {
+    return (
+      <CtaLink
+        href={href}
+        track={track}
+        className="my-6 flex flex-col gap-1 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-gray-800 hover:border-primary sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:text-gray-200"
+      >
+        <span>
+          <strong className="font-semibold text-gray-900 dark:text-gray-100">
+            Check if your business complies with {COMPLIES_WITH[assessment]}.
+          </strong>
+        </span>
+        <span className="shrink-0 font-semibold text-primary">Free summary in minutes →</span>
+      </CtaLink>
+    )
+  }
+
+  if (variant === 'inline') {
+    return (
+      <aside className="my-8 rounded-xl border border-neutral-200 bg-neutral-50 p-5 dark:border-gray-700 dark:bg-gray-800/60">
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Quick check</p>
+        <p className="mt-1 text-lg font-bold text-gray-900 dark:text-gray-100">
+          Does your business comply with {COMPLIES_WITH[assessment]}?
+        </p>
+        <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
+          Answer a few questions in the {d.name} and see your compliance score and top gaps for free.
+        </p>
+        <CtaLink
+          href={href}
+          track={track}
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
+        >
+          Start free assessment →
+        </CtaLink>
+      </aside>
+    )
+  }
+
+  const samplePath = getSampleReportPath(assessment)
   return (
     <div className="my-10 rounded-xl border border-primary/30 bg-primary/5 p-6">
       <p className="text-sm font-semibold uppercase tracking-wide text-primary">
@@ -24,13 +102,26 @@ export function AssessmentCTA({ type }: { type: AssessmentType }) {
       </p>
       <h3 className="mt-1 text-xl font-bold text-gray-900 dark:text-gray-100">{d.name}</h3>
       <p className="mt-2 text-gray-700 dark:text-gray-300">{d.blurb}</p>
+      <ul className="mt-3 space-y-1 text-sm text-gray-700 dark:text-gray-300">
+        <li>
+          <span className="font-semibold text-gray-900 dark:text-gray-100">Free:</span> your
+          compliance score and your top gaps
+        </li>
+        {!d.isFree && (
+          <li>
+            <span className="font-semibold text-gray-900 dark:text-gray-100">Full report:</span>{' '}
+            {formatPrice(d.pricePaise / 100)}, one-time - action plan, legal references, PDF
+          </li>
+        )}
+      </ul>
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <Link
-          href={d.landingPath}
-          className="rounded-md bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark"
+        <CtaLink
+          href={href}
+          track={track}
+          className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark"
         >
           Start free assessment →
-        </Link>
+        </CtaLink>
         <span className="text-sm text-gray-500 dark:text-gray-400">{priceLabel} · no subscription</span>
       </div>
       {samplePath && (

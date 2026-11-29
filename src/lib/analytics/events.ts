@@ -71,7 +71,7 @@ export interface BlogCtaClickedProps {
   post_slug: string;
   assessment_slug: string;
   assessment_type: AssessmentType;
-  variant: 'top' | 'inline' | 'end' | 'hub' | 'index';
+  variant: 'top' | 'inline' | 'end';
 }
 
 export interface AssessmentProgressProps {

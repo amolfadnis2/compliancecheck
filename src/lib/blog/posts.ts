@@ -11,7 +11,9 @@
  *   author: "ComplianceCheck Team"
  *   tags: ["labour-code", "compliance"]
  *   relatedAssessment: "labour_code"   # optional AssessmentType for the CTA
- *   related: ["other-post-slug"]        # optional; shown as "Also read"
+ *   related: ["other-post-slug"]        # optional; preferred in "Related guides"
+ *   seoTitle: "Shorter <title>"          # optional; defaults to title
+ *   seoDescription: "..."               # optional; defaults to description
  *   draft: false                        # optional; drafts are excluded
  *   ---
  */
@@ -35,6 +37,10 @@ export interface PostFrontmatter {
   tags?: string[]
   relatedAssessment?: AssessmentType
   related?: string[]
+  /** Optional <title> override (keep under ~45 chars so the " | ComplianceCheck" suffix fits in 60). */
+  seoTitle?: string
+  /** Optional meta description override (under 155 chars). The visible subtitle stays `description`. */
+  seoDescription?: string
   draft?: boolean
   faq?: FaqItem[]
 }
@@ -87,10 +93,11 @@ export function getPost(slug: string): Post | null {
 /**
  * Up to `limit` posts for the "Also read" block: the curated `related` slugs
  * first, then the posts sharing the most tags (newest first on ties), then the
- * most recent posts. Excludes the post itself.
+ * most recent posts. Excludes the post itself. `pool` (newest first) limits
+ * the candidates, e.g. to one topic cluster.
  */
-export function getRelatedPosts(post: PostMeta, limit = 4): PostMeta[] {
-  const all = getAllPosts().filter((p) => p.slug !== post.slug) // newest first
+export function getRelatedPosts(post: PostMeta, limit = 4, pool: PostMeta[] = getAllPosts()): PostMeta[] {
+  const all = pool.filter((p) => p.slug !== post.slug) // newest first
   const bySlug = new Map(all.map((p) => [p.slug, p]))
   const picked = (post.related ?? [])
     .map((slug) => bySlug.get(slug))
