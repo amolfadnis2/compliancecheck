@@ -220,6 +220,13 @@ analytics.reportDownloaded({ ... })
 
 The `analytics` object in `src/lib/analytics/tracking.ts` wraps every event with type-safe props and guards against PostHog not being loaded. Use it everywhere.
 
+**Observability conventions (2026-11-29):**
+- The browser sends to `/ingest` (reverse proxy in `next.config.mjs` → `us.i.posthog.com`) so ad-blockers don't drop events. Don't point `api_host` back at posthog.com.
+- **One distinct_id per person: the lower-cased email.** Call `analytics.identify(email, …)` (it normalises via `analyticsDistinctId`); never identify by Supabase user id (pass it as the `supabase_user_id` property) and never use `posthog.alias`. Server events use `serverDistinctId` in `@/lib/analytics/server`.
+- `payment_succeeded` is captured **server-side only** (verify / webhook / redeem-waiver). Don't add a browser copy — it double-counts revenue.
+- Server errors in API routes: `captureServerException(error, { route, ...non-PII ids })` from `@/lib/analytics/server` (also logs to console). Client errors are autocaptured (`capture_exceptions`); error boundaries call `posthog.captureException`.
+- Replays mask emails/phones via `maskPersonalText` (`@/lib/analytics/replay-mask`). Never put emails, phones or client company names in exception context or event properties.
+
 ---
 
 ## 11. Assessment Page Standards (from `ASSESSMENT_BASELINE_STANDARD.md`)

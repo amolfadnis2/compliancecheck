@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { isValidWebhookSignature } from '@/lib/payment/razorpay-signature'
-import { captureServerEvent } from '@/lib/analytics/server'
+import { captureServerEvent, captureServerException } from '@/lib/analytics/server'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { getAssessmentPartner, partnerEventProps } from '@/lib/partner/server'
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 
     if (lookupError) {
       // Let Razorpay retry on a transient DB error.
-      console.error('webhook: entitlement lookup failed', orderId, lookupError.message)
+      await captureServerException(lookupError, { route: 'payment/webhook', stage: 'entitlement_lookup', order_id: orderId })
       return NextResponse.json({ error: 'Lookup failed' }, { status: 500 })
     }
     if (!entitlement) {
@@ -128,7 +128,7 @@ export async function POST(request: Request) {
       .eq('razorpay_order_id', orderId)
 
     if (updateError) {
-      console.error('webhook: entitlement update failed', orderId, updateError.message)
+      await captureServerException(updateError, { route: 'payment/webhook', stage: 'entitlement_update', order_id: orderId })
       return NextResponse.json({ error: 'Update failed' }, { status: 500 })
     }
 
@@ -140,7 +140,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('webhook error:', error)
+    await captureServerException(error, { route: 'payment/webhook' })
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

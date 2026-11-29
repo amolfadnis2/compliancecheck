@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { ASSESSMENT_PRICES, isValidAssessmentType, type AssessmentType } from '@/lib/constants/assessment-types'
 import { assessmentTableFor } from '@/lib/payment/assessment-table'
-import { captureServerEvent } from '@/lib/analytics/server'
+import { captureServerEvent, captureServerException } from '@/lib/analytics/server'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
 import { getAssessmentPartner, partnerEntitlementColumns, partnerEventProps } from '@/lib/partner/server'
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
       )
 
     if (entitlementError) {
-      console.error('Entitlement upsert error:', entitlementError)
+      await captureServerException(entitlementError, { route: 'payment/redeem-waiver', stage: 'entitlement_upsert' })
       return NextResponse.json({ error: 'Failed to apply promo code' }, { status: 500 })
     }
 
@@ -127,7 +127,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, assessmentId })
   } catch (error) {
-    console.error('redeem-waiver error:', error)
+    await captureServerException(error, { route: 'payment/redeem-waiver' })
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
