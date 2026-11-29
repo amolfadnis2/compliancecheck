@@ -12,7 +12,7 @@ import { absoluteUrl, DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 export const metadata: Metadata = {
   title: 'Compliance Guides for Indian Businesses | ComplianceCheck',
   description:
-    'Plain-English guides on Indian compliance — Labour Codes 2025, the DPDP Act 2023, POSH, PF/ESI, GST and state-wise requirements. Written for founders and HR teams.',
+    'Plain-English guides to Indian compliance by topic: Labour Codes, DPDP Act, POSH, PF/ESI, payroll and state rules. Written for founders and HR teams.',
   alternates: { canonical: absoluteUrl('/blog') },
   openGraph: {
     ...DEFAULT_OPEN_GRAPH,

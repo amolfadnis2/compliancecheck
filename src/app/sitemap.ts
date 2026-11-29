@@ -7,6 +7,14 @@ import { SITE_URL } from '@/lib/seo/site'
 import { PAYROLL_RULES_LAST_REVIEWED } from '@/lib/calculators/payroll-statutory-calculator'
 import { GRATUITY_RULES_LAST_REVIEWED } from '@/lib/calculators/gratuity-calculator'
 import { loadEpfParams } from '@/lib/calculators/epf/params.server'
+import { CLUSTER_HUBS, getClusterPosts, hubPath } from '@/lib/blog/clusters'
+import { getPublishedPtStates } from '@/lib/content/professional-tax'
+import { getPublishedMinimumWageStates } from '@/lib/content/minimum-wage'
+
+/** Latest ISO date in a list (undefined when empty). */
+function latest(dates: (string | null | undefined)[]): string | undefined {
+  return dates.filter((d): d is string => !!d).sort().at(-1)
+}
 
 /**
  * Next.js 14 Dynamic Sitemap Generator (/sitemap.xml)
@@ -21,6 +29,7 @@ import { loadEpfParams } from '@/lib/calculators/epf/params.server'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // PF calculator: lastModified = when its statutory params were last verified.
   const epf = await loadEpfParams()
+  const posts = getAllPosts()
 
   // lastModified is only set where a real content date exists (blog frontmatter,
   // calculator rules review date). Never use the build time.
@@ -28,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1.0 },
     { url: `${SITE_URL}/how-it-works`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/for-professionals`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/blog`, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/blog`, lastModified: latest(posts.map((p) => p.lastReviewed ?? p.date)), changeFrequency: 'weekly', priority: 0.9 },
     // Calculators - high-traffic free tools
     { url: `${SITE_URL}/calculator/ctc`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/calculator/gratuity`, lastModified: GRATUITY_RULES_LAST_REVIEWED, changeFrequency: 'monthly', priority: 0.9 },
@@ -57,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   })
 
   // Blog posts.
-  const blogPages: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
+  const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: post.lastReviewed ?? post.date,
     changeFrequency: 'monthly',
@@ -76,10 +85,43 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
+  // Topic hubs: lastModified = the most recently reviewed post in the topic.
+  const hubPages: MetadataRoute.Sitemap = CLUSTER_HUBS.map((hub) => ({
+    url: `${SITE_URL}${hubPath(hub.key)}`,
+    lastModified: latest(getClusterPosts(hub.key).map((p) => p.lastReviewed ?? p.date)),
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  }))
+
+  // State data pages: verified + complete entries only (unverified states 404).
+  const pt = getPublishedPtStates()
+  const ptPages: MetadataRoute.Sitemap = pt.length === 0 ? [] : [
+    { url: `${SITE_URL}/professional-tax`, lastModified: latest(pt.map((e) => e.last_verified)), changeFrequency: 'monthly' as const, priority: 0.7 },
+    ...pt.map((e) => ({
+      url: `${SITE_URL}/professional-tax/${e.slug}`,
+      lastModified: e.last_verified ?? undefined,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ]
+  const mw = getPublishedMinimumWageStates()
+  const minimumWagePages: MetadataRoute.Sitemap = mw.length === 0 ? [] : [
+    { url: `${SITE_URL}/minimum-wage`, lastModified: latest(mw.map((e) => e.last_verified)), changeFrequency: 'monthly' as const, priority: 0.7 },
+    ...mw.map((e) => ({
+      url: `${SITE_URL}/minimum-wage/${e.slug}`,
+      lastModified: e.last_verified ?? undefined,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ]
+
   return [
     ...staticPages,
     ...assessmentPages,
     ...blogPages,
+    ...hubPages,
+    ...ptPages,
+    ...minimumWagePages,
     { url: `${SITE_URL}/guides`, changeFrequency: 'monthly', priority: 0.7 },
     ...stateGuidePages,
   ]

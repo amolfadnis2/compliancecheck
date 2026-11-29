@@ -90,3 +90,18 @@ describe('withBlogAttribution', () => {
     expect(withBlogAttribution('/assessment/posh?foo=1', 'x')).toBe('/assessment/posh?foo=1')
   })
 })
+
+describe('extractBodyFaq', () => {
+  it('reads in-body FAQ sections and only those', async () => {
+    const { extractBodyFaq, getPost } = await import('@/lib/blog/posts')
+    for (const slug of ['professional-tax-state-wise-guide', 'pf-esi-applicability-employer-guide', 'fssai-license-2026-food-business-guide']) {
+      const faq = extractBodyFaq(getPost(slug)!.content)
+      expect(faq.length, slug).toBeGreaterThanOrEqual(3)
+      for (const item of faq) {
+        expect(item.question.endsWith('?')).toBe(true)
+        expect(item.answer).not.toMatch(/\*\*|\]\(/)
+      }
+    }
+    expect(extractBodyFaq(getPost('posh-act-icc-requirements')!.content)).toEqual([])
+  })
+})

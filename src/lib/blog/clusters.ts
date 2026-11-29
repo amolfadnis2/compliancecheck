@@ -73,7 +73,7 @@ export const CLUSTER_HUBS: ClusterHub[] = [
   {
     key: 'state-compliance',
     name: 'State-wise compliance',
-    title: 'State-wise Compliance Guides',
+    title: 'State-by-State Rules: PT, LWF, Shops Act',
     description:
       'Guides to the rules that change by state: Professional Tax, Labour Welfare Fund, Shops & Establishment, minimum wages and multi-state hiring.',
     intro: [

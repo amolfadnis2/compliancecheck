@@ -81,6 +81,27 @@ export function getAllPostSlugs(): string[] {
   return getAllPosts().map((p) => p.slug)
 }
 
+/**
+ * FAQ pairs from an in-body "## Frequently asked questions" section written as
+ * `**Question?**` followed by the answer paragraph. Used for FAQPage JSON-LD
+ * on the few posts whose FAQ is in the body rather than in `faq` frontmatter.
+ */
+export function extractBodyFaq(content: string): FaqItem[] {
+  const match = content.match(/^## (?:Frequently asked questions|FAQs?)\s*$([\s\S]*?)(?=^## |^---\s*$|(?![\s\S]))/im)
+  if (!match) return []
+  const items: FaqItem[] = []
+  const re = /^\*\*(.+?\?)\*\*\s*\n([\s\S]+?)(?=\n\s*\n|$)/gm
+  for (const m of Array.from(match[1].matchAll(re))) {
+    const answer = m[2]
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // [text](url) -> text
+      .replace(/\*\*?([^*]+)\*\*?/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (answer) items.push({ question: m[1].trim(), answer })
+  }
+  return items
+}
+
 /** Full post by slug, or null if missing/draft. */
 export function getPost(slug: string): Post | null {
   const filename = `${slug}.mdx`

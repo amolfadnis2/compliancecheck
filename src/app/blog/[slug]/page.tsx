@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
-import { getPost, getAllPostSlugs } from '@/lib/blog/posts'
+import { getPost, getAllPostSlugs, extractBodyFaq } from '@/lib/blog/posts'
 import { getBlogCta } from '@/lib/blog/cta-map'
 import { getClusterRelatedPosts, getPostCluster, hubPath } from '@/lib/blog/clusters'
 import { remarkCtaSlots, TOP_SLOT, INLINE_SLOT } from '@/lib/blog/remark-cta-slots'
@@ -67,6 +67,8 @@ export default function BlogPostPage({ params }: Params) {
   const cta = getBlogCta(post.slug, post.relatedAssessment)
   const cluster = getPostCluster(post)
   const relatedPosts = getClusterRelatedPosts(post)
+  // FAQPage JSON-LD only from a real FAQ: frontmatter, else an in-body FAQ section.
+  const faqForSchema = post.faq && post.faq.length > 0 ? post.faq : extractBodyFaq(post.content)
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Guides', path: '/blog' },
@@ -88,10 +90,11 @@ export default function BlogPostPage({ params }: Params) {
           url: `/blog/${post.slug}`,
           datePublished: post.date,
           dateModified: post.lastReviewed,
+          image: `/blog/${post.slug}/opengraph-image`,
         })}
       />
       <JsonLd data={breadcrumbSchema(crumbs)} />
-      {post.faq && post.faq.length > 0 && <JsonLd data={faqSchema(post.faq)} />}
+      {faqForSchema.length > 0 && <JsonLd data={faqSchema(faqForSchema)} />}
 
       <article className="mx-auto max-w-3xl px-4 py-12">
         <Breadcrumbs items={crumbs} />
