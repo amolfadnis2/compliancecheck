@@ -4,6 +4,7 @@
  */
 
 import { ASSESSMENT_TYPES, type AssessmentType as BaseAssessmentType } from '@/lib/constants/assessment-types';
+import type { EntrySource } from './entry-source';
 
 // =============================================================================
 // ASSESSMENT TYPES - Re-export from single source of truth
@@ -46,11 +47,31 @@ export type IndustryType =
 
 export interface AssessmentStartedProps {
   assessment_type: AssessmentType;
+  /** Added automatically by trackAssessmentStarted (see entry-source.ts). */
+  assessment_slug?: string;
+  entry_source?: EntrySource;
+  referrer_path?: string;
+  post_slug?: string;
   organization_industry?: string;
   organization_size?: OrganizationSize;
   user_tier: UserTier;
   question_count: number;
   filtered_question_count?: number;
+}
+
+export interface AssessmentLandingViewProps {
+  assessment_type: AssessmentType;
+  assessment_slug: string;
+  entry_source: EntrySource;
+  referrer_path?: string;
+  post_slug?: string;
+}
+
+export interface BlogCtaClickedProps {
+  post_slug: string;
+  assessment_slug: string;
+  assessment_type: AssessmentType;
+  variant: 'top' | 'inline' | 'end' | 'hub' | 'index';
 }
 
 export interface AssessmentProgressProps {
@@ -287,7 +308,9 @@ export interface BrandedReportEmailedProps {
 
 export const ANALYTICS_EVENTS = {
   // Assessment lifecycle
+  ASSESSMENT_LANDING_VIEW: 'assessment_landing_view',
   ASSESSMENT_STARTED: 'assessment_started',
+  BLOG_CTA_CLICKED: 'blog_cta_clicked',
   ASSESSMENT_PROGRESS: 'assessment_progress',
   ASSESSMENT_ABANDONED: 'assessment_abandoned',
   ASSESSMENT_COMPLETED: 'assessment_completed',

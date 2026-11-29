@@ -4,6 +4,7 @@ import Link from 'next/link'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
+import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default function AutoDealerCompliancePage() {
   return (
     <div className={styles.page}>
       <LandingSchema type={ASSESSMENT_TYPES.AUTO_DEALER} />
+      <AssessmentLandingTracker type={ASSESSMENT_TYPES.AUTO_DEALER} />
       <nav className={styles.nav}>
         <div className={styles.container}>
           <div className={styles.navContent}>

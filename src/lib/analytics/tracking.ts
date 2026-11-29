@@ -7,6 +7,8 @@ import posthog from 'posthog-js';
 import {
   ANALYTICS_EVENTS,
   AssessmentStartedProps,
+  AssessmentLandingViewProps,
+  BlogCtaClickedProps,
   AssessmentProgressProps,
   AssessmentAbandonedProps,
   AssessmentCompletedProps,
@@ -41,6 +43,7 @@ import {
   UserTier,
   OrganizationSize,
 } from './events';
+import { getStartAttribution } from './entry-source';
 
 // =============================================================================
 // HELPER: Check if PostHog is initialized
@@ -101,7 +104,21 @@ export const setUserProperties = (properties: Partial<UserProperties>) => {
 // =============================================================================
 
 export const trackAssessmentStarted = (props: AssessmentStartedProps) => {
-  safeCapture(ANALYTICS_EVENTS.ASSESSMENT_STARTED, props);
+  // Enrich every start with assessment_slug + entry_source (+ referrer_path,
+  // post_slug) so the blog -> assessment funnel can be measured.
+  safeCapture(ANALYTICS_EVENTS.ASSESSMENT_STARTED, {
+    ...getStartAttribution(props.assessment_type),
+    ...props,
+  });
+};
+
+/** Fired once per landing-page load by <AssessmentLandingTracker>. */
+export const trackAssessmentLandingView = (props: AssessmentLandingViewProps) => {
+  safeCapture(ANALYTICS_EVENTS.ASSESSMENT_LANDING_VIEW, props);
+};
+
+export const trackBlogCtaClicked = (props: BlogCtaClickedProps) => {
+  safeCapture(ANALYTICS_EVENTS.BLOG_CTA_CLICKED, props);
 };
 
 export const trackAssessmentProgress = (props: AssessmentProgressProps) => {
@@ -308,7 +325,9 @@ export const analytics = {
   setUserProperties,
   
   // Assessment
+  assessmentLandingView: trackAssessmentLandingView,
   assessmentStarted: trackAssessmentStarted,
+  blogCtaClicked: trackBlogCtaClicked,
   assessmentProgress: trackAssessmentProgress,
   assessmentAbandoned: trackAssessmentAbandoned,
   assessmentCompleted: trackAssessmentCompleted,
