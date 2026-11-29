@@ -7,19 +7,33 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { identifyUser, resetUser } from '@/lib/analytics/tracking'
 import { pfBeforeSend } from '@/lib/analytics/pf-url-sanitizer'
+import { recordNavigation } from '@/lib/analytics/entry-source'
 import { applyConsentToPostHog, getConsent, useConsent } from '@/lib/consent'
+import { maskPersonalText } from '@/lib/analytics/replay-mask'
 
 // Initialize PostHog only on client side
 if (typeof window !== 'undefined') {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
-    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://app.posthog.com',
+    // Same-origin reverse proxy (next.config rewrites) so ad-blockers don't
+    // drop events. ui_host keeps toolbar / replay links pointing at PostHog.
+    api_host: '/ingest',
+    ui_host: 'https://us.posthog.com',
     capture_pageview: false,
     capture_pageleave: true,
+    // Error tracking: uncaught errors and unhandled rejections become
+    // $exception events. Error boundaries report via posthog.captureException.
+    capture_exceptions: true,
     // Session recording and surveys are switched on after the browser is idle
     // or the user first interacts (see DeferredFeatures). Pageviews and other
     // events are captured from init as before.
     disable_session_recording: true,
     disable_surveys: true,
+    // Replays never show emails or phone numbers, wherever they are rendered
+    // (results pages, "Report sent to …", partner bars). Inputs are already
+    // masked by the project's maskAllInputs setting.
+    session_recording: {
+      maskTextFn: maskPersonalText,
+    },
     // Strip PF calculator state (exact salary/balance) from URLs on every event.
     before_send: pfBeforeSend,
     // Cookie consent (@/lib/consent): until the visitor accepts, capture
@@ -68,6 +82,12 @@ function PostHogPageViewInner() {
   const searchParams = useSearchParams()
 
   useEffect(() => {
+    // Remember the previous in-site path for entry attribution: client-side
+    // navigation never updates document.referrer.
+    if (pathname) recordNavigation(pathname)
+  }, [pathname])
+
+  useEffect(() => {
     if (pathname) {
       let url = window.origin + pathname
       if (searchParams && searchParams.toString()) {
@@ -95,13 +115,13 @@ function AuthIdentifier() {
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
-        identifyUser(session.user.id, { email: session.user.email })
+        identifyUser(session.user.email ?? session.user.id, { email: session.user.email, supabase_user_id: session.user.id })
       }
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
-        identifyUser(session.user.id, { email: session.user.email })
+        identifyUser(session.user.email ?? session.user.id, { email: session.user.email, supabase_user_id: session.user.id })
       } else if (event === 'SIGNED_OUT') {
         resetUser()
       }

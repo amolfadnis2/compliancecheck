@@ -10,7 +10,7 @@ import { decodeState } from '@/lib/calculators/epf/url-state-schema'
 import { factsFrom, fmtDate, inr, ratePct } from '@/lib/calculators/epf/view'
 import { pfFaq } from '@/lib/calculators/epf/faq'
 import { createClient } from '@/lib/supabase/server'
-import { RelatedGuides } from '@/components/site/CalculatorGuide'
+import { PAYROLL_GUIDES_LINK, RelatedGuides } from '@/components/site/CalculatorGuide'
 import { PfCalculator } from './PfCalculator'
 import { PfCrossLinks } from './PfCrossLinks'
 
@@ -130,6 +130,7 @@ export default async function PfCalculatorPage({ searchParams }: { searchParams:
             'edli-vs-term-life-what-your-pf-already-covers',
             'ctc-vs-in-hand-salary-where-your-money-actually-goes',
           ]}
+          more={PAYROLL_GUIDES_LINK}
         />
 
         <p className="mt-10 text-sm text-gray-600 dark:text-gray-400">

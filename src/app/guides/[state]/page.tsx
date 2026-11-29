@@ -107,7 +107,7 @@ export default function StateGuidePage({ params }: Params) {
         <h2 className={sectionTitle}>Shops &amp; Establishment registration in {state}</h2>
         <p className={para}>{data.shopsEstablishment.note}</p>
 
-        <AssessmentCTA type={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} />
+        <AssessmentCTA assessment={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} postSlug={`guides-${params.state}`} />
 
         <p className="mt-6 text-sm italic text-gray-500 dark:text-gray-400">
           This guide is general information, not legal advice. Requirements depend on your

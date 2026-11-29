@@ -317,14 +317,21 @@ export default function POSHAssessmentPage() {
   // POSTHOG TRACKING
   // -------------------------------------------------------------------------
   
-  // Track assessment start
+  // Track assessment start — once per page load. (This used to sit in the
+  // abandonment effect below, whose dependencies change on every answer, so
+  // assessment_started re-fired after each question.)
+  const startTrackedRef = useRef(false)
   useEffect(() => {
+    if (startTrackedRef.current) return
+    startTrackedRef.current = true
     analytics.assessmentStarted({
       assessment_type: ASSESSMENT_TYPES.POSH,
       user_tier: 'free',
       question_count: ALL_POSH_QUESTIONS.length,
     })
+  }, [])
 
+  useEffect(() => {
     // Track abandonment on page leave
     const handleBeforeUnload = () => {
       if (phase !== 'results') {

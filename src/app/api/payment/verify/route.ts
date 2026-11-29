@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { isValidCheckoutSignature } from '@/lib/payment/razorpay-signature'
-import { captureServerEvent } from '@/lib/analytics/server'
+import { captureServerEvent, captureServerException } from '@/lib/analytics/server'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
       .eq('razorpay_order_id', razorpay_order_id)
 
     if (error) {
-      console.error('Entitlement update error:', error)
+      await captureServerException(error, { route: 'payment/verify', stage: 'entitlement_update', order_id: razorpay_order_id })
       return NextResponse.json({ error: 'Failed to record payment' }, { status: 500 })
     }
 
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, assessmentId })
   } catch (error) {
-    console.error('verify error:', error)
+    await captureServerException(error, { route: 'payment/verify' })
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

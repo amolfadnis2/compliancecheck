@@ -76,7 +76,10 @@ export default function CompliancePenaltyCalculatorPage() {
       <JsonLd data={faqSchema(FAQ_ITEMS)} />
       <PenaltyCalculatorClient />
       <div className="mx-auto max-w-3xl px-4 pb-12">
-        <RelatedGuides slugs={PENALTY_CALCULATOR_RELATED_SLUGS} />
+        <RelatedGuides
+          slugs={PENALTY_CALCULATOR_RELATED_SLUGS}
+          more={{ href: '/blog', label: 'Browse all compliance guides by topic' }}
+        />
       </div>
     </>
   )

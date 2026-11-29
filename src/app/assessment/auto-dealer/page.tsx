@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -78,9 +78,9 @@ export default function AutoDealerLandingPage() {
   // Analytics tracking
   // --------------------------------------------------------------------------
 
-  useEffect(() => {
-    analytics.trackEvent('assessment_landing_view', { assessment_type: ASSESSMENT_TYPES.AUTO_DEALER })
-  }, [])
+  // assessment_landing_view now fires on the landing page
+  // (/assessments/landing/auto-dealer-compliance) via <AssessmentLandingTracker>,
+  // like the other 6 assessments, so it is not sent again from the app page.
 
   // --------------------------------------------------------------------------
   // Handlers

@@ -48,3 +48,13 @@ export const DEFAULT_OPEN_GRAPH: NonNullable<Metadata['openGraph']> = {
     }
   ]
 }
+
+/**
+ * "<title> | ComplianceCheck" when that fits in 60 characters (what Google
+ * shows before truncating); otherwise the bare title, so the words that
+ * matter aren't cut off by the brand suffix.
+ */
+export function withSiteSuffix(title: string, max = 60): string {
+  const suffixed = `${title} | ${SITE_NAME}`
+  return suffixed.length <= max ? suffixed : title
+}

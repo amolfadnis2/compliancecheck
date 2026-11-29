@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
+import posthog from 'posthog-js'
 import { Button } from '@/components/ui/button'
 
 export default function ResultsError({
@@ -13,6 +14,11 @@ export default function ResultsError({
 }) {
   useEffect(() => {
     console.error('[results/error]', error)
+    try {
+      posthog.captureException(error, { boundary: 'results', digest: error.digest })
+    } catch {
+      /* analytics must never break the error page */
+    }
   }, [error])
 
   return (

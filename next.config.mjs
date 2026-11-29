@@ -16,8 +16,33 @@ const nextConfig = {
     config.resolve.alias['@'] = path.resolve(__dirname, 'src');
     return config;
   },
+  // PostHog reverse proxy: the browser sends analytics to our own domain
+  // (/ingest) so ad-blockers that block *.posthog.com don't drop events.
+  // PostHog's API uses trailing slashes (/e/, /decide/), so Next must not
+  // redirect them away.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      {
+        source: '/ingest/static/:path*',
+        destination: 'https://us-assets.i.posthog.com/static/:path*',
+      },
+      {
+        source: '/ingest/:path*',
+        destination: 'https://us.i.posthog.com/:path*',
+      },
+    ]
+  },
   async redirects() {
     return [
+      // skipTrailingSlashRedirect (above) turns off Next's built-in
+      // "/page/ -> /page" redirect site-wide; restore it for everything except
+      // the PostHog proxy so pages don't get duplicate trailing-slash URLs.
+      {
+        source: '/:path((?!ingest/).+)/',
+        destination: '/:path',
+        permanent: true,
+      },
       // Redirect orphan/duplicate landing page to canonical SEO landing page
       {
         source: '/assessment/Landing',

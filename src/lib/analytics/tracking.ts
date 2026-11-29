@@ -7,6 +7,8 @@ import posthog from 'posthog-js';
 import {
   ANALYTICS_EVENTS,
   AssessmentStartedProps,
+  AssessmentLandingViewProps,
+  BlogCtaClickedProps,
   AssessmentProgressProps,
   AssessmentAbandonedProps,
   AssessmentCompletedProps,
@@ -42,6 +44,7 @@ import {
   UserTier,
   OrganizationSize,
 } from './events';
+import { getStartAttribution } from './entry-source';
 
 // =============================================================================
 // HELPER: Check if PostHog is initialized
@@ -78,9 +81,20 @@ export interface UserProperties {
   [key: string]: unknown;
 }
 
+/**
+ * The one distinct_id for a person, browser and server alike: their
+ * lower-cased email. Checkout always has an email, so this is what lets the
+ * server-side payment events (src/lib/analytics/server.ts) join the browser
+ * funnel. Non-email ids (e.g. a Supabase user id with no email) pass through.
+ */
+export const analyticsDistinctId = (id: string): string => {
+  const v = id.trim();
+  return v.includes('@') ? v.toLowerCase() : v;
+};
+
 export const identifyUser = (userId: string, properties?: UserProperties) => {
-  if (isPostHogReady()) {
-    posthog.identify(userId, properties);
+  if (isPostHogReady() && userId) {
+    posthog.identify(analyticsDistinctId(userId), properties);
   }
 };
 
@@ -102,7 +116,21 @@ export const setUserProperties = (properties: Partial<UserProperties>) => {
 // =============================================================================
 
 export const trackAssessmentStarted = (props: AssessmentStartedProps) => {
-  safeCapture(ANALYTICS_EVENTS.ASSESSMENT_STARTED, props);
+  // Enrich every start with assessment_slug + entry_source (+ referrer_path,
+  // post_slug) so the blog -> assessment funnel can be measured.
+  safeCapture(ANALYTICS_EVENTS.ASSESSMENT_STARTED, {
+    ...getStartAttribution(props.assessment_type),
+    ...props,
+  });
+};
+
+/** Fired once per landing-page load by <AssessmentLandingTracker>. */
+export const trackAssessmentLandingView = (props: AssessmentLandingViewProps) => {
+  safeCapture(ANALYTICS_EVENTS.ASSESSMENT_LANDING_VIEW, props);
+};
+
+export const trackBlogCtaClicked = (props: BlogCtaClickedProps) => {
+  safeCapture(ANALYTICS_EVENTS.BLOG_CTA_CLICKED, props);
 };
 
 export const trackAssessmentProgress = (props: AssessmentProgressProps) => {
@@ -170,6 +198,11 @@ export const trackCheckoutAbandoned = (props: CheckoutAbandonedProps) => {
   safeCapture(ANALYTICS_EVENTS.CHECKOUT_ABANDONED, props);
 };
 
+/**
+ * Not called from the browser any more: payment_succeeded is captured once,
+ * server-side, by /api/payment/verify, /webhook and /redeem-waiver (the
+ * browser copy double-counted revenue). Kept for the typed API.
+ */
 export const trackPaymentSucceeded = (props: PaymentSucceededProps) => {
   safeCapture(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, {
     ...props,
@@ -313,7 +346,9 @@ export const analytics = {
   setUserProperties,
   
   // Assessment
+  assessmentLandingView: trackAssessmentLandingView,
   assessmentStarted: trackAssessmentStarted,
+  blogCtaClicked: trackBlogCtaClicked,
   assessmentProgress: trackAssessmentProgress,
   assessmentAbandoned: trackAssessmentAbandoned,
   assessmentCompleted: trackAssessmentCompleted,
