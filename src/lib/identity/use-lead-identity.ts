@@ -42,9 +42,9 @@ export function useLeadIdentity(): LeadIdentityState {
       const isVerified = !!profile?.email_verified_at
       setState({ user: session.user, profile, isLoading: false, isVerified })
 
-      identifyUser(session.user.id, {
-        email: profile?.email ?? undefined,
-        subscription_tier: undefined,
+      identifyUser(session.user.email ?? profile?.email ?? session.user.id, {
+        email: session.user.email ?? profile?.email ?? undefined,
+        supabase_user_id: session.user.id,
       })
     })
 
@@ -59,9 +59,9 @@ export function useLeadIdentity(): LeadIdentityState {
         const isVerified = !!profile?.email_verified_at
         setState({ user: session.user, profile, isLoading: false, isVerified })
 
-        identifyUser(session.user.id, {
-          email: profile?.email ?? undefined,
-          subscription_tier: undefined,
+        identifyUser(session.user.email ?? profile?.email ?? session.user.id, {
+          email: session.user.email ?? profile?.email ?? undefined,
+          supabase_user_id: session.user.id,
         })
       }
     )

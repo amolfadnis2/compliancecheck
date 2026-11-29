@@ -80,9 +80,20 @@ export interface UserProperties {
   [key: string]: unknown;
 }
 
+/**
+ * The one distinct_id for a person, browser and server alike: their
+ * lower-cased email. Checkout always has an email, so this is what lets the
+ * server-side payment events (src/lib/analytics/server.ts) join the browser
+ * funnel. Non-email ids (e.g. a Supabase user id with no email) pass through.
+ */
+export const analyticsDistinctId = (id: string): string => {
+  const v = id.trim();
+  return v.includes('@') ? v.toLowerCase() : v;
+};
+
 export const identifyUser = (userId: string, properties?: UserProperties) => {
-  if (isPostHogReady()) {
-    posthog.identify(userId, properties);
+  if (isPostHogReady() && userId) {
+    posthog.identify(analyticsDistinctId(userId), properties);
   }
 };
 
@@ -186,6 +197,11 @@ export const trackCheckoutAbandoned = (props: CheckoutAbandonedProps) => {
   safeCapture(ANALYTICS_EVENTS.CHECKOUT_ABANDONED, props);
 };
 
+/**
+ * Not called from the browser any more: payment_succeeded is captured once,
+ * server-side, by /api/payment/verify, /webhook and /redeem-waiver (the
+ * browser copy double-counted revenue). Kept for the typed API.
+ */
 export const trackPaymentSucceeded = (props: PaymentSucceededProps) => {
   safeCapture(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, {
     ...props,

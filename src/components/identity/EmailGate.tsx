@@ -12,7 +12,6 @@ import { sendOtp, verifyOtp } from '@/lib/identity/verify-otp'
 import { appendSource } from '@/lib/identity/update-profile'
 import { updateProfile } from '@/lib/identity/update-profile'
 import { logEvent } from '@/lib/identity/log-event'
-import posthog from 'posthog-js'
 import { analytics } from '@/lib/analytics/tracking'
 import type { User } from '@/lib/identity/types'
 
@@ -120,8 +119,8 @@ export function EmailGate({
       const verifiedUser = await verifyOtp(email.trim(), code)
       if (!verifiedUser) throw new Error('INVALID_OR_EXPIRED')
 
-      // PostHog alias to link pre-verification anonymous session
-      posthog.alias(verifiedUser.id)
+      // Link the pre-verification anonymous session to the email-keyed person
+      analytics.identify(email.trim(), { email: email.trim(), supabase_user_id: verifiedUser.id })
 
       // Record source, consents, and event
       await Promise.all([

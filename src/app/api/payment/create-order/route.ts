@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { captureServerException } from '@/lib/analytics/server'
 import Razorpay from 'razorpay'
 import { createClient } from '@supabase/supabase-js'
 import { ASSESSMENT_PRICES, isValidAssessmentType, type AssessmentType } from '@/lib/constants/assessment-types'
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
       keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
     })
   } catch (error) {
-    console.error('create-order error:', error)
+    await captureServerException(error, { route: 'payment/create-order' })
     return NextResponse.json({ error: 'Failed to create order' }, { status: 500 })
   }
 }

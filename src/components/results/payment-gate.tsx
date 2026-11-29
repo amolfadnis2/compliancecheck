@@ -133,6 +133,9 @@ export function PaymentGate({
 
     if (!validateContact()) return
 
+    // Key the browser session to the buyer's email so it joins the
+    // server-side payment_succeeded event (same distinct_id).
+    analytics.identify(email, { email })
     analytics.checkoutStarted(funnel)
 
     setLoading(true)
@@ -181,7 +184,6 @@ export function PaymentGate({
               }),
             })
             if (verifyRes.ok) {
-              analytics.paymentSucceeded({ ...funnel, payment_method: 'razorpay', source: 'client' })
               trackGoogleAdsPurchase({ valueInr: priceINR, transactionId: response.razorpay_payment_id })
               onPaid()
             } else {
@@ -221,6 +223,7 @@ export function PaymentGate({
       return
     }
 
+    analytics.identify(email, { email })
     setLoading(true)
     setError(null)
 
@@ -235,7 +238,6 @@ export function PaymentGate({
       if (!res.ok) throw new Error(data.error || 'Invalid promo code')
 
       analytics.promoRedeemed({ ...funnel, succeeded: true })
-      analytics.paymentSucceeded({ ...funnel, payment_method: 'waiver', source: 'client' })
       onPaid()
     } catch (err) {
       analytics.promoRedeemed({ ...funnel, succeeded: false, error: err instanceof Error ? err.message : undefined })
