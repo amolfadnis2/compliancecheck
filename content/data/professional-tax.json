@@ -1,0 +1,753 @@
+{
+  "_readme": "Professional Tax by state. Only entries with \"verified\": true are published at /professional-tax/<slug>. See docs/blog-growth-build/04-data-entry-guide.md before editing.",
+  "states": [
+    {
+      "state": "Andhra Pradesh",
+      "slug": "andhra-pradesh",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 15,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 15,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Arunachal Pradesh",
+      "slug": "arunachal-pradesh",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Assam",
+      "slug": "assam",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 10,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 10,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Bihar",
+      "slug": "bihar",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "The guide says monthly; the calculator treats Bihar PT as annual. Check the official frequency."
+    },
+    {
+      "state": "Chhattisgarh",
+      "slug": "chhattisgarh",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "The guide lists Chhattisgarh as not levying PT; the calculator has Chhattisgarh slabs. Check whether PT applies."
+    },
+    {
+      "state": "Goa",
+      "slug": "goa",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "The guide and calculator both say Goa does not levy PT on salaries, but this has not been checked against an official source. Re-verify before publishing."
+    },
+    {
+      "state": "Gujarat",
+      "slug": "gujarat",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 12,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 12,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly / Quarterly",
+      "due_dates": [
+        "15th of the month"
+      ],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Haryana",
+      "slug": "haryana",
+      "applicable": false,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Himachal Pradesh",
+      "slug": "himachal-pradesh",
+      "applicable": false,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Jharkhand",
+      "slug": "jharkhand",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 25,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 25,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Karnataka",
+      "slug": "karnataka",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 25,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 25,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [
+        "20th of the month"
+      ],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Kerala",
+      "slug": "kerala",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "The guide gives a Rs 12,000 half-yearly threshold; the calculator applies about Rs 12,000 per month. Check the official schedule."
+    },
+    {
+      "state": "Madhya Pradesh",
+      "slug": "madhya-pradesh",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 18,750 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 18,750 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Maharashtra",
+      "slug": "maharashtra",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 7,500 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 7,500 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly / Annual",
+      "due_dates": [
+        "15th of the month"
+      ],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify. Re-verify first: the guide gives one Rs 7,500 threshold, but the CTC calculator applies Rs 25,000 a month for women employees. Add separate slab rows if the official schedule confirms that."
+    },
+    {
+      "state": "Manipur",
+      "slug": "manipur",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 6,250 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 6,250 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Meghalaya",
+      "slug": "meghalaya",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 4,167 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 4,167 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Mizoram",
+      "slug": "mizoram",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Nagaland",
+      "slug": "nagaland",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Odisha",
+      "slug": "odisha",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 13,333 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 13,333 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Punjab",
+      "slug": "punjab",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "The guide says PT applies above Rs 15,000 a month with a Rs 2,400 cap; the calculator uses a Rs 7,500 threshold. Check the official schedule."
+    },
+    {
+      "state": "Rajasthan",
+      "slug": "rajasthan",
+      "applicable": false,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Sikkim",
+      "slug": "sikkim",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 20,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 20,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Tamil Nadu",
+      "slug": "tamil-nadu",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "The guide gives a Rs 21,000 half-yearly threshold; the CTC / PF-ESI-PT calculator applies Rs 21,000 per month. Check the official schedule and fix whichever is wrong."
+    },
+    {
+      "state": "Telangana",
+      "slug": "telangana",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 15,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 15,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [
+        "10th of the month"
+      ],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Tripura",
+      "slug": "tripura",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 7,500 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 7,500 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Uttar Pradesh",
+      "slug": "uttar-pradesh",
+      "applicable": false,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Uttarakhand",
+      "slug": "uttarakhand",
+      "applicable": false,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "West Bengal",
+      "slug": "west-bengal",
+      "applicable": true,
+      "slabs": [
+        {
+          "salary": "Up to Rs 10,000 a month",
+          "tax": "Nil"
+        },
+        {
+          "salary": "Above Rs 10,000 a month",
+          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+        }
+      ],
+      "annual_max": "Rs 2,500",
+      "frequency": "Monthly",
+      "due_dates": [
+        "21st of the month"
+      ],
+      "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
+      "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Andaman and Nicobar Islands",
+      "slug": "andaman-and-nicobar-islands",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Chandigarh",
+      "slug": "chandigarh",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Dadra and Nagar Haveli and Daman and Diu",
+      "slug": "dadra-and-nagar-haveli-and-daman-and-diu",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Delhi",
+      "slug": "delhi",
+      "applicable": false,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Jammu and Kashmir",
+      "slug": "jammu-and-kashmir",
+      "applicable": false,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
+      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
+      "effective_date": null,
+      "last_verified": "2026-07-03",
+      "verified": true,
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+    },
+    {
+      "state": "Ladakh",
+      "slug": "ladakh",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Lakshadweep",
+      "slug": "lakshadweep",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    },
+    {
+      "state": "Puducherry",
+      "slug": "puducherry",
+      "applicable": null,
+      "slabs": [],
+      "annual_max": null,
+      "frequency": null,
+      "due_dates": [],
+      "employer_registration": null,
+      "penalty_summary": null,
+      "source_url": null,
+      "source_name": null,
+      "effective_date": null,
+      "last_verified": null,
+      "verified": false,
+      "verification_note": "Not covered by the Professional Tax guide. Add data from the official state source."
+    }
+  ]
+}

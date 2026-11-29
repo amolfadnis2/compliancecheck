@@ -3,14 +3,18 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
-import { getPost, getAllPostSlugs, getRelatedPosts } from '@/lib/blog/posts'
-import { mdxComponents } from '@/components/blog/mdx-components'
+import { getPost, getAllPostSlugs, extractBodyFaq } from '@/lib/blog/posts'
+import { getBlogCta } from '@/lib/blog/cta-map'
+import { getClusterRelatedPosts, getPostCluster, hubPath } from '@/lib/blog/clusters'
+import { remarkCtaSlots, TOP_SLOT, INLINE_SLOT } from '@/lib/blog/remark-cta-slots'
+import { blogMdxComponents } from '@/components/blog/mdx-components'
+import { Breadcrumbs, CalculatorCard, PostCardGrid } from '@/components/blog/BlogBlocks'
 import { ContentShell } from '@/components/site/ContentShell'
 import { ShareButtons } from '@/components/site/ShareButtons'
 import { AssessmentCTA } from '@/components/site/AssessmentCTA'
 import { JsonLd } from '@/lib/seo/JsonLd'
 import { articleSchema, breadcrumbSchema, faqSchema } from '@/lib/seo/schema'
-import { AUTHOR_BIO_PATH, AUTHOR_NAME, absoluteUrl } from '@/lib/seo/site'
+import { AUTHOR_BIO_PATH, AUTHOR_NAME, absoluteUrl, withSiteSuffix } from '@/lib/seo/site'
 
 interface Params {
   params: { slug: string }
@@ -24,13 +28,14 @@ export function generateMetadata({ params }: Params): Metadata {
   const post = getPost(params.slug)
   if (!post) return {}
   const url = absoluteUrl(`/blog/${post.slug}`)
+  const description = post.seoDescription ?? post.description
   return {
-    title: `${post.title} | ComplianceCheck`,
-    description: post.description,
+    title: withSiteSuffix(post.seoTitle ?? post.title),
+    description,
     alternates: { canonical: url },
     openGraph: {
       title: post.title,
-      description: post.description,
+      description,
       url,
       siteName: 'ComplianceCheck',
       locale: 'en_IN',
@@ -41,7 +46,7 @@ export function generateMetadata({ params }: Params): Metadata {
     twitter: {
       card: 'summary_large_image',
       title: post.title,
-      description: post.description,
+      description,
     },
   }
 }
@@ -59,7 +64,22 @@ export default function BlogPostPage({ params }: Params) {
   if (!post) notFound()
 
   const url = absoluteUrl(`/blog/${post.slug}`)
-  const relatedPosts = getRelatedPosts(post)
+  const cta = getBlogCta(post.slug, post.relatedAssessment)
+  const cluster = getPostCluster(post)
+  const relatedPosts = getClusterRelatedPosts(post)
+  // FAQPage JSON-LD only from a real FAQ: frontmatter, else an in-body FAQ section.
+  const faqForSchema = post.faq && post.faq.length > 0 ? post.faq : extractBodyFaq(post.content)
+  const crumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/blog' },
+    { name: cluster.name, path: hubPath(cluster.key) },
+    { name: post.title, path: `/blog/${post.slug}` },
+  ]
+  const components = {
+    ...blogMdxComponents(post.slug),
+    [TOP_SLOT]: () => <AssessmentCTA assessment={cta.assessment} variant="top" postSlug={post.slug} />,
+    [INLINE_SLOT]: () => <AssessmentCTA assessment={cta.assessment} variant="inline" postSlug={post.slug} />,
+  }
 
   return (
     <ContentShell>
@@ -70,18 +90,14 @@ export default function BlogPostPage({ params }: Params) {
           url: `/blog/${post.slug}`,
           datePublished: post.date,
           dateModified: post.lastReviewed,
+          image: `/blog/${post.slug}/opengraph-image`,
         })}
       />
-      <JsonLd
-        data={breadcrumbSchema([
-          { name: 'Home', path: '/' },
-          { name: 'Guides', path: '/blog' },
-          { name: post.title, path: `/blog/${post.slug}` },
-        ])}
-      />
-      {post.faq && post.faq.length > 0 && <JsonLd data={faqSchema(post.faq)} />}
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      {faqForSchema.length > 0 && <JsonLd data={faqSchema(faqForSchema)} />}
 
       <article className="mx-auto max-w-3xl px-4 py-12">
+        <Breadcrumbs items={crumbs} />
         <header className="mb-8">
           <h1 className="text-4xl font-bold leading-tight text-gray-900 dark:text-gray-100">
             {post.title}
@@ -96,7 +112,7 @@ export default function BlogPostPage({ params }: Params) {
             {post.lastReviewed && post.lastReviewed !== post.date && (
               <>
                 <span>·</span>
-                <span>Reviewed {formatDate(post.lastReviewed)}</span>
+                <span>Last updated {formatDate(post.lastReviewed)}</span>
               </>
             )}
           </div>
@@ -105,8 +121,8 @@ export default function BlogPostPage({ params }: Params) {
         <div>
           <MDXRemote
             source={post.content}
-            components={mdxComponents}
-            options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+            components={components}
+            options={{ mdxOptions: { remarkPlugins: [remarkGfm, remarkCtaSlots] } }}
           />
         </div>
 
@@ -126,30 +142,25 @@ export default function BlogPostPage({ params }: Params) {
           </section>
         )}
 
-        {post.relatedAssessment && <AssessmentCTA type={post.relatedAssessment} />}
+        <AssessmentCTA assessment={cta.assessment} variant="end" postSlug={post.slug} />
+
+        {cta.calculator && (
+          <div className="my-8 max-w-md">
+            <CalculatorCard calculator={cta.calculator} />
+          </div>
+        )}
 
         {relatedPosts.length > 0 && (
-          <section className="mt-10" aria-labelledby="also-read">
-            <h2 id="also-read" className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">
-              Also read
+          <section className="mt-10" aria-labelledby="related-guides">
+            <h2 id="related-guides" className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">
+              Related guides
             </h2>
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {relatedPosts.map((related) => (
-                <li key={related.slug}>
-                  <Link
-                    href={`/blog/${related.slug}`}
-                    className="group block h-full rounded-lg border border-neutral-200 dark:border-gray-800 p-4 hover:border-primary"
-                  >
-                    <h3 className="font-semibold leading-snug text-gray-900 dark:text-gray-100 group-hover:text-primary">
-                      {related.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-3 text-sm text-gray-600 dark:text-gray-400">
-                      {related.description}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <PostCardGrid posts={relatedPosts} />
+            <p className="mt-4 text-sm">
+              <Link href={hubPath(cluster.key)} className="font-medium text-primary hover:underline">
+                All {cluster.name} guides →
+              </Link>
+            </p>
           </section>
         )}
 

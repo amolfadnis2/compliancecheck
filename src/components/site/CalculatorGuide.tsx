@@ -14,8 +14,8 @@ import { getCalculatorGuide, type CalculatorGuideId } from '@/lib/calculators/gu
 const sectionTitle = 'mt-10 mb-3 text-2xl font-bold text-gray-900 dark:text-gray-100'
 const para = 'leading-7 text-gray-700 dark:text-gray-300'
 
-/** Links to existing blog posts; slugs that don't resolve are skipped. */
-export function RelatedGuides({ slugs }: { slugs: string[] }) {
+/** Links to existing blog posts; slugs that don't resolve are skipped. `more` adds a link to the topic hub. */
+export function RelatedGuides({ slugs, more }: { slugs: string[]; more?: { href: string; label: string } }) {
   const posts = slugs.map((slug) => getPost(slug)).filter((p): p is Post => p !== null)
   if (posts.length === 0) return null
 
@@ -32,9 +32,19 @@ export function RelatedGuides({ slugs }: { slugs: string[] }) {
           </li>
         ))}
       </ul>
+      {more && (
+        <p className="mt-4 text-sm">
+          <Link href={more.href} className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+            {more.label} →
+          </Link>
+        </p>
+      )}
     </section>
   )
 }
+
+/** Topic hub each calculator links back to. */
+export const PAYROLL_GUIDES_LINK = { href: '/guides/payroll-pf-esi', label: 'All payroll, PF & ESI guides' }
 
 export function CalculatorGuide({ id }: { id: CalculatorGuideId }) {
   const guide = getCalculatorGuide(id)
@@ -103,7 +113,7 @@ export function CalculatorGuide({ id }: { id: CalculatorGuideId }) {
           </section>
         )}
 
-        <RelatedGuides slugs={guide.relatedSlugs} />
+        <RelatedGuides slugs={guide.relatedSlugs} more={PAYROLL_GUIDES_LINK} />
       </div>
     </div>
   )

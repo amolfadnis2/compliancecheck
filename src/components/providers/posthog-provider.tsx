@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { identifyUser, resetUser } from '@/lib/analytics/tracking'
 import { pfBeforeSend } from '@/lib/analytics/pf-url-sanitizer'
+import { recordNavigation } from '@/lib/analytics/entry-source'
 import { applyConsentToPostHog, getConsent, useConsent } from '@/lib/consent'
 
 // Initialize PostHog only on client side
@@ -66,6 +67,12 @@ function DeferredFeatures() {
 function PostHogPageViewInner() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
+
+  useEffect(() => {
+    // Remember the previous in-site path for entry attribution: client-side
+    // navigation never updates document.referrer.
+    if (pathname) recordNavigation(pathname)
+  }, [pathname])
 
   useEffect(() => {
     if (pathname) {

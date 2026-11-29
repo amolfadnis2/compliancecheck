@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getAllStateSlugs, getStateBySlug } from '@/lib/content/state-compliance'
+import { CLUSTER_HUBS, hubPath } from '@/lib/blog/clusters'
 import { ContentShell } from '@/components/site/ContentShell'
 import { JsonLd } from '@/lib/seo/JsonLd'
 import { breadcrumbSchema } from '@/lib/seo/schema'
@@ -49,6 +50,25 @@ export default function GuidesIndexPage() {
           </p>
         </header>
 
+        <section aria-labelledby="topic-guides" className="mb-10">
+          <h2 id="topic-guides" className="mb-3 text-xl font-bold text-gray-900 dark:text-gray-100">
+            Guides by topic
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {CLUSTER_HUBS.map((hub) => (
+              <li key={hub.key}>
+                <Link
+                  href={hubPath(hub.key)}
+                  className="inline-block rounded-full border border-neutral-200 px-3 py-1 text-sm text-gray-800 hover:border-primary hover:text-primary dark:border-gray-800 dark:text-gray-200"
+                >
+                  {hub.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <h2 className="mb-3 text-xl font-bold text-gray-900 dark:text-gray-100">Guides by state</h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {states.map((s) => (
             <li key={s.slug}>
