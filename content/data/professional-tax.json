@@ -306,7 +306,7 @@
       "effective_date": null,
       "last_verified": "2026-07-03",
       "verified": true,
-      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify. Re-verify first: the guide gives one Rs 7,500 threshold, but the CTC calculator applies Rs 25,000 a month for women employees. Add separate slab rows if the official schedule confirms that."
     },
     {
       "state": "Manipur",

@@ -77,7 +77,7 @@ export default function ProfessionalTaxStatePage({ params }: Params) {
           <>
             <p className={para}>
               {e.state} levies Professional Tax (PT). Employers deduct it from salaries and deposit
-              it with the state{above ? <>; it applies to monthly salaries above {above}</> : null}, and
+              it with the state{above ? <>; it applies to salaries above {above}</> : null}, and
               the total per person is capped at {e.annual_max} a year.
             </p>
 

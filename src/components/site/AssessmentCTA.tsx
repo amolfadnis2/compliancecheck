@@ -81,7 +81,7 @@ export function AssessmentCTA({ assessment, variant = 'end', postSlug }: Assessm
           Does your business comply with {COMPLIES_WITH[assessment]}?
         </p>
         <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
-          Answer a few questions in the {d.name} and see your compliance score and top gaps for free.
+          Answer a few questions and see your compliance score and top gaps for free.
         </p>
         <CtaLink
           href={href}
