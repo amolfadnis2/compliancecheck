@@ -7,6 +7,7 @@ import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
 import { getAssessmentPartner, partnerEntitlementColumns, partnerEventProps } from '@/lib/partner/server'
 import { normaliseEmail } from '@/lib/persistence/legacy-user'
+import { recordOrder } from '@/lib/payment/orders'
 
 export async function POST(request: Request) {
   try {
@@ -103,6 +104,11 @@ export async function POST(request: Request) {
       await captureServerException(entitlementError, { route: 'payment/redeem-waiver', stage: 'entitlement_upsert' })
       return NextResponse.json({ error: 'Failed to apply promo code' }, { status: 500 })
     }
+
+    await recordOrder(supabase, {
+      assessmentId, assessmentType: assessmentType as AssessmentType, amountPaise: 0, email, partner,
+      status: 'waived', paymentMethod: 'waiver', promoCode: normalizedCode,
+    }, 'payment/redeem-waiver')
 
     // Increment usage count and write audit row (best-effort — non-fatal)
     await Promise.allSettled([
