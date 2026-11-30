@@ -7,6 +7,7 @@ import { normaliseEmail } from '@/lib/persistence/legacy-user'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+import { recordFromRow } from '@/lib/persistence/answers-findings'
 
 const ROUTE = 'assessment/posh-submit'
 
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await getSupabase()
       .from('posh_assessments')
       .insert([assessmentData])
-      .select('id')
+      .select()
       .single()
 
     if (error) {
@@ -125,6 +126,8 @@ export async function POST(request: NextRequest) {
         message: 'Results saved locally. Database sync pending.',
       })
     }
+
+    await recordFromRow(getSupabase(), data, { table: 'posh_assessments', type: ASSESSMENT_TYPES.POSH, route: ROUTE })
 
     // Send email notification (optional)
     if (companyDetails.email) {

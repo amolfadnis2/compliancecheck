@@ -13,6 +13,7 @@ import {
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
+import { recordFromRow } from '@/lib/persistence/answers-findings'
 
 // Initialize Supabase with service role for admin operations
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -141,6 +142,8 @@ export async function POST(request: NextRequest) {
           message: 'Assessment calculated (database save failed)',
         })
       }
+
+      await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.LABOUR_CODE, route: ROUTE })
 
       return NextResponse.json({
         success: true,

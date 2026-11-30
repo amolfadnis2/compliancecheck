@@ -12,6 +12,7 @@ import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
+import { recordFromRow } from '@/lib/persistence/answers-findings'
 
 const ROUTE = 'assessment/dpdp-submit'
 
@@ -146,7 +147,10 @@ export async function POST(req: NextRequest) {
         .single()
 
       if (error) throw error
-      if (data) assessmentId = data.id
+      if (data) {
+        assessmentId = data.id
+        await recordFromRow(supabase, data, { table: 'assessments', type: ASSESSMENT_TYPES.DPDP, route: ROUTE })
+      }
     } catch (dbError) {
       void captureServerException(dbError, { route: ROUTE, step: 'assessments_insert' })
       // Continue with local ID - results will use localStorage

@@ -7,6 +7,7 @@ import { upsertLegacyUser } from '@/lib/persistence/legacy-user';
 import { captureServerException } from '@/lib/analytics/server';
 import { resolveContactAndOrg } from '@/lib/persistence/identity';
 import { submissionMeta } from '@/lib/persistence/acquisition';
+import { recordFromRow } from '@/lib/persistence/answers-findings';
 
 const ROUTE = 'assessment/state-wise-submit';
 
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
       completed_at: new Date().toISOString(),
     };
     
-    const { data: assessment, error: assessmentError } = await supabase.from('assessments').insert(assessmentData).select('id').single();
+    const { data: assessment, error: assessmentError } = await supabase.from('assessments').insert(assessmentData).select().single();
     
     if (assessmentError) {
       void captureServerException(assessmentError, { route: ROUTE, step: 'assessments_insert' });
@@ -99,6 +100,8 @@ export async function POST(request: NextRequest) {
     
     sendReportEmail(userDetails, scoreResult, applicabilitySummary, assessment.id).catch(err => console.error('Email send error:', err));
     
+    await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, route: ROUTE });
+
     return NextResponse.json({
       success: true, assessmentId: assessment.id, preparerId: partner.preparerId, overallScore: scoreResult?.overallScore ?? 0,
       categoryScores: scoreResult?.categoryScores || {}, status: scoreResult?.status || 'Unknown', applicableCount: applicabilitySummary?.applicableCount ?? 0,

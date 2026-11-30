@@ -8,6 +8,7 @@ import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
+import { recordFromRow } from '@/lib/persistence/answers-findings'
 
 const ROUTE = 'assessment/food-business-submit'
 
@@ -155,7 +156,7 @@ export async function POST(request: Request) {
         started_at: new Date().toISOString(),
         completed_at: new Date().toISOString(),
       })
-      .select('id')
+      .select()
       .single()
 
     if (assessmentError) {
@@ -173,6 +174,8 @@ export async function POST(request: Request) {
       score,
       assessment.id
     )
+
+    await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.FOOD_BUSINESS, route: ROUTE })
 
     return NextResponse.json({ success: true, assessmentId: assessment.id, source: 'database', preparerId: partner.preparerId })
   } catch (error) {
