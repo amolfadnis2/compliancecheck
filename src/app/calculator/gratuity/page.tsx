@@ -23,6 +23,7 @@ import {
   type GratuityInput,
   type GratuityResult,
 } from '@/lib/calculators/gratuity-calculator'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 // Local storage key
 const STORAGE_KEY = 'gratuity_calculator_progress'
@@ -89,6 +90,7 @@ export default function GratuityCalculatorPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          acquisition: getAcquisition(),
           inputs,
           result: calcResult,
         }),

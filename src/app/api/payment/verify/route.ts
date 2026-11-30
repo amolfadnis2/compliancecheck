@@ -6,6 +6,8 @@ import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
 import { getAssessmentPartner, partnerEventProps } from '@/lib/partner/server'
+import { normaliseEmail } from '@/lib/persistence/legacy-user'
+import { markOrderPaid } from '@/lib/payment/orders'
 
 export async function POST(request: Request) {
   try {
@@ -24,8 +26,8 @@ export async function POST(request: Request) {
       razorpay_signature,
       assessmentId,
       assessmentType,
-      email,
     } = body
+    const email = normaliseEmail(body.email)
     // Optional WhatsApp number for report delivery; stored only when valid.
     const phone = normalizeIndianMobile(body.phone)
 
@@ -84,6 +86,8 @@ export async function POST(request: Request) {
       await captureServerException(error, { route: 'payment/verify', stage: 'entitlement_update', order_id: razorpay_order_id })
       return NextResponse.json({ error: 'Failed to record payment' }, { status: 500 })
     }
+
+    await markOrderPaid(supabase, razorpay_order_id, razorpay_payment_id, 'payment/verify')
 
     await captureServerEvent(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, email || assessmentId, {
       assessment_type: assessmentType as AssessmentType,

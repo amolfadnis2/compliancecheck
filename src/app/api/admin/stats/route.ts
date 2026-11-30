@@ -12,6 +12,7 @@ import type {
   IndustryBreakdown,
   DailyTrend,
 } from '@/types/admin'
+import { captureServerException } from '@/lib/analytics/server'
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL
 
@@ -73,56 +74,38 @@ export async function GET(request: NextRequest) {
   try {
     const supabase = createAdminClient()
 
-    // 1. Fetch assessments with user details (joined via user_id)
+    // 1. Every assessment type (incl. POSH and Auto Dealer) in one shape, with
+    //    contact / company resolved by the all_assessments view
+    //    (migration 20261130001000).
     const { data: rawAssessments, error: assessmentError } = await supabase
-      .from('assessments')
-      .select(`
-        id,
-        assessment_type,
-        status,
-        overall_score,
-        responses,
-        created_at,
-        completed_at,
-        user_id,
-        users!assessments_user_id_fkey (
-          email,
-          full_name,
-          company_name,
-          registered_state,
-          industry_type,
-          employee_count
-        )
-      `)
+      .from('all_assessments')
+      .select('id, assessment_type, status, overall_score, created_at, completed_at, email, full_name, company_name, state, industry, employee_count')
       .gte('created_at', dateFrom)
       .lte('created_at', dateTo)
       .order('created_at', { ascending: false })
 
     if (assessmentError) {
-      console.error('Assessment fetch error:', assessmentError)
+      void captureServerException(assessmentError, { route: 'admin/stats', step: 'all_assessments' })
       return NextResponse.json({ error: 'Failed to fetch assessments' }, { status: 500 })
     }
 
     const allAssessments = rawAssessments || []
 
     // 2. Map to flat AssessmentRow[]
-    const assessments: AssessmentRow[] = allAssessments.map((a) => {
-      const user = a.users as unknown as Record<string, string | null> | null
-      return {
-        id: a.id,
-        user_email: user?.email || extractEmail(a.responses) || 'N/A',
-        user_name: user?.full_name || extractName(a.responses) || 'N/A',
-        company_name: user?.company_name || extractCompany(a.responses) || 'N/A',
-        assessment_type: formatAssessmentType(a.assessment_type),
-        status: a.status || 'unknown',
-        overall_score: a.overall_score,
-        state: user?.registered_state || extractState(a.responses) || null,
-        industry: user?.industry_type || extractIndustry(a.responses) || null,
-        employee_count: user?.employee_count || null,
-        created_at: a.created_at,
-        completed_at: a.completed_at,
-      }
-    })
+    const assessments: AssessmentRow[] = allAssessments.map((a) => ({
+      id: a.id,
+      user_email: a.email || 'N/A',
+      user_name: a.full_name || 'N/A',
+      company_name: a.company_name || 'N/A',
+      assessment_type: formatAssessmentType(a.assessment_type),
+      status: a.status || 'unknown',
+      overall_score: a.overall_score,
+      state: a.state || null,
+      industry: a.industry || null,
+      employee_count: a.employee_count || null,
+      created_at: a.created_at,
+      completed_at: a.completed_at,
+    }))
 
     // 3. Compute KPI stats
     const completed = allAssessments.filter((a) => a.status === 'completed')
@@ -271,41 +254,9 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    console.error('Admin stats error:', error)
+    void captureServerException(error, { route: 'admin/stats', step: 'unhandled' })
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
-}
-
-// --- Helper functions to extract data from JSONB responses ---
-
-function extractEmail(responses: Record<string, unknown> | null): string | null {
-  if (!responses) return null
-  const ud = responses.userDetails as Record<string, string> | undefined
-  return ud?.email || null
-}
-
-function extractName(responses: Record<string, unknown> | null): string | null {
-  if (!responses) return null
-  const ud = responses.userDetails as Record<string, string> | undefined
-  return ud?.fullName || null
-}
-
-function extractCompany(responses: Record<string, unknown> | null): string | null {
-  if (!responses) return null
-  const ud = responses.userDetails as Record<string, string> | undefined
-  return ud?.companyName || null
-}
-
-function extractState(responses: Record<string, unknown> | null): string | null {
-  if (!responses) return null
-  const ud = responses.userDetails as Record<string, string> | undefined
-  return ud?.state || null
-}
-
-function extractIndustry(responses: Record<string, unknown> | null): string | null {
-  if (!responses) return null
-  const ud = responses.userDetails as Record<string, string> | undefined
-  return ud?.industry || null
 }
 
 function formatAssessmentType(type: string): string {
@@ -321,6 +272,8 @@ function formatAssessmentType(type: string): string {
     document: 'Document',
     ctc_calculator: 'CTC Calculator',
     gratuity_calculator: 'Gratuity Calculator',
+    auto_dealer: 'Auto Dealer',
+    penalty_exposure: 'Penalty Calculator',
   }
   return map[type] || type
 }

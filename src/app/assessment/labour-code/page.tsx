@@ -30,6 +30,7 @@ import { useAssessmentTracking, type OrganizationSize } from '@/lib/analytics';
 import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Building2, Loader2, Info, Save } from 'lucide-react';
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section';
 import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields, usePartnerMode, validatePartnerStep } from '@/lib/partner/partner-store';
+import { getAcquisition } from '@/lib/analytics/entry-source';
 
 interface UserDetails {
   companyName: string;
@@ -346,6 +347,7 @@ export default function LabourCodeAssessmentPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          acquisition: getAcquisition(),
           userDetails,
           responses,
           assessmentType: ASSESSMENT_TYPES.LABOUR_CODE,

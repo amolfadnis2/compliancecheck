@@ -98,6 +98,7 @@ import {
   calculateProgressData,
   type ProgressData
 } from '@/lib/assessments/posh/posh-progress-helpers'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 // ============================================================================
 // TYPES
@@ -530,6 +531,7 @@ export default function POSHAssessmentPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            acquisition: getAcquisition(),
             companyDetails,
             applicabilityResponses: responses,
             complianceResponses: {},
@@ -842,6 +844,7 @@ export default function POSHAssessmentPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          acquisition: getAcquisition(),
           companyDetails,
           applicabilityResponses,
           complianceResponses,

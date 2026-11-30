@@ -7,7 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { identifyUser, resetUser } from '@/lib/analytics/tracking'
 import { pfBeforeSend } from '@/lib/analytics/pf-url-sanitizer'
-import { recordNavigation } from '@/lib/analytics/entry-source'
+import { recordVisit } from '@/lib/analytics/entry-source'
 import { applyConsentToPostHog, getConsent, useConsent } from '@/lib/consent'
 import { maskPersonalText } from '@/lib/analytics/replay-mask'
 
@@ -84,7 +84,7 @@ function PostHogPageViewInner() {
   useEffect(() => {
     // Remember the previous in-site path for entry attribution: client-side
     // navigation never updates document.referrer.
-    if (pathname) recordNavigation(pathname)
+    if (pathname) recordVisit(pathname)
   }, [pathname])
 
   useEffect(() => {

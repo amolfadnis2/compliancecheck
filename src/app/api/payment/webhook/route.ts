@@ -5,6 +5,7 @@ import { captureServerEvent, captureServerException } from '@/lib/analytics/serv
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { getAssessmentPartner, partnerEventProps } from '@/lib/partner/server'
+import { markOrderFailed, markOrderPaid } from '@/lib/payment/orders'
 
 /**
  * Razorpay webhook — the backstop for /api/payment/verify.
@@ -104,6 +105,7 @@ export async function POST(request: Request) {
           .eq('razorpay_order_id', orderId)
           .eq('status', 'initiated')
       }
+      await markOrderFailed(supabase, orderId, 'payment/webhook')
       await captureServerEvent(ANALYTICS_EVENTS.PAYMENT_FAILED, distinctId, {
         ...funnel,
         stage: 'checkout',
@@ -131,6 +133,8 @@ export async function POST(request: Request) {
       await captureServerException(updateError, { route: 'payment/webhook', stage: 'entitlement_update', order_id: orderId })
       return NextResponse.json({ error: 'Update failed' }, { status: 500 })
     }
+
+    await markOrderPaid(supabase, orderId, payment?.id ?? null, 'payment/webhook')
 
     await captureServerEvent(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, distinctId, {
       ...funnel,

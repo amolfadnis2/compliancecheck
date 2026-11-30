@@ -175,20 +175,14 @@ When running npm or git commands in terminal, use `cmd` shell syntax. PowerShell
 
 ---
 
-## 8. Supabase — Every Anonymous-Write Table Needs an RLS INSERT Policy
+## 8. Supabase — Anonymous Writes Go Through Service-Role API Routes
 
-Any table that receives writes from unauthenticated users MUST have an explicit RLS INSERT policy, or the write will be silently rejected.
+Since `20261130000100_lock_down_grants_and_policies.sql`, the `anon` role (the public key in every browser) can only **read the five reference tables** (`statutory_params`, `epf_interest_rates`, `state_pt_slabs`, `state_s_and_e`, `gst_rates_by_hsn`) and call `get_pf_share`. It has no INSERT / UPDATE / DELETE anywhere, and new tables start with no anon / authenticated grants (default privileges revoked).
 
-```sql
--- Pattern for anonymous assessment inserts:
-ALTER TABLE public.my_table ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow anonymous inserts" ON public.my_table
-  FOR INSERT WITH CHECK (true);
-```
-
-After adding any new table that will receive anonymous writes, verify the policy exists before deploying.
-
----
+- **Anonymous submissions** (assessments, feedback, suggestions, OTP, leads…) are written by API routes / server actions with the **service-role** client, which bypasses RLS. Do **not** add `WITH CHECK (true)` policies or anon grants for them.
+- **Signed-in browser paths** that remain (each with an owner-scoped RLS policy and a narrow grant to `authenticated`): register page → own `users` row (no `is_admin`) + own `consent_logs`; own `profiles` SELECT/UPDATE (not `email` / `email_verified_at`); own `events` SELECT/INSERT; own `pf_calc_saved`; own `assessments` / `companies` / `payments` SELECT.
+- A new table that genuinely needs a browser write must get **both** an explicit `GRANT … TO authenticated` (column-limited where it matters) **and** an owner-scoped policy — never `TO anon`, never `WITH CHECK (true)`.
+- Test schema changes locally: `PGHOST=/tmp PGPORT=5499 PGUSER=postgres supabase/tests/run.sh` (production baseline + new migrations + `supabase/tests/*.test.sql`). See `docs/supabase-migration-drift-2026-11-30.md`.
 
 ## 9. Constants — Single Source of Truth
 
@@ -197,6 +191,9 @@ After adding any new table that will receive anonymous writes, verify the policy
 | `ASSESSMENT_TYPES`, `ASSESSMENT_PRICING`, `getAssessmentDisplayName`, `ASSESSMENT_LAST_REVIEWED` | `@/lib/constants/assessment-types` |
 | `INDIAN_STATES`, `EMPLOYEE_COUNT_OPTIONS`, `INDUSTRY_OPTIONS`, `RUPEE` | `@/lib/constants/india` |
 | `ANALYTICS_EVENTS` | `@/lib/analytics/events` |
+| `SCORING_VERSIONS` (bump when a scorer's numbers change — `tests/unit/scoring-versions.test.ts` enforces it) | `@/lib/assessments/scoring-versions` |
+
+Database lookup tables mirror these and must stay in step: `ref_assessment_types` (every `assessment_type`, FK-enforced — a type missing there makes every insert of it fail; `tests/unit/assessment-types-seed.test.ts`), `ref_size_bands` / `ref_industries` (from `EMPLOYEE_COUNT_OPTIONS` / `INDUSTRY_OPTIONS`). A new type = add it to `ASSESSMENT_TYPES`, `SCORING_VERSIONS` and a new migration inserting into `ref_assessment_types`.
 
 **Never** hardcode assessment type strings like `'statutory_health'`. Always use `ASSESSMENT_TYPES.STATUTORY_HEALTH`.  
 **Never** import from the legacy flat file `@/lib/constants` (it is being phased out).
@@ -289,7 +286,7 @@ All assessments use `generateUnifiedReportBlob` from `src/lib/pdf/unified-report
 ### Payments (all 7 assessments are paid and live since 2026-10-27)
 - Price + live switch: `ASSESSMENT_PRICES` in `@/lib/constants/assessment-types`. Copy (home cards, landing pricing cards, how-it-works, schema.org Offers) derives from it — never hardcode a price.
 - Flow: free `<AssessmentSummary>` teaser → `<PaymentGate>` (email + Razorpay or promo) → `/api/payment/create-order` → `/verify` (+ `/webhook` backstop) → `assessment_entitlements` row `paid`/`waived` → full report + gated PDF.
-- `assessment_entitlements` has **no** anon RLS policies on purpose (`20261027000000`): it is the paywall, and only service-role API routes may read or write it. This is the one exception to §8.
+- `assessment_entitlements` has **no** anon / authenticated grants or policies on purpose (`20261027000000`, `20261130000100`): it is the paywall, and only service-role API routes may read or write it.
 - `<PaymentGate>` asks for email (required) and a WhatsApp number (optional, stored normalised as `91XXXXXXXXXX` in `assessment_entitlements.phone`).
 - Delivery: email via `/api/email/send-report` (server-rendered PDF + share link); WhatsApp via `wa.me` with a signed link from `/api/report/share-link` → `/api/report/share/<token>` (30 days, entitlement re-checked on each open). No WhatsApp Business API.
 - When payment is live, POSH shows `<AssessmentSummary>` → `<PaymentGate>` with no separate OTP step (checkout captures the email), like the `/results/[id]` types. Auto Dealer keeps its OTP gate (§14).
@@ -300,6 +297,19 @@ Every assessment submit handler MUST:
 1. Write to Supabase (not just localStorage)
 2. Return a local fallback ID (`local_${Date.now()}`) if Supabase is unconfigured — never return a 500 on missing env vars
 3. Be wrapped in `try/catch` — never let an unhandled rejection reach the client
+4. Report every Supabase error with `captureServerException` — never swallow it or only `console.error` it (silently failing inserts lost months of food-business, state-wise and DPDP rows)
+5. Get the legacy user id from `upsertLegacyUser` (`@/lib/persistence/legacy-user`) — case-insensitive email, refreshes details, falls back to `ANONYMOUS_USER_ID`; never hand-roll a `users` insert
+6. Spread, in this order: `...partner.columns`, `...identity.columns` (from `resolveContactAndOrg`, `@/lib/persistence/identity`), `...submissionMeta(type, body, isPartner)` (`@/lib/persistence/acquisition`: `question_set_version`, `scoring_version`, `acquisition`, `channel`)
+7. After the row is saved, call `recordFromRow` (`@/lib/persistence/answers-findings`) to write `assessment_answers` + `findings`
+8. Send `acquisition: getAcquisition()` (`@/lib/analytics/entry-source`) in the client's submit body
+
+### Data model (from 2026-11-30)
+Fresh-database source of truth: `supabase/baseline/20261130_live_schema.sql` + `supabase/migrations/2026113*` onward (older migration files are history only — see `docs/supabase-migration-drift-2026-11-30.md`). Test schema changes with `supabase/tests/run.sh`.
+- **People & businesses:** `contacts` (one per email, `citext`, phone `91XXXXXXXXXX`), `organizations` (the assessed business; raw + normalised size/industry codes), `org_members` (role `owner` / `partner` / …), `consents` (purpose-specific grants + withdrawals — write via `recordConsent`). Every table that carries a person or business has nullable `contact_id` / `organization_id`. Legacy `users` / `companies` are still dual-written until the deferred contract build.
+- **Analysis:** `assessment_answers` (one row per question, no PII), `findings` (one per report action item, with `status` / owner / due date / evidence — never reset a status on re-submit), view `all_assessments` (all three tables in one shape; admin stats read it). Backfill both tables for old rows with `POST /api/admin/backfill-findings` (admin, idempotent).
+- **Commerce:** `orders` + `order_items` next to `assessment_entitlements` (still the paywall); helpers in `@/lib/payment/orders` never throw. GST invoice numbers `CC/26-27/000123` come only from `assign_invoice_number()` (consecutive per Indian FY, paid orders with an amount only). Never generate one in code and never reuse one.
+- **Retention (pg_cron, UTC):** `pf-calc-purge-expired` 20:30 (PF sessions 180 d, shares 90 d), `otp-attempts-purge` 20:40 (OTP rows 30 d).
+- **Erasure / access:** `/api/me/delete` marks the contact for deletion and withdraws consents; `/api/me/export` includes everything linked to the contact (`@/lib/persistence/subject-data`). Both only for a confirmed email.
 
 ---
 
@@ -333,6 +343,8 @@ RLS policy in `supabase/migrations/20260504000000_create_posh_assessments_table.
 
 Do not fold `posh_assessments` into `assessments` without a deliberate schema migration plan.
 
+It carries the same shared columns as `assessments` (`contact_id`, `organization_id`, versions, `acquisition`, `channel`) and appears in the `all_assessments` view; its `assessment_type` default is `'posh'` (FK to `ref_assessment_types`).
+
 ---
 
 ## 14. Auto Dealer Assessment Specifics
@@ -357,11 +369,13 @@ branch only runs if the flag is turned back off; the old `/api/assessment/auto-d
 order route has been deleted. Everything else above (multi-phase, OTP, server-side
 jsPDF) remains auto-dealer-specific.
 
+Like POSH, `auto_dealer_assessments` carries the shared identity / version / acquisition columns and appears in `all_assessments`; its findings come from `gap_analysis` (passed to `recordFromRow`), refreshed on every phase save.
+
 ---
 
 ## 15. Penalty Exposure Calculator
 
-Writes nothing to Supabase by design (email-only flow via Resend). If DB persistence is added, use `assessments` table with `assessment_type = 'penalty_exposure'` and add the type to the relevant migration.
+Emails the report via Resend, then best-effort saves a row to `assessments` with `assessment_type = 'penalty_exposure'` (valid from `20261130000800`), contact/company in `responses.userDetails`. The save never fails the request; errors go to `captureServerException`.
 
 ---
 
@@ -434,5 +448,5 @@ Plan: `docs/superpowers/plans/2026-11-01-partner-white-label.md`. Migration: `20
 
 ---
 
-*Last updated: 2026-11-22 by Claude Code (regulatory update Oct–Nov 2026: Maharashtra Wage Rules, DPDP phases, 50% wage add-back, content-review dates)*  
+*Last updated: 2026-11-30 by Claude Code (Supabase data-capture overhaul: grants lockdown, contacts/organizations/consents, versions + acquisition, answers/findings, ref_assessment_types, orders + GST invoices, all_assessments view)*  
 *This file supersedes any conflicting instructions in other docs.*

@@ -46,6 +46,7 @@ import {
   calculateFoodBusinessScore,
   FOOD_BUSINESS_CATEGORIES,
 } from '@/lib/assessments/food-business-questions'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 const fullReportPrice = `Rs. ${Math.round(ASSESSMENT_PRICES[ASSESSMENT_TYPES.FOOD_BUSINESS].amountPaise / 100).toLocaleString('en-IN')}`
 
@@ -311,6 +312,7 @@ export default function FoodBusinessAssessmentPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            acquisition: getAcquisition(),
             ...localPayload,
             score: calculatedResults.overallScore,
             ...partnerSubmitFields(partnerContactOf(userDetails)),

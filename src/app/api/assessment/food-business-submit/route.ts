@@ -4,9 +4,13 @@ import { z } from 'zod'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
+import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
+import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
+import { recordFromRow } from '@/lib/persistence/answers-findings'
 
-// assessments.user_id is NOT NULL; used when the user upsert fails.
-const ANONYMOUS_USER_ID = '00000000-0000-0000-0000-000000000000'
+const ROUTE = 'assessment/food-business-submit'
 
 // Lazy-init Supabase — module-level init breaks Netlify build when env vars are absent
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -122,34 +126,23 @@ export async function POST(request: Request) {
 
     const supabase = getSupabase()
 
-    // Upsert user by email
-    const { data: user } = await supabase
-      .from('users')
-      .upsert(
-        {
-          email: userDetails.email,
-          full_name: userDetails.fullName,
-          phone: userDetails.phone,
-          company_name: userDetails.companyName,
-          industry_type: 'food_business',
-          employee_count: userDetails.employeeCount,
-          registered_state: userDetails.state,
-        },
-        { onConflict: 'email' }
-      )
-      .select('id')
-      .single()
+    // Find-or-create the user (email normalised, details refreshed)
+    const userId = await upsertLegacyUser(supabase, userDetails, ROUTE)
 
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(supabase, rawBody)
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(supabase, userDetails, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
     // Insert assessment — store all details in responses JSONB
     const { data: assessment, error: assessmentError } = await supabase
       .from('assessments')
       .insert({
-        user_id: user?.id ?? ANONYMOUS_USER_ID,
+        user_id: userId,
         assessment_type: ASSESSMENT_TYPES.FOOD_BUSINESS,
         ...partner.columns,
+        ...identity.columns,
+        ...submissionMeta(ASSESSMENT_TYPES.FOOD_BUSINESS, rawBody, !!partner.preparedBy),
         status: 'completed',
         responses: {
           userDetails,
@@ -163,11 +156,11 @@ export async function POST(request: Request) {
         started_at: new Date().toISOString(),
         completed_at: new Date().toISOString(),
       })
-      .select('id')
+      .select()
       .single()
 
     if (assessmentError) {
-      console.error('Food business assessment insert error:', assessmentError)
+      void captureServerException(assessmentError, { route: ROUTE, step: 'assessments_insert' })
       // DB save failed — fall back to local ID so frontend can use localStorage
       const fallbackId = `local_${Date.now()}`
       return NextResponse.json({ success: true, assessmentId: fallbackId, source: 'fallback' })
@@ -182,8 +175,11 @@ export async function POST(request: Request) {
       assessment.id
     )
 
+    await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.FOOD_BUSINESS, route: ROUTE })
+
     return NextResponse.json({ success: true, assessmentId: assessment.id, source: 'database', preparerId: partner.preparerId })
-  } catch {
+  } catch (error) {
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     const fallbackId = `local_${Date.now()}`
     return NextResponse.json({ success: true, assessmentId: fallbackId, source: 'fallback' })
   }

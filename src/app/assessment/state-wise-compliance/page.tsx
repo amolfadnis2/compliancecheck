@@ -33,6 +33,7 @@ import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, getLocalStorageKey } from '@/lib/c
 import { useAssessmentProgress } from '@/lib/hooks/useAssessmentProgress';
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section';
 import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields, usePartnerMode, validatePartnerStep } from '@/lib/partner/partner-store';
+import { getAcquisition } from '@/lib/analytics/entry-source';
 
 type AssessmentPhase = 'user_details' | 'phase1' | 'applicability_results' | 'phase2' | 'submitting';
 
@@ -209,7 +210,7 @@ export default function StateWiseComplianceAssessment() {
       const response = await fetch('/api/assessment/state-wise-submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...submissionData, ...partnerSubmitFields(partnerContactOf({ ...userDetails })) }),
+        body: JSON.stringify({ acquisition: getAcquisition(), ...submissionData, ...partnerSubmitFields(partnerContactOf({ ...userDetails })) }),
       });
       
       const result = await response.json();

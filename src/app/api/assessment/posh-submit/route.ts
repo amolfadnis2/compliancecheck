@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
+import { captureServerException } from '@/lib/analytics/server'
+import { normaliseEmail } from '@/lib/persistence/legacy-user'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+import { recordFromRow } from '@/lib/persistence/answers-findings'
+
+const ROUTE = 'assessment/posh-submit'
 
 /**
  * POSH Assessment Submission API
@@ -65,16 +73,20 @@ export async function POST(request: NextRequest) {
 
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(getSupabase(), body)
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(getSupabase(), companyDetails, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
     
     // Prepare data for insertion
     const assessmentData = {
       id: assessmentId,
       ...partner.columns,
+      ...identity.columns,
+      ...submissionMeta(ASSESSMENT_TYPES.POSH, body, !!partner.preparedBy),
       assessment_type: assessmentType || 'posh',
       
       // Company details
       company_name: companyDetails.companyName,
-      email: companyDetails.email,
+      email: normaliseEmail(companyDetails.email),
       phone: companyDetails.phone,
       full_name: companyDetails.fullName,
       
@@ -101,11 +113,11 @@ export async function POST(request: NextRequest) {
     const { data, error } = await getSupabase()
       .from('posh_assessments')
       .insert([assessmentData])
-      .select('id')
+      .select()
       .single()
 
     if (error) {
-      console.error('Supabase insert error:', error)
+      void captureServerException(error, { route: ROUTE, step: 'posh_assessments_insert' })
       // Still return success with ID for localStorage fallback
       return NextResponse.json({
         success: true,
@@ -114,6 +126,8 @@ export async function POST(request: NextRequest) {
         message: 'Results saved locally. Database sync pending.',
       })
     }
+
+    await recordFromRow(getSupabase(), data, { table: 'posh_assessments', type: ASSESSMENT_TYPES.POSH, route: ROUTE })
 
     // Send email notification (optional)
     if (companyDetails.email) {
@@ -140,7 +154,7 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Assessment submission error:', error)
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json(
       { 
         success: false, 

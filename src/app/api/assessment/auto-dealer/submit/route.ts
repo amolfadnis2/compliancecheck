@@ -15,6 +15,11 @@ import {
   computePriceTier,
 } from '@/lib/assessments/auto-dealer/rules-engine'
 import type { Responses } from '@/types/auto-dealer'
+import { captureServerException } from '@/lib/analytics/server'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+import { recordFromRow } from '@/lib/persistence/answers-findings'
+
+const ROUTE = 'assessment/auto-dealer/submit'
 
 const ALL_QUESTIONS = [
   ...APPLICABILITY_QUESTIONS,
@@ -57,7 +62,7 @@ export async function POST(request: NextRequest) {
     // Fetch existing responses from DB to merge (phase-by-phase submission)
     const { data: existing } = await supabase
       .from('auto_dealer_assessments')
-      .select('responses, applicability_profile')
+      .select('responses, applicability_profile, organization_id, question_set_version')
       .eq('id', assessmentId)
       .single()
 
@@ -88,9 +93,20 @@ export async function POST(request: NextRequest) {
       .eq('id', assessmentId)
 
     if (updateError) {
-      console.error('Submit update error:', updateError)
+      void captureServerException(updateError, { route: ROUTE, step: 'update' })
       return NextResponse.json({ success: false, error: 'Failed to save answers' }, { status: 500 })
     }
+
+    await recordFromRow(
+      supabase,
+      { id: assessmentId, ...updatePayload, organization_id: existing?.organization_id ?? null, question_set_version: existing?.question_set_version ?? null },
+      {
+        table: 'auto_dealer_assessments',
+        type: ASSESSMENT_TYPES.AUTO_DEALER,
+        route: ROUTE,
+        findings: gapAnalysis.map((g) => ({ questionId: g.questionId, severity: g.severity, title: g.title, category: g.phaseName })),
+      }
+    )
 
     return NextResponse.json({
       success: true,
@@ -99,7 +115,7 @@ export async function POST(request: NextRequest) {
       phaseScores,
     })
   } catch (err) {
-    console.error('Submit route error:', err)
+    void captureServerException(err, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 })
   }
 }
