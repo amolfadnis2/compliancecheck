@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const ROUTE = 'assessment/auto-dealer/start'
 
@@ -42,12 +43,15 @@ export async function POST(request: NextRequest) {
 
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(getSupabase(), body)
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(getSupabase(), { email, fullName, phone, companyName, industry: 'Automotive dealership' }, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
     const { error: insertError } = await getSupabase()
       .from('auto_dealer_assessments')
       .insert({
         id: assessmentId,
         ...partner.columns,
+        ...identity.columns,
         user_email: email.toLowerCase().trim(),
         email_verified: false,
         full_name: fullName.trim(),

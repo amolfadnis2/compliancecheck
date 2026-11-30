@@ -6,6 +6,7 @@ import { checkRateLimit } from '@/lib/rate-limit'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const ROUTE = 'assessment/food-business-submit'
 
@@ -128,6 +129,8 @@ export async function POST(request: Request) {
 
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(supabase, rawBody)
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(supabase, userDetails, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
     // Insert assessment — store all details in responses JSONB
     const { data: assessment, error: assessmentError } = await supabase
@@ -136,6 +139,7 @@ export async function POST(request: Request) {
         user_id: userId,
         assessment_type: ASSESSMENT_TYPES.FOOD_BUSINESS,
         ...partner.columns,
+        ...identity.columns,
         status: 'completed',
         responses: {
           userDetails,

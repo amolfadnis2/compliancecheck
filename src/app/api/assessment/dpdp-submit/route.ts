@@ -10,6 +10,7 @@ import {
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const ROUTE = 'assessment/dpdp-submit'
 
@@ -107,12 +108,15 @@ export async function POST(req: NextRequest) {
       // Contact info is optional: with no email the row belongs to the
       // anonymous user (assessments.user_id is NOT NULL).
       const userId = await upsertLegacyUser(supabase, organizationProfile, ROUTE)
+      // Contact + organization (dual-write alongside users)
+      const identity = await resolveContactAndOrg(supabase, organizationProfile, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
       const { data, error } = await supabase
         .from('assessments')
         .insert({
           user_id: userId,
           ...partner.columns,
+          ...identity.columns,
           user_details: {
             fullName: organizationProfile.fullName,
             email: organizationProfile.email,

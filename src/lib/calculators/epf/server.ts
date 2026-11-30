@@ -14,6 +14,7 @@ import { ENGINE_VERSION } from './types'
 import { LEAD_PURPOSES, PF_LEAD_CONSENT, TEAM_SIZE_BANDS } from './consent'
 import type { PfState } from './url-state'
 import { coerceState, pfStateSchema } from './url-state-schema'
+import { recordConsent, resolveContactAndOrg } from '@/lib/persistence/identity'
 
 function serviceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -158,7 +159,11 @@ export async function insertPfLead(raw: unknown, ip: string | null): Promise<{ o
   const db = serviceClient()
   if (!db) return { ok: true }
   try {
+    // Contact + consent ledger (DPDP): the lead form's consent tick is a
+    // purpose-specific grant for follow-up.
+    const identity = await resolveContactAndOrg(db, { email: l.email, fullName: l.name, companyName: l.company }, { route: 'pf/lead' })
     const { error } = await db.from('leads').insert({
+      ...(identity.contactId ? { contact_id: identity.contactId } : {}),
       email: l.email,
       name: l.name || null,
       company: l.company || null,
@@ -170,6 +175,7 @@ export async function insertPfLead(raw: unknown, ip: string | null): Promise<{ o
       source_session_id: l.sessionId ?? null,
     })
     if (error) throw error
+    await recordConsent(db, { email: l.email, purpose: 'lead_followup', policyVersion: l.consentVersion, source: 'pf_calculator', ip }, 'pf/lead')
     return { ok: true }
   } catch (err) {
     console.error('[pf] lead insert failed:', err)

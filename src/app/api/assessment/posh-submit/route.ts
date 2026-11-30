@@ -4,6 +4,7 @@ import { checkRateLimit } from '@/lib/rate-limit'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { captureServerException } from '@/lib/analytics/server'
 import { normaliseEmail } from '@/lib/persistence/legacy-user'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const ROUTE = 'assessment/posh-submit'
 
@@ -69,11 +70,14 @@ export async function POST(request: NextRequest) {
 
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(getSupabase(), body)
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(getSupabase(), companyDetails, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
     
     // Prepare data for insertion
     const assessmentData = {
       id: assessmentId,
       ...partner.columns,
+      ...identity.columns,
       assessment_type: assessmentType || 'posh',
       
       // Company details

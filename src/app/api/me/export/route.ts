@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { collectContactData } from '@/lib/persistence/subject-data'
+import { captureServerException } from '@/lib/analytics/server'
 
 export async function GET() {
   const supabase = await createClient()
@@ -14,6 +16,16 @@ export async function GET() {
     supabase.from('events').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
   ])
 
+  // Everything submitted under this (confirmed) email, across all assessments.
+  let submitted: Record<string, unknown> | null = null
+  if (user.email && user.email_confirmed_at) {
+    try {
+      submitted = await collectContactData(user.email)
+    } catch (err) {
+      void captureServerException(err, { route: 'me/export', step: 'contact' })
+    }
+  }
+
   const payload = {
     exported_at: new Date().toISOString(),
     user_id: user.id,
@@ -21,6 +33,7 @@ export async function GET() {
     events: eventsRes.data ?? [],
     calendar_subscriptions: [],
     assessments: [],
+    submitted_data: submitted,
   }
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

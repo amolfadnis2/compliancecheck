@@ -9,6 +9,7 @@ import { checkRateLimit } from '@/lib/rate-limit'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -104,6 +105,8 @@ export async function POST(request: NextRequest) {
 
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(supabase, body)
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(supabase, userDetails, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
     // Step 3: create assessment record with computed scores
     const { data: assessment, error: assessmentError } = await supabase
@@ -114,6 +117,7 @@ export async function POST(request: NextRequest) {
         payment_id: null,
         assessment_type: ASSESSMENT_TYPES.STATUTORY_HEALTH,
         ...partner.columns,
+        ...identity.columns,
         status: 'completed',
         responses: {
           userDetails,

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const ROUTE = 'calculator/gratuity-submit'
 
@@ -130,12 +131,14 @@ export async function POST(request: NextRequest) {
     // Only create/find a user row when contact info was actually provided —
     // most gratuity-calculator submissions are now anonymous.
     const finalUserId = await upsertLegacyUser(supabase, sanitizedUserDetails, ROUTE)
+    const identity = await resolveContactAndOrg(supabase, sanitizedUserDetails, { route: ROUTE })
 
     // Create calculator record in assessments table
     const { data: calculation, error: calcError } = await supabase
       .from('assessments')
       .insert({
         user_id: finalUserId,
+        ...identity.columns,
         company_id: null,
         payment_id: null,
         assessment_type: 'gratuity_calculator',

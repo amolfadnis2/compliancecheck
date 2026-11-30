@@ -5,6 +5,7 @@ import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer';
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types';
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user';
 import { captureServerException } from '@/lib/analytics/server';
+import { resolveContactAndOrg } from '@/lib/persistence/identity';
 
 const ROUTE = 'assessment/state-wise-submit';
 
@@ -57,10 +58,13 @@ export async function POST(request: NextRequest) {
     // phase2 so the shared report adapters find the compliance answers.
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(supabase, body);
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(supabase, { ...userDetails, phone: userDetails.phone || userDetails.phoneNumber }, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId });
 
     const assessmentData = {
       user_id: userId,
       ...partner.columns,
+      ...identity.columns,
       assessment_type: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
       status: 'completed',
       responses: { 

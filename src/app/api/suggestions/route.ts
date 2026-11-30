@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { captureServerException } from '@/lib/analytics/server'
 import { normaliseEmail } from '@/lib/persistence/legacy-user'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const ROUTE = 'suggestions'
 
@@ -75,11 +76,14 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // Contact details here are optional and unverified; link a contact only by email.
+    const identity = await resolveContactAndOrg(supabase, { email, fullName: name, phone }, { route: ROUTE })
     const { data, error } = await supabase
       .from('suggestions')
       .insert([
         {
           id,
+          ...(identity.contactId ? { contact_id: identity.contactId } : {}),
           suggestion,
           category,
           name,

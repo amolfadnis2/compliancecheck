@@ -11,6 +11,7 @@ import {
   type EmployeeCountRange,
 } from '@/lib/assessments/labour-code-questions'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 // Initialize Supabase with service role for admin operations
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -86,10 +87,13 @@ export async function POST(request: NextRequest) {
 
       // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
       const partner = await resolvePartnerSubmission(supabase, body)
+      // Contact + organization (dual-write alongside users/companies)
+      const identity = await resolveContactAndOrg(supabase, { email: userDetails.contactEmail, fullName: userDetails.contactName, phone: userDetails.phone, companyName: userDetails.companyName, state: userDetails.state, employeeCount: userDetails.employeeCount, industry: userDetails.industry }, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
       // Step 3: Create the assessment record
       const assessmentData = {
         ...partner.columns,
+        ...identity.columns,
         user_id: finalUserId,
         company_id: companyId,
         payment_id: null,

@@ -3,6 +3,7 @@ import { Resend } from 'resend'
 import { createClient } from '@supabase/supabase-js'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
 
 const ROUTE = 'calculators/penalty-report'
 
@@ -182,8 +183,10 @@ export async function POST(request: NextRequest) {
     if (supabase && input) {
       try {
         const userId = await upsertLegacyUser(supabase, { email }, ROUTE)
+        const identity = await resolveContactAndOrg(supabase, { email, state: input.state, industry: input.industry }, { route: ROUTE })
         const { error: dbErr } = await supabase.from('assessments').insert({
           user_id: userId,
+          ...identity.columns,
           assessment_type: 'penalty_exposure',
           status: 'completed',
           responses: {
