@@ -18,6 +18,6 @@ for f in $(ls supabase/migrations/2026113*.sql supabase/migrations/2026120*.sql 
 done
 for t in $(ls supabase/tests/*.test.sql 2>/dev/null | sort); do
   echo "test:    $t"
-  "${PSQL[@]}" -d "$DB" -f "$t"
+  "${PSQL[@]}" -d "$DB" -f "$t" >/dev/null
 done
 echo "OK"

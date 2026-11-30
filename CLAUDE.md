@@ -175,20 +175,14 @@ When running npm or git commands in terminal, use `cmd` shell syntax. PowerShell
 
 ---
 
-## 8. Supabase — Every Anonymous-Write Table Needs an RLS INSERT Policy
+## 8. Supabase — Anonymous Writes Go Through Service-Role API Routes
 
-Any table that receives writes from unauthenticated users MUST have an explicit RLS INSERT policy, or the write will be silently rejected.
+Since `20261130000100_lock_down_grants_and_policies.sql`, the `anon` role (the public key in every browser) can only **read the five reference tables** (`statutory_params`, `epf_interest_rates`, `state_pt_slabs`, `state_s_and_e`, `gst_rates_by_hsn`) and call `get_pf_share`. It has no INSERT / UPDATE / DELETE anywhere, and new tables start with no anon / authenticated grants (default privileges revoked).
 
-```sql
--- Pattern for anonymous assessment inserts:
-ALTER TABLE public.my_table ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow anonymous inserts" ON public.my_table
-  FOR INSERT WITH CHECK (true);
-```
-
-After adding any new table that will receive anonymous writes, verify the policy exists before deploying.
-
----
+- **Anonymous submissions** (assessments, feedback, suggestions, OTP, leads…) are written by API routes / server actions with the **service-role** client, which bypasses RLS. Do **not** add `WITH CHECK (true)` policies or anon grants for them.
+- **Signed-in browser paths** that remain (each with an owner-scoped RLS policy and a narrow grant to `authenticated`): register page → own `users` row (no `is_admin`) + own `consent_logs`; own `profiles` SELECT/UPDATE (not `email` / `email_verified_at`); own `events` SELECT/INSERT; own `pf_calc_saved`; own `assessments` / `companies` / `payments` SELECT.
+- A new table that genuinely needs a browser write must get **both** an explicit `GRANT … TO authenticated` (column-limited where it matters) **and** an owner-scoped policy — never `TO anon`, never `WITH CHECK (true)`.
+- Test schema changes locally: `PGHOST=/tmp PGPORT=5499 PGUSER=postgres supabase/tests/run.sh` (production baseline + new migrations + `supabase/tests/*.test.sql`). See `docs/supabase-migration-drift-2026-11-30.md`.
 
 ## 9. Constants — Single Source of Truth
 
@@ -289,7 +283,7 @@ All assessments use `generateUnifiedReportBlob` from `src/lib/pdf/unified-report
 ### Payments (all 7 assessments are paid and live since 2026-10-27)
 - Price + live switch: `ASSESSMENT_PRICES` in `@/lib/constants/assessment-types`. Copy (home cards, landing pricing cards, how-it-works, schema.org Offers) derives from it — never hardcode a price.
 - Flow: free `<AssessmentSummary>` teaser → `<PaymentGate>` (email + Razorpay or promo) → `/api/payment/create-order` → `/verify` (+ `/webhook` backstop) → `assessment_entitlements` row `paid`/`waived` → full report + gated PDF.
-- `assessment_entitlements` has **no** anon RLS policies on purpose (`20261027000000`): it is the paywall, and only service-role API routes may read or write it. This is the one exception to §8.
+- `assessment_entitlements` has **no** anon / authenticated grants or policies on purpose (`20261027000000`, `20261130000100`): it is the paywall, and only service-role API routes may read or write it.
 - `<PaymentGate>` asks for email (required) and a WhatsApp number (optional, stored normalised as `91XXXXXXXXXX` in `assessment_entitlements.phone`).
 - Delivery: email via `/api/email/send-report` (server-rendered PDF + share link); WhatsApp via `wa.me` with a signed link from `/api/report/share-link` → `/api/report/share/<token>` (30 days, entitlement re-checked on each open). No WhatsApp Business API.
 - When payment is live, POSH shows `<AssessmentSummary>` → `<PaymentGate>` with no separate OTP step (checkout captures the email), like the `/results/[id]` types. Auto Dealer keeps its OTP gate (§14).
