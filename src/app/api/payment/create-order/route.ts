@@ -6,6 +6,7 @@ import { ASSESSMENT_PRICES, isValidAssessmentType, type AssessmentType } from '@
 import { assessmentTableFor } from '@/lib/payment/assessment-table'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
 import { getAssessmentPartner, partnerEntitlementColumns } from '@/lib/partner/server'
+import { normaliseEmail } from '@/lib/persistence/legacy-user'
 
 let _razorpay: Razorpay | null = null
 function getRazorpay() {
@@ -28,7 +29,8 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const { assessmentId, assessmentType, email } = body
+    const { assessmentId, assessmentType } = body
+    const email = normaliseEmail(body.email)
     // Optional WhatsApp number for report delivery; stored only when valid.
     const phone = normalizeIndianMobile(body.phone)
 

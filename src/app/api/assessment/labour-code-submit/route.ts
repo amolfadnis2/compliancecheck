@@ -1,8 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
-import { randomUUID } from 'crypto'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
+import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
+import { captureServerException } from '@/lib/analytics/server'
 import {
   calculateLabourCodeScore,
   generateLabourCodeActionItems,
@@ -15,8 +16,7 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-// Fallback anonymous user UUID (only used if user creation fails)
-const ANONYMOUS_USER_ID = '00000000-0000-0000-0000-000000000000'
+const ROUTE = 'assessment/labour-code-submit'
 
 export async function POST(request: NextRequest) {
   try {
@@ -51,53 +51,16 @@ export async function POST(request: NextRequest) {
     if (supabaseUrl && supabaseServiceKey) {
       const supabase = createClient(supabaseUrl, supabaseServiceKey)
       
-      // Generate a new UUID for this user
-      const newUserId = randomUUID()
-      let finalUserId = newUserId
-
-      // Step 1: Create a new user record for this submission
-      const { data: newUser, error: userError } = await supabase
-        .from('users')
-        .insert({
-          id: newUserId,
-          email: userDetails.contactEmail,
-          full_name: userDetails.contactName,
-          phone: userDetails.phone || null,
-          company_name: userDetails.companyName,
-          industry_type: userDetails.industry,
-          employee_count: userDetails.employeeCount,
-          registered_state: userDetails.state,
-          is_deleted: false,
-          marketing_consent: false,
-        })
-        .select()
-        .single()
-
-      if (userError) {
-        console.error('User creation error:', userError)
-        
-        // If email already exists, try to find the existing user
-        if (userError.code === '23505') {
-          const { data: existingUser } = await supabase
-            .from('users')
-            .select('id')
-            .eq('email', userDetails.contactEmail)
-            .single()
-          
-          if (existingUser) {
-            finalUserId = existingUser.id
-            console.log('Using existing user:', finalUserId)
-          } else {
-            finalUserId = ANONYMOUS_USER_ID
-            console.log('Falling back to anonymous user')
-          }
-        } else {
-          finalUserId = ANONYMOUS_USER_ID
-          console.log('User creation failed, falling back to anonymous user')
-        }
-      } else {
-        console.log('Created new user:', newUser.id)
-      }
+      // Step 1: find-or-create the user (email normalised, details refreshed)
+      const finalUserId = await upsertLegacyUser(supabase, {
+        email: userDetails.contactEmail,
+        fullName: userDetails.contactName,
+        phone: userDetails.phone,
+        companyName: userDetails.companyName,
+        state: userDetails.state,
+        employeeCount: userDetails.employeeCount,
+        industry: userDetails.industry,
+      }, ROUTE)
 
       // Step 2: Create a company record for this user
       let companyId: string | null = null
@@ -115,11 +78,10 @@ export async function POST(request: NextRequest) {
         .single()
 
       if (companyError) {
-        console.error('Company creation error:', companyError)
+        void captureServerException(companyError, { route: ROUTE, step: 'companies_insert' })
         // Continue without company - it's optional
       } else {
         companyId = newCompany.id
-        console.log('Created company:', companyId)
       }
 
       // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
@@ -152,7 +114,7 @@ export async function POST(request: NextRequest) {
         .single()
 
       if (assessmentError) {
-        console.error('Supabase error:', assessmentError)
+        void captureServerException(assessmentError, { route: ROUTE, step: 'assessments_insert' })
         // Return calculated results even if DB save fails
         return NextResponse.json({
           success: true,
@@ -217,7 +179,7 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Labour code submit error:', error)
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

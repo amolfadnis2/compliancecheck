@@ -8,6 +8,10 @@ import {
   calculateRiskMultipliers
 } from '@/lib/assessments/dpdp-questions'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
+import { captureServerException } from '@/lib/analytics/server'
+
+const ROUTE = 'assessment/dpdp-submit'
 
 // Lazy-init admin client — module-level init breaks Netlify build when env vars are absent
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -100,30 +104,9 @@ export async function POST(req: NextRequest) {
         organizationProfile.phone = organizationProfile.phone || partner.preparedBy.phone
       }
 
-      // Contact info is optional now — only upsert a users row when an email
-      // is actually present, so this never fires an upsert with an empty
-      // email (which would collide against the `onConflict: 'email'` unique
-      // constraint for every anonymous submission).
-      let userId: string | null = null
-      if (organizationProfile.email) {
-        const { data: user } = await supabase
-          .from('users')
-          .upsert(
-            {
-              email: organizationProfile.email,
-              full_name: organizationProfile.fullName,
-              phone: organizationProfile.phone || null,
-              company_name: organizationProfile.companyName,
-              employee_count: organizationProfile.employeeCount,
-              registered_state: organizationProfile.state,
-              industry_type: organizationProfile.industry,
-            },
-            { onConflict: 'email' }
-          )
-          .select('id')
-          .single()
-        userId = user?.id ?? null
-      }
+      // Contact info is optional: with no email the row belongs to the
+      // anonymous user (assessments.user_id is NOT NULL).
+      const userId = await upsertLegacyUser(supabase, organizationProfile, ROUTE)
 
       const { data, error } = await supabase
         .from('assessments')
@@ -145,6 +128,7 @@ export async function POST(req: NextRequest) {
             crossBorderTransfers: organizationProfile.crossBorderTransfers === 'yes'
           },
           assessment_type: ASSESSMENT_TYPES.DPDP,
+          status: 'completed',
           responses,
           overall_score: scoreResults.overallScore,
           category_scores: scoreResults.phaseScores,
@@ -155,11 +139,10 @@ export async function POST(req: NextRequest) {
         .select()
         .single()
 
-      if (data && !error) {
-        assessmentId = data.id
-      }
+      if (error) throw error
+      if (data) assessmentId = data.id
     } catch (dbError) {
-      console.error('Database error:', dbError)
+      void captureServerException(dbError, { route: ROUTE, step: 'assessments_insert' })
       // Continue with local ID - results will use localStorage
     }
 
@@ -176,7 +159,7 @@ export async function POST(req: NextRequest) {
       riskMultipliers
     })
   } catch (error) {
-    console.error('DPDP submission error:', error)
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json(
       { error: 'Failed to process assessment' },
       { status: 500 }

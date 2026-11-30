@@ -6,6 +6,7 @@ import { captureServerEvent, captureServerException } from '@/lib/analytics/serv
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
 import { getAssessmentPartner, partnerEntitlementColumns, partnerEventProps } from '@/lib/partner/server'
+import { normaliseEmail } from '@/lib/persistence/legacy-user'
 
 export async function POST(request: Request) {
   try {
@@ -14,7 +15,8 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const { assessmentId, assessmentType, code, email } = body
+    const { assessmentId, assessmentType, code } = body
+    const email = normaliseEmail(body.email)
     // Optional WhatsApp number for report delivery; stored only when valid.
     const phone = normalizeIndianMobile(body.phone)
 

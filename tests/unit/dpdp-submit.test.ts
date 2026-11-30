@@ -8,8 +8,13 @@ const mock = vi.hoisted(() => {
   const client = {
     from: (table: string) => {
       if (table === 'users') {
+        // Shape used by upsertLegacyUser (lib/persistence/legacy-user.ts):
+        // look up by email, then insert when not found.
         return {
-          upsert: () => {
+          select: () => ({
+            eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+          }),
+          insert: () => {
             state.usersUpsertCalls += 1
             return {
               select: () => ({
@@ -79,7 +84,8 @@ describe('POST /api/assessment/dpdp-submit — contact info is optional', () => 
     const body = await res.json()
     expect(body.success).toBe(true)
     expect(mock.state.usersUpsertCalls).toBe(0)
-    expect(mock.state.insertedRow?.user_id).toBeNull()
+    // assessments.user_id is NOT NULL: contact-less rows belong to the anonymous user
+    expect(mock.state.insertedRow?.user_id).toBe('00000000-0000-0000-0000-000000000000')
   })
 
   it('still upserts a users row when email is present', async () => {

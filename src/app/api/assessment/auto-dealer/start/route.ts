@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
+import { captureServerException } from '@/lib/analytics/server'
+
+const ROUTE = 'assessment/auto-dealer/start'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _supabase: any = null
@@ -56,7 +59,7 @@ export async function POST(request: NextRequest) {
       })
 
     if (insertError) {
-      console.error('Assessment start insert error:', insertError)
+      void captureServerException(insertError, { route: ROUTE, step: 'insert' })
       // Return a fallback ID so the client can continue without DB
       const fallbackId = crypto.randomUUID()
       return NextResponse.json({ assessmentId: fallbackId, savedToDb: false })
@@ -64,7 +67,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ assessmentId, savedToDb: true, preparerId: partner.preparerId })
   } catch (err) {
-    console.error('Assessment start error:', err)
+    void captureServerException(err, { route: ROUTE, step: 'unhandled' })
     // Return fallback so the client is never blocked
     return NextResponse.json({ assessmentId: crypto.randomUUID(), savedToDb: false })
   }

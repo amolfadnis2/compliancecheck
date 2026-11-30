@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
+import { captureServerException } from '@/lib/analytics/server'
+import { normaliseEmail } from '@/lib/persistence/legacy-user'
+
+const ROUTE = 'assessment/posh-submit'
 
 /**
  * POSH Assessment Submission API
@@ -74,7 +78,7 @@ export async function POST(request: NextRequest) {
       
       // Company details
       company_name: companyDetails.companyName,
-      email: companyDetails.email,
+      email: normaliseEmail(companyDetails.email),
       phone: companyDetails.phone,
       full_name: companyDetails.fullName,
       
@@ -105,7 +109,7 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (error) {
-      console.error('Supabase insert error:', error)
+      void captureServerException(error, { route: ROUTE, step: 'posh_assessments_insert' })
       // Still return success with ID for localStorage fallback
       return NextResponse.json({
         success: true,
@@ -140,7 +144,7 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Assessment submission error:', error)
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json(
       { 
         success: false, 

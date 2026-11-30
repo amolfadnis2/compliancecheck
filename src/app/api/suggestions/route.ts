@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { captureServerException } from '@/lib/analytics/server'
+import { normaliseEmail } from '@/lib/persistence/legacy-user'
+
+const ROUTE = 'suggestions'
 
 /**
  * Suggestions / Ideas Submission API
@@ -46,7 +50,7 @@ export async function POST(request: NextRequest) {
     const suggestion = typeof body.suggestion === 'string' ? body.suggestion.trim() : ''
     const category = VALID_CATEGORIES.includes(body.category) ? body.category : 'other'
     const name = typeof body.name === 'string' ? body.name.trim() || null : null
-    const email = typeof body.email === 'string' ? body.email.trim() || null : null
+    const email = typeof body.email === 'string' ? normaliseEmail(body.email) : null
     const phone = typeof body.phone === 'string' ? body.phone.trim() || null : null
 
     // The suggestion text is the only required field
@@ -88,7 +92,7 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (error) {
-      console.error('Suggestion insert error:', error)
+      void captureServerException(error, { route: ROUTE, step: 'suggestions_insert' })
       return NextResponse.json({
         success: true,
         id: `local_${Date.now()}`,
@@ -103,7 +107,7 @@ export async function POST(request: NextRequest) {
       savedToDb: true,
     })
   } catch (error) {
-    console.error('Suggestion submission error:', error)
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json(
       {
         success: false,

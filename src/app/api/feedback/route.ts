@@ -1,6 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { captureServerException } from '@/lib/analytics/server'
+
+const ROUTE = 'feedback'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -94,7 +97,7 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (error) {
-      console.error('Error saving feedback:', error)
+      void captureServerException(error, { route: ROUTE, step: 'feedback_insert' })
       return NextResponse.json(
         { success: true, warning: 'Saved to analytics only', error: error.message },
         { status: 200 }
@@ -108,7 +111,7 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Feedback API error:', error)
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json(
       { success: true, warning: 'Saved to analytics only' },
       { status: 200 }

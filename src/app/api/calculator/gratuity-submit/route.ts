@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { randomUUID } from 'crypto'
+import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
+import { captureServerException } from '@/lib/analytics/server'
+
+const ROUTE = 'calculator/gratuity-submit'
 
 // Server-side validation schema — contact info is optional: the calculator no
 // longer collects it before showing results, so most submissions arrive with
@@ -83,7 +86,6 @@ function sanitizeObject(obj: Record<string, unknown>): Record<string, unknown> {
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-const ANONYMOUS_USER_ID = '00000000-0000-0000-0000-000000000000'
 
 export async function POST(request: NextRequest) {
   try {
@@ -125,41 +127,9 @@ export async function POST(request: NextRequest) {
 
     const supabase = createClient(supabaseUrl, supabaseKey)
 
-    let finalUserId = ANONYMOUS_USER_ID
-
     // Only create/find a user row when contact info was actually provided —
     // most gratuity-calculator submissions are now anonymous.
-    if (sanitizedUserDetails) {
-      const newUserId = randomUUID()
-      const { error: userError } = await supabase
-        .from('users')
-        .insert({
-          id: newUserId,
-          email: sanitizedUserDetails.email,
-          full_name: sanitizedUserDetails.fullName,
-          phone: sanitizedUserDetails.phone,
-          is_deleted: false,
-          marketing_consent: false,
-        })
-        .select()
-        .single()
-
-      if (userError) {
-        console.error('User creation error:', userError)
-
-        if (userError.code === '23505') {
-          const { data: existingUser } = await supabase
-            .from('users')
-            .select('id')
-            .eq('email', sanitizedUserDetails.email)
-            .single()
-
-          finalUserId = existingUser ? existingUser.id : ANONYMOUS_USER_ID
-        }
-      } else {
-        finalUserId = newUserId
-      }
-    }
+    const finalUserId = await upsertLegacyUser(supabase, sanitizedUserDetails, ROUTE)
 
     // Create calculator record in assessments table
     const { data: calculation, error: calcError } = await supabase
@@ -185,7 +155,7 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (calcError) {
-      console.error('Calculator save error:', calcError)
+      void captureServerException(calcError, { route: ROUTE, step: 'assessments_insert' })
       
       // Fall back to local storage response
       const localId = `local_calc_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
@@ -205,7 +175,7 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Gratuity calculator submit error:', error)
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

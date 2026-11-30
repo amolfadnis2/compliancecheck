@@ -6,6 +6,7 @@ import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
 import { getAssessmentPartner, partnerEventProps } from '@/lib/partner/server'
+import { normaliseEmail } from '@/lib/persistence/legacy-user'
 
 export async function POST(request: Request) {
   try {
@@ -24,8 +25,8 @@ export async function POST(request: Request) {
       razorpay_signature,
       assessmentId,
       assessmentType,
-      email,
     } = body
+    const email = normaliseEmail(body.email)
     // Optional WhatsApp number for report delivery; stored only when valid.
     const phone = normalizeIndianMobile(body.phone)
 

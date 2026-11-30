@@ -15,6 +15,9 @@ import {
   computePriceTier,
 } from '@/lib/assessments/auto-dealer/rules-engine'
 import type { Responses } from '@/types/auto-dealer'
+import { captureServerException } from '@/lib/analytics/server'
+
+const ROUTE = 'assessment/auto-dealer/submit'
 
 const ALL_QUESTIONS = [
   ...APPLICABILITY_QUESTIONS,
@@ -88,7 +91,7 @@ export async function POST(request: NextRequest) {
       .eq('id', assessmentId)
 
     if (updateError) {
-      console.error('Submit update error:', updateError)
+      void captureServerException(updateError, { route: ROUTE, step: 'update' })
       return NextResponse.json({ success: false, error: 'Failed to save answers' }, { status: 500 })
     }
 
@@ -99,7 +102,7 @@ export async function POST(request: NextRequest) {
       phaseScores,
     })
   } catch (err) {
-    console.error('Submit route error:', err)
+    void captureServerException(err, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 })
   }
 }
