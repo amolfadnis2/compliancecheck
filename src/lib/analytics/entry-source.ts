@@ -183,3 +183,56 @@ export function getStartAttribution(type: AssessmentType): EntryAttribution {
   if (stored?.assessment_slug === slug && cameFromLanding) return stored
   return here
 }
+
+// ---------------------------------------------------------------------------
+// First-touch acquisition (stored on the assessment row at submit, so revenue
+// can be joined to channel / campaign in the database, not only in PostHog).
+// ---------------------------------------------------------------------------
+
+const FIRST_TOUCH_KEY = 'cc_first_touch'
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const
+
+/** What the server accepts in `body.acquisition` (see lib/persistence/acquisition.ts). No PII. */
+export interface Acquisition {
+  utm_source?: string
+  utm_medium?: string
+  utm_campaign?: string
+  utm_term?: string
+  utm_content?: string
+  gclid?: boolean
+  referrer_host?: string
+  landing_path?: string
+  partner_link?: boolean
+  entry_source?: EntrySource
+}
+
+/** First page of the visit wins; later pages never overwrite it. */
+function recordFirstTouch(pathname: string) {
+  if (readJson<Acquisition>(FIRST_TOUCH_KEY)) return
+  const params = new URLSearchParams(window.location.search)
+  const touch: Acquisition = { landing_path: pathname.slice(0, 200) }
+  for (const k of UTM_KEYS) {
+    const v = params.get(k)
+    if (v) touch[k] = v.slice(0, 100)
+  }
+  if (params.get('gclid')) touch.gclid = true
+  if (params.get('partner') === '1') touch.partner_link = true
+  const host = externalReferrer()
+  if (host) touch.referrer_host = host
+  writeJson(FIRST_TOUCH_KEY, touch)
+}
+
+/** Route-change hook used by the PostHog provider: navigation + first touch. */
+export function recordVisit(pathname: string) {
+  if (typeof window === 'undefined') return
+  recordFirstTouch(pathname)
+  recordNavigation(pathname)
+}
+
+/** Sent as `acquisition` with every assessment / calculator submit. */
+export function getAcquisition(): Acquisition {
+  if (typeof window === 'undefined') return {}
+  const touch = readJson<Acquisition>(FIRST_TOUCH_KEY) ?? {}
+  const entry = readJson<EntryAttribution>(ATTRIBUTION_KEY)
+  return { ...touch, ...(entry?.entry_source ? { entry_source: entry.entry_source } : {}) }
+}

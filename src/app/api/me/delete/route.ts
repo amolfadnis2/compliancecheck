@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createClient } from '@/lib/supabase/server'
+import { markContactForDeletion } from '@/lib/persistence/subject-data'
+import { captureServerException } from '@/lib/analytics/server'
 
 let resend: Resend | null = null
 function getResend() {
@@ -25,6 +27,15 @@ export async function DELETE() {
 
   if (error) {
     return NextResponse.json({ error: 'Failed to request deletion' }, { status: 500 })
+  }
+
+  // Everything submitted under this (confirmed) email: contact + consents.
+  if (user.email && user.email_confirmed_at) {
+    try {
+      await markContactForDeletion(user.email, deletionRequestedAt)
+    } catch (err) {
+      void captureServerException(err, { route: 'me/delete', step: 'contact' })
+    }
   }
 
   await supabase.from('events').insert({

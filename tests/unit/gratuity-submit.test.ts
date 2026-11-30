@@ -15,12 +15,16 @@ const mock = vi.hoisted(() => {
   const client = {
     from: (table: string) => {
       if (table === 'users') {
+        // Shape used by upsertLegacyUser (lib/persistence/legacy-user.ts).
         return {
+          select: () => ({
+            eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+          }),
           insert: () => {
             state.usersInsertCalls += 1
             return {
               select: () => ({
-                single: async () => ({ data: null, error: null }),
+                single: async () => ({ data: { id: 'user-1' }, error: null }),
               }),
             }
           },

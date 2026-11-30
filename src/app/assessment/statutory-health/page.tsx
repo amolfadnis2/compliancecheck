@@ -17,6 +17,7 @@ import { ASSESSMENT_TYPES, getAssessmentPricePaise, getLocalStorageKey } from '@
 import { useAssessmentTracking } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields } from '@/lib/partner/partner-store'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 type AssessmentResponse = Record<string, string>
 
@@ -203,7 +204,7 @@ export default function StatutoryHealthAssessmentPage() {
       const response = await fetch('/api/assessment/statutory-health-submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userDetails, responses, ...partnerSubmitFields(partnerContactOf(userDetails)) }),
+        body: JSON.stringify({ acquisition: getAcquisition(), userDetails, responses, ...partnerSubmitFields(partnerContactOf(userDetails)) }),
       })
 
       const data = await response.json()

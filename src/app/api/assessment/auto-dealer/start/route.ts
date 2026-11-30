@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
+import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+
+const ROUTE = 'assessment/auto-dealer/start'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _supabase: any = null
@@ -39,12 +45,16 @@ export async function POST(request: NextRequest) {
 
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(getSupabase(), body)
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(getSupabase(), { email, fullName, phone, companyName, industry: 'Automotive dealership' }, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
     const { error: insertError } = await getSupabase()
       .from('auto_dealer_assessments')
       .insert({
         id: assessmentId,
         ...partner.columns,
+        ...identity.columns,
+        ...submissionMeta(ASSESSMENT_TYPES.AUTO_DEALER, body, !!partner.preparedBy),
         user_email: email.toLowerCase().trim(),
         email_verified: false,
         full_name: fullName.trim(),
@@ -56,7 +66,7 @@ export async function POST(request: NextRequest) {
       })
 
     if (insertError) {
-      console.error('Assessment start insert error:', insertError)
+      void captureServerException(insertError, { route: ROUTE, step: 'insert' })
       // Return a fallback ID so the client can continue without DB
       const fallbackId = crypto.randomUUID()
       return NextResponse.json({ assessmentId: fallbackId, savedToDb: false })
@@ -64,7 +74,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ assessmentId, savedToDb: true, preparerId: partner.preparerId })
   } catch (err) {
-    console.error('Assessment start error:', err)
+    void captureServerException(err, { route: ROUTE, step: 'unhandled' })
     // Return fallback so the client is never blocked
     return NextResponse.json({ assessmentId: crypto.randomUUID(), savedToDb: false })
   }

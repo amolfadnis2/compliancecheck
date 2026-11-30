@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createClient } from '@supabase/supabase-js'
+import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
+import { captureServerException } from '@/lib/analytics/server'
+import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
+
+const ROUTE = 'calculators/penalty-report'
 
 let resend: Resend | null = null
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -170,23 +176,38 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Persist to Supabase for admin visibility — non-blocking, best-effort
+    // Persist to Supabase for admin visibility — best-effort, never fails the
+    // request. Awaited: an un-awaited promise can be dropped when the
+    // serverless function returns. assessment_type 'penalty_exposure' is
+    // accepted from migration 20261130000800 on.
     const supabase = getSupabase()
     if (supabase && input) {
-      supabase
-        .from('assessments')
-        .insert({
+      try {
+        const userId = await upsertLegacyUser(supabase, { email }, ROUTE)
+        const identity = await resolveContactAndOrg(supabase, { email, state: input.state, industry: input.industry }, { route: ROUTE })
+        const { error: dbErr } = await supabase.from('assessments').insert({
+          user_id: userId,
+          ...identity.columns,
+          ...submissionMeta('penalty_exposure', body, false),
           assessment_type: 'penalty_exposure',
-          email,
-          industry: input.industry ?? null,
-          state: input.state ?? null,
-          employee_count: input.employeeCount != null ? String(input.employeeCount) : null,
-          responses: { input, summary: summary ?? null },
+          status: 'completed',
+          responses: {
+            input,
+            summary: summary ?? null,
+            userDetails: {
+              email,
+              industry: input.industry ?? null,
+              state: input.state ?? null,
+              employeeCount: input.employeeCount != null ? String(input.employeeCount) : null,
+            },
+          },
           overall_score: summary?.totalTypicalRisk != null ? Math.round(summary.totalTypicalRisk) : null,
+          completed_at: new Date().toISOString(),
         })
-        .then(({ error: dbErr }: { error: { message: string } | null }) => {
-          if (dbErr) console.warn('Penalty calculator DB write failed (non-fatal):', dbErr.message)
-        })
+        if (dbErr) throw dbErr
+      } catch (dbErr) {
+        void captureServerException(dbErr, { route: ROUTE, step: 'assessments_insert' })
+      }
     }
 
     return NextResponse.json({

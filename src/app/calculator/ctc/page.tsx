@@ -31,6 +31,7 @@ import { trackEvent } from '@/lib/analytics'
 import { EmailGate } from '@/components/identity/EmailGate'
 import { shouldShowCTCEmailGate } from '@/lib/feature-flags'
 import { logEvent } from '@/lib/identity/log-event'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 // Form validation schema
 const userDetailsSchema = z.object({
@@ -182,6 +183,7 @@ export default function CTCCalculatorPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          acquisition: getAcquisition(),
           userDetails,
           inputs,
           result: calcResult,

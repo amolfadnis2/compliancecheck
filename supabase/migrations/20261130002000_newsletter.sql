@@ -46,3 +46,8 @@ CREATE TABLE IF NOT EXISTS public.newsletter_issues (
 );
 
 ALTER TABLE public.newsletter_issues ENABLE ROW LEVEL SECURITY;
+
+-- Match the 2026-11-30 grants lockdown explicitly (idempotent).
+REVOKE ALL ON public.newsletter_subscribers, public.newsletter_issues FROM anon, authenticated;
+GRANT ALL ON public.newsletter_subscribers, public.newsletter_issues TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.newsletter_subscribers_id_seq TO service_role;

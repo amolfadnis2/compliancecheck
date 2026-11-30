@@ -23,6 +23,7 @@ import { PreparedForClientSection } from '@/components/assessment/prepared-for-c
 import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields, usePartnerMode, validatePartnerStep } from '@/lib/partner/partner-store'
 
 import type { Responses, LabourRegime } from '@/types/auto-dealer'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 // --------------------------------------------------------------------------
 // Validation
@@ -99,6 +100,7 @@ export default function AutoDealerLandingPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          acquisition: getAcquisition(),
           fullName: data.fullName,
           email: data.email,
           phone: data.phone,

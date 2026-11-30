@@ -3,9 +3,13 @@ import { createClient } from '@supabase/supabase-js';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer';
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types';
+import { upsertLegacyUser } from '@/lib/persistence/legacy-user';
+import { captureServerException } from '@/lib/analytics/server';
+import { resolveContactAndOrg } from '@/lib/persistence/identity';
+import { submissionMeta } from '@/lib/persistence/acquisition';
+import { recordFromRow } from '@/lib/persistence/answers-findings';
 
-// assessments.user_id is NOT NULL; used when the user upsert fails.
-const ANONYMOUS_USER_ID = '00000000-0000-0000-0000-000000000000';
+const ROUTE = 'assessment/state-wise-submit';
 
 function getSupabaseClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -41,34 +45,29 @@ export async function POST(request: NextRequest) {
       });
     }
     
-    let userId: string | null = null;
-    try {
-      const { data: existingUser } = await supabase.from('users').select('id').eq('email', userDetails.email).single();
-      if (existingUser) {
-        userId = existingUser.id;
-        await supabase.from('users').update({
-          full_name: userDetails.fullName, phone: userDetails.phone || userDetails.phoneNumber || null, company_name: userDetails.companyName, updated_at: new Date().toISOString(),
-        }).eq('id', userId);
-      } else {
-        const { data: newUser } = await supabase.from('users').insert({
-          email: userDetails.email, full_name: userDetails.fullName, phone: userDetails.phone || userDetails.phoneNumber || null, company_name: userDetails.companyName,
-          consent_timestamp: new Date().toISOString(), consent_version: '1.0',
-        }).select('id').single();
-        userId = newUser?.id || null;
-      }
-    } catch (userErr) {
-      console.error('User creation/lookup error:', userErr);
-    }
+    const userId = await upsertLegacyUser(supabase, {
+      email: userDetails.email,
+      fullName: userDetails.fullName,
+      phone: userDetails.phone || userDetails.phoneNumber,
+      companyName: userDetails.companyName,
+      state: userDetails.state,
+      employeeCount: userDetails.employeeCount,
+      industry: userDetails.industry,
+    }, ROUTE);
 
     // Only real `assessments` columns — company/state/industry/email live in
     // responses (unknown columns made every insert fail). `answers` mirrors
     // phase2 so the shared report adapters find the compliance answers.
     // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
     const partner = await resolvePartnerSubmission(supabase, body);
+    // Contact + organization (dual-write alongside users/companies)
+    const identity = await resolveContactAndOrg(supabase, { ...userDetails, phone: userDetails.phone || userDetails.phoneNumber }, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId });
 
     const assessmentData = {
-      user_id: userId ?? ANONYMOUS_USER_ID,
+      user_id: userId,
       ...partner.columns,
+      ...identity.columns,
+      ...submissionMeta(ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, body, !!partner.preparedBy),
       assessment_type: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
       status: 'completed',
       responses: { 
@@ -88,10 +87,10 @@ export async function POST(request: NextRequest) {
       completed_at: new Date().toISOString(),
     };
     
-    const { data: assessment, error: assessmentError } = await supabase.from('assessments').insert(assessmentData).select('id').single();
+    const { data: assessment, error: assessmentError } = await supabase.from('assessments').insert(assessmentData).select().single();
     
     if (assessmentError) {
-      console.error('Assessment insert error:', assessmentError);
+      void captureServerException(assessmentError, { route: ROUTE, step: 'assessments_insert' });
       const localId = `local_${Date.now()}`;
       return NextResponse.json({
         success: true, assessmentId: localId, message: 'Assessment saved locally (database error)',
@@ -101,13 +100,15 @@ export async function POST(request: NextRequest) {
     
     sendReportEmail(userDetails, scoreResult, applicabilitySummary, assessment.id).catch(err => console.error('Email send error:', err));
     
+    await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, route: ROUTE });
+
     return NextResponse.json({
       success: true, assessmentId: assessment.id, preparerId: partner.preparerId, overallScore: scoreResult?.overallScore ?? 0,
       categoryScores: scoreResult?.categoryScores || {}, status: scoreResult?.status || 'Unknown', applicableCount: applicabilitySummary?.applicableCount ?? 0,
     });
     
   } catch (error) {
-    console.error('State-wise assessment submission error:', error);
+    void captureServerException(error, { route: ROUTE, step: 'unhandled' });
     return NextResponse.json({ success: false, error: 'Failed to process assessment', details: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 });
   }
 }

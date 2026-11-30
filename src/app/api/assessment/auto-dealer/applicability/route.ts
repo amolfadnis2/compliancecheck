@@ -13,6 +13,9 @@ import {
   computePriceTier,
 } from '@/lib/assessments/auto-dealer/rules-engine'
 import type { Responses } from '@/types/auto-dealer'
+import { captureServerException } from '@/lib/analytics/server'
+
+const ROUTE = 'assessment/auto-dealer/applicability'
 
 const ALL_QUESTIONS = [
   ...APPLICABILITY_QUESTIONS,
@@ -72,7 +75,7 @@ export async function POST(request: NextRequest) {
       .eq('id', assessmentId)
 
     if (updateError) {
-      console.error('Applicability update error:', updateError)
+      void captureServerException(updateError, { route: ROUTE, step: 'update' })
       // Non-fatal — return success so client can continue
     }
 
@@ -84,7 +87,7 @@ export async function POST(request: NextRequest) {
       tier,
     })
   } catch (err) {
-    console.error('Applicability route error:', err)
+    void captureServerException(err, { route: ROUTE, step: 'unhandled' })
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 })
   }
 }

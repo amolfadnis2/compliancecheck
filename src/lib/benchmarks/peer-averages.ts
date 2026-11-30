@@ -8,7 +8,12 @@
  *    otherwise against every company that took the same assessment;
  *  - below MIN_PEERS in total, return null — the UI hides the comparison rather
  *    than showing an average of two or three companies;
- *  - the user's own assessment is never part of their benchmark.
+ *  - the user's own assessment is never part of their benchmark;
+ *  - only rows from the current scorer (`scoring_version`, see
+ *    lib/assessments/scoring-versions.ts) are compared once there are
+ *    MIN_PEERS of them. Until then rows from every version are pooled —
+ *    rows saved before 2026-11-30 have no version, and most scorers have
+ *    never changed, so this is the least-bad fallback while data builds up.
  *
  * Server-only (service-role read). Cached for an hour per type/industry/id.
  */
@@ -18,6 +23,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { ASSESSMENT_TYPES, type AssessmentType } from '@/lib/constants/assessment-types'
 import { assessmentTableFor } from '@/lib/payment/assessment-table'
 import type { UnifiedReportData } from '@/lib/pdf/unified-report-generator'
+import { SCORING_VERSIONS } from '@/lib/assessments/scoring-versions'
 
 export const MIN_PEERS = 20
 const MAX_ROWS = 2000
@@ -37,6 +43,7 @@ export interface PeerRow {
   /** Category scores in any of the stored shapes (see `categoryPercentages`). */
   scores: unknown
   industry?: string | null
+  scoring_version?: string | null
 }
 
 /**
@@ -77,9 +84,11 @@ export function categoryPercentages(scores: unknown): Record<string, number> {
 /** Pure aggregation — exported for tests. */
 export function aggregatePeers(
   rows: PeerRow[],
-  opts: { excludeId?: string; industry?: string | null }
+  opts: { excludeId?: string; industry?: string | null; scoringVersion?: string }
 ): PeerAverages | null {
-  const others = rows.filter((r) => r.id !== opts.excludeId)
+  const allOthers = rows.filter((r) => r.id !== opts.excludeId)
+  const sameVersion = opts.scoringVersion ? allOthers.filter((r) => r.scoring_version === opts.scoringVersion) : []
+  const others = sameVersion.length >= MIN_PEERS ? sameVersion : allOthers
   const sameIndustry = opts.industry ? others.filter((r) => r.industry === opts.industry) : []
   const useIndustry = sameIndustry.length >= MIN_PEERS
   const pool = useIndustry ? sameIndustry : others
@@ -123,28 +132,28 @@ async function fetchPeerRows(type: AssessmentType): Promise<PeerRow[]> {
   if (type === ASSESSMENT_TYPES.AUTO_DEALER) {
     const { data, error } = await supabase
       .from(table)
-      .select('id, overall_score, phase_scores')
+      .select('id, overall_score, phase_scores, scoring_version')
       .not('phase_scores', 'is', null)
       .order('created_at', { ascending: false })
       .limit(MAX_ROWS)
     if (error) throw error
-    return (data ?? []).map((r) => ({ id: r.id, overall_score: r.overall_score, scores: r.phase_scores }))
+    return (data ?? []).map((r) => ({ id: r.id, overall_score: r.overall_score, scores: r.phase_scores, scoring_version: r.scoring_version }))
   }
 
   if (type === ASSESSMENT_TYPES.POSH) {
     const { data, error } = await supabase
       .from(table)
-      .select('id, overall_score, category_scores')
+      .select('id, overall_score, category_scores, scoring_version')
       .not('category_scores', 'is', null)
       .order('created_at', { ascending: false })
       .limit(MAX_ROWS)
     if (error) throw error
-    return (data ?? []).map((r) => ({ id: r.id, overall_score: r.overall_score, scores: r.category_scores }))
+    return (data ?? []).map((r) => ({ id: r.id, overall_score: r.overall_score, scores: r.category_scores, scoring_version: r.scoring_version }))
   }
 
   const { data, error } = await supabase
     .from(table)
-    .select('id, overall_score, category_scores, industry:responses->userDetails->>industry')
+    .select('id, overall_score, category_scores, scoring_version, industry:responses->userDetails->>industry')
     .eq('assessment_type', type)
     .not('category_scores', 'is', null)
     .order('created_at', { ascending: false })
@@ -155,6 +164,7 @@ async function fetchPeerRows(type: AssessmentType): Promise<PeerRow[]> {
     overall_score: r.overall_score as number | null,
     scores: r.category_scores,
     industry: (r as { industry?: string | null }).industry ?? null,
+    scoring_version: (r as { scoring_version?: string | null }).scoring_version ?? null,
   }))
 }
 
@@ -174,7 +184,7 @@ export async function getPeerAverages(
 ): Promise<PeerAverages | null> {
   try {
     const rows = await cachedPeerRows(type)
-    return aggregatePeers(rows, opts)
+    return aggregatePeers(rows, { ...opts, scoringVersion: SCORING_VERSIONS[type] })
   } catch (err) {
     console.error('[benchmarks] peer averages unavailable:', err)
     return null
