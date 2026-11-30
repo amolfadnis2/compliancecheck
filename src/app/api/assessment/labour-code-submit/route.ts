@@ -12,6 +12,7 @@ import {
 } from '@/lib/assessments/labour-code-questions'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
 
 // Initialize Supabase with service role for admin operations
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -94,6 +95,7 @@ export async function POST(request: NextRequest) {
       const assessmentData = {
         ...partner.columns,
         ...identity.columns,
+        ...submissionMeta(ASSESSMENT_TYPES.LABOUR_CODE, body, !!partner.preparedBy),
         user_id: finalUserId,
         company_id: companyId,
         payment_id: null,

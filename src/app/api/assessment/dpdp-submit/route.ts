@@ -11,6 +11,7 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
 
 const ROUTE = 'assessment/dpdp-submit'
 
@@ -117,6 +118,7 @@ export async function POST(req: NextRequest) {
           user_id: userId,
           ...partner.columns,
           ...identity.columns,
+          ...submissionMeta(ASSESSMENT_TYPES.DPDP, body, !!partner.preparedBy),
           user_details: {
             fullName: organizationProfile.fullName,
             email: organizationProfile.email,

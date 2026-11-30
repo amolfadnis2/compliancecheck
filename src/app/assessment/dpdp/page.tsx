@@ -34,6 +34,7 @@ import { INDIAN_STATES, EMPLOYEE_COUNT_OPTIONS, INDUSTRY_OPTIONS } from '@/lib/c
 import { ASSESSMENT_TYPES, getLocalStorageKey } from '@/lib/constants/assessment-types'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
 import { onPartnerSubmitted, partnerSubmitFields, usePartnerMode, validatePartnerStep } from '@/lib/partner/partner-store'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 // Form validation schema for organization profile
 const organizationProfileSchema = z.object({
@@ -240,6 +241,7 @@ export default function DPDPAssessmentPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          acquisition: getAcquisition(),
           organizationProfile,
           responses,
           ...partnerSubmitFields(),

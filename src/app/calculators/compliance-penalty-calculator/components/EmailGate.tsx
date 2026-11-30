@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { trackEvent } from '@/lib/analytics'
 import type { BusinessInput, PenaltyExposureResult } from '@/lib/calculators/penalty-exposure/types'
 import { generatePenaltyPDF } from '@/lib/calculators/penalty-exposure/pdf-generator'
+import { getAcquisition } from '@/lib/analytics/entry-source'
 
 interface Props {
   input: BusinessInput
@@ -42,6 +43,7 @@ export function EmailGate({ input, result }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          acquisition: getAcquisition(),
           email,
           pdfBase64: base64,
           input,

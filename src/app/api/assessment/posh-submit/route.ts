@@ -5,6 +5,8 @@ import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { captureServerException } from '@/lib/analytics/server'
 import { normaliseEmail } from '@/lib/persistence/legacy-user'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 
 const ROUTE = 'assessment/posh-submit'
 
@@ -78,6 +80,7 @@ export async function POST(request: NextRequest) {
       id: assessmentId,
       ...partner.columns,
       ...identity.columns,
+      ...submissionMeta(ASSESSMENT_TYPES.POSH, body, !!partner.preparedBy),
       assessment_type: assessmentType || 'posh',
       
       // Company details

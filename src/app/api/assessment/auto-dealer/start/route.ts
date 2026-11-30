@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 
 const ROUTE = 'assessment/auto-dealer/start'
 
@@ -52,6 +54,7 @@ export async function POST(request: NextRequest) {
         id: assessmentId,
         ...partner.columns,
         ...identity.columns,
+        ...submissionMeta(ASSESSMENT_TYPES.AUTO_DEALER, body, !!partner.preparedBy),
         user_email: email.toLowerCase().trim(),
         email_verified: false,
         full_name: fullName.trim(),

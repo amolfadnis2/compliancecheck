@@ -10,6 +10,7 @@ import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -118,6 +119,7 @@ export async function POST(request: NextRequest) {
         assessment_type: ASSESSMENT_TYPES.STATUTORY_HEALTH,
         ...partner.columns,
         ...identity.columns,
+        ...submissionMeta(ASSESSMENT_TYPES.STATUTORY_HEALTH, body, !!partner.preparedBy),
         status: 'completed',
         responses: {
           userDetails,

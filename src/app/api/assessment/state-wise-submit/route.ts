@@ -6,6 +6,7 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types';
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user';
 import { captureServerException } from '@/lib/analytics/server';
 import { resolveContactAndOrg } from '@/lib/persistence/identity';
+import { submissionMeta } from '@/lib/persistence/acquisition';
 
 const ROUTE = 'assessment/state-wise-submit';
 
@@ -65,6 +66,7 @@ export async function POST(request: NextRequest) {
       user_id: userId,
       ...partner.columns,
       ...identity.columns,
+      ...submissionMeta(ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, body, !!partner.preparedBy),
       assessment_type: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
       status: 'completed',
       responses: { 

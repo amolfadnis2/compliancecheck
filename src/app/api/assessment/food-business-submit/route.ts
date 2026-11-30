@@ -7,6 +7,7 @@ import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
 
 const ROUTE = 'assessment/food-business-submit'
 
@@ -140,6 +141,7 @@ export async function POST(request: Request) {
         assessment_type: ASSESSMENT_TYPES.FOOD_BUSINESS,
         ...partner.columns,
         ...identity.columns,
+        ...submissionMeta(ASSESSMENT_TYPES.FOOD_BUSINESS, rawBody, !!partner.preparedBy),
         status: 'completed',
         responses: {
           userDetails,

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
 
 const ROUTE = 'calculator/gratuity-submit'
 
@@ -139,6 +140,7 @@ export async function POST(request: NextRequest) {
       .insert({
         user_id: finalUserId,
         ...identity.columns,
+        ...submissionMeta('gratuity_calculator', body, false),
         company_id: null,
         payment_id: null,
         assessment_type: 'gratuity_calculator',

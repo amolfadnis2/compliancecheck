@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
+import { submissionMeta } from '@/lib/persistence/acquisition'
 
 const ROUTE = 'calculators/penalty-report'
 
@@ -187,6 +188,7 @@ export async function POST(request: NextRequest) {
         const { error: dbErr } = await supabase.from('assessments').insert({
           user_id: userId,
           ...identity.columns,
+          ...submissionMeta('penalty_exposure', body, false),
           assessment_type: 'penalty_exposure',
           status: 'completed',
           responses: {
