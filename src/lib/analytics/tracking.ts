@@ -25,6 +25,7 @@ import {
   PaymentSucceededProps,
   PaymentFailedProps,
   PromoRedeemedProps,
+  NewsletterSignupRequestedProps,
   PaidReportViewedProps,
   SubscriptionUpgradedProps,
   SubscriptionCancelledProps,
@@ -218,6 +219,10 @@ export const trackPromoRedeemed = (props: PromoRedeemedProps) => {
   safeCapture(ANALYTICS_EVENTS.PROMO_REDEEMED, props);
 };
 
+export const trackNewsletterSignupRequested = (props: NewsletterSignupRequestedProps) => {
+  safeCapture(ANALYTICS_EVENTS.NEWSLETTER_SIGNUP_REQUESTED, props);
+};
+
 export const trackPaidReportViewed = (props: PaidReportViewedProps) => {
   safeCapture(ANALYTICS_EVENTS.PAID_REPORT_VIEWED, props);
 };
@@ -387,6 +392,9 @@ export const analytics = {
   brandedReportGenerated: trackBrandedReportGenerated,
   brandedReportEmailed: trackBrandedReportEmailed,
   
+  // Newsletter
+  newsletterSignupRequested: trackNewsletterSignupRequested,
+
   // Generic tracking
   trackEvent,
 };
