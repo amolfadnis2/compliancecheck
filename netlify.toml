@@ -14,6 +14,34 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
+# PostHog reverse proxy (/ingest). Proxied at Netlify's edge, not through the
+# Next.js rewrites in next.config.mjs: on Netlify those run in a function that
+# alters the gzip-compressed event body, and PostHog answered every event
+# batch with HTTP 400 from 29 Nov 2026 (analytics went dark). Config from
+# https://posthog.com/docs/advanced/proxy/netlify. Order matters: the asset
+# rules must come before the catch-all. Works on the custom domain only.
+# The next.config.mjs rewrites stay for `npm run dev`.
+[[redirects]]
+  from = "/ingest/static/*"
+  to = "https://us-assets.i.posthog.com/static/:splat"
+  host = "us-assets.i.posthog.com"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ingest/array/*"
+  to = "https://us-assets.i.posthog.com/array/:splat"
+  host = "us-assets.i.posthog.com"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ingest/*"
+  to = "https://us.i.posthog.com/:splat"
+  host = "us.i.posthog.com"
+  status = 200
+  force = true
+
 # Environment variables (set these in Netlify dashboard for production)
 # NEXT_PUBLIC_SUPABASE_URL
 # NEXT_PUBLIC_SUPABASE_ANON_KEY

@@ -31,6 +31,15 @@ export function useAssessmentTracking(options: UseAssessmentTrackingOptions) {
   const questionsAnsweredRef = useRef(0);
   const lastQuestionIdRef = useRef<string | undefined>(undefined);
   const lastCategoryRef = useRef<string | undefined>(undefined);
+  const hasAbandonedRef = useRef(false);
+  // Callers pass a fresh options object on every render. Read it through a
+  // ref so trackAbandon keeps one identity: otherwise the unload effect below
+  // re-subscribes on every render and its cleanup reports an abandonment each
+  // time (2 users produced 239 assessment_abandoned events in Oct 2026).
+  const optionsRef = useRef(options);
+  useEffect(() => {
+    optionsRef.current = options;
+  });
 
   // Track assessment start (only once)
   const trackStart = useCallback(() => {
@@ -104,22 +113,25 @@ export function useAssessmentTracking(options: UseAssessmentTrackingOptions) {
   }, [options]);
 
 
-  // Track abandonment (call on unmount or navigation away)
+  // Track abandonment (call on unmount or navigation away). Reported at most
+  // once per assessment.
   const trackAbandon = useCallback((
     questionsAnswered?: number,
     lastQuestionId?: string,
     lastCategory?: string
   ) => {
-    if (!hasStartedRef.current || isCompletedRef.current) return;
+    if (!hasStartedRef.current || isCompletedRef.current || hasAbandonedRef.current) return;
     
+    const opts = optionsRef.current;
     const answered = questionsAnswered ?? questionsAnsweredRef.current;
-    const percentage = Math.round((answered / options.questionCount) * 100);
+    const percentage = Math.round((answered / opts.questionCount) * 100);
     const timeSpent = Math.round((Date.now() - startTimeRef.current) / 1000);
     
     // Don't track as abandoned if completed (100%)
     if (percentage < 100) {
+      hasAbandonedRef.current = true;
       analytics.assessmentAbandoned({
-        assessment_type: options.assessmentType,
+        assessment_type: opts.assessmentType,
         completion_percentage: percentage,
         last_question_id: lastQuestionId ?? lastQuestionIdRef.current,
         last_category: lastCategory ?? lastCategoryRef.current,
@@ -127,7 +139,7 @@ export function useAssessmentTracking(options: UseAssessmentTrackingOptions) {
         questions_answered: answered,
       });
     }
-  }, [options]);
+  }, []);
 
   // Track report viewed
   const trackReportViewed = useCallback((score: number, assessmentId?: string) => {
