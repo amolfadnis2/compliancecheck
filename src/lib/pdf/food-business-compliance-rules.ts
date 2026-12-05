@@ -777,8 +777,8 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     questionId: 'salary_account_payment',
     category: 'Labor_Compliance',
     requirement: 'Wages Paid by Bank Transfer',
-    governmentRef: 'Code on Wages 2019, Section 15 (mode of payment); Income Tax Act cash payment limits',
-    officialLink: 'https://labour.gov.in',
+    governmentRef: 'Code on Wages 2019, Section 15 (mode of payment; state notifications can require cheque or bank payment); Income Tax Act cash payment limits',
+    officialLink: 'https://www.indiacode.nic.in/bitstream/123456789/15793/1/aA2019-29.pdf',
     deadline: 'From the next pay cycle',
     penalty: 'Weak proof of wage payment in disputes and inspections',
     actionIfNonCompliant: [

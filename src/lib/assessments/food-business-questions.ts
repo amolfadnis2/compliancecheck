@@ -441,12 +441,12 @@ const LABOR_QUESTIONS: Question[] = [
   },
   {
     id: 'salary_account_payment',
-    text: 'Are wages paid through bank transfer/account for employees earning above Rs.15,000?',
+    text: 'Do you pay wages to all employees by bank transfer or cheque rather than cash?',
     type: 'yes_no',
     category: 'LABOR',
     weight: 6,
     complianceAnswer: 'yes',
-    helpText: 'Payment of Wages Act mandates bank payment for wages above Rs.15,000.',
+    helpText: 'The Code on Wages, 2019 (Section 15) allows cash, cheque, bank credit or electronic payment, but your state can notify establishments that must pay only by cheque or bank credit. Bank payment also gives you proof of payment in disputes and inspections.',
     applicabilityCode: 'LABOR',
   },
   {
