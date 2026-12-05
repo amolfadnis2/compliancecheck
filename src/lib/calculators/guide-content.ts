@@ -17,10 +17,9 @@ import {
 import {
   EPF_CONSTANTS,
   ESI_CONSTANTS,
-  TAX_CONSTANTS,
-  calculateCTC,
   getStatesWithoutPT,
 } from '@/lib/calculators/ctc-calculator'
+import * as OC from '@/lib/calculators/offer-compare'
 import { ASSESSMENT_TYPES, type AssessmentType } from '@/lib/constants/assessment-types'
 import {
   PAYROLL_THRESHOLDS,
@@ -204,87 +203,109 @@ function gratuityGuide(): CalculatorGuideContent {
 // ---------------------------------------------------------------------------
 
 function ctcGuide(): CalculatorGuideContent {
-  // The example stops before TDS: TDS depends on tax-slab figures that are
-  // flagged TODO-VERIFY below.
-  const sample = { annualCTC: 600000, state: 'Karnataka', isMetroCity: true }
-  const r = calculateCTC({ ...sample, taxRegime: 'new' })
-  const b = r.breakdown
-  const noPtStates = statesWithoutPT()
-  const beforeTds = b.monthlyGross - b.employeePF - b.employeeESI - b.professionalTax
+  // Worked examples come from the 2026-27 offer engine (same code as the
+  // calculator above), for a Pune offer with no variable pay, joining in a
+  // month after the PF ceiling rose to its current level.
+  const R = OC.RULES_2026_27
+  const sample = { annualCTC: 1200000, city: 'pune' as const }
+  const run = (ctc: number) =>
+    OC.computeOffer({ ...OC.EMPTY_OFFER, mode: 'ctc_only', ctc, city: sample.city, joiningDate: '2027-04-01' }, OC.EMPTY_SHARED, R)
+  const r = run(sample.annualCTC)
+  const s = r.structure
+  const best = r.steady.bestRegime
+  const ceiling = OC.val(R, 'pf.wageCeiling').slice(-1)[0].amount
+  const pf = OC.val(R, 'pf.rates')
+  const esi = OC.val(R, 'esi')
+  const hraR = OC.val(R, 'oldRegime.hra')
+  const rebate = OC.val(R, 'newRegime.rebate')
+  const regimeName = (x: 'old' | 'new') => (x === 'new' ? 'new' : 'old')
 
   // Common monthly CTCs people search for ("21000 ctc", "25000 salary annual ctc").
-  const monthlyCtcs = [15000, 21000, 25000, 30000, 50000]
+  const monthlyCtcs = [15000, 21000, 25000, 30000, 50000, 100000]
   const exampleRows = monthlyCtcs.map((m) => {
-    const x = calculateCTC({ annualCTC: m * 12, state: sample.state, isMetroCity: false, taxRegime: 'new' }).breakdown
-    const inHand = x.monthlyGross - x.employeePF - x.employeeESI - x.professionalTax
-    return { m, x, inHand, row: [inr(m), inr(m * 12), inr(x.monthlyGross), inr(x.employeePF), inr(x.employeeESI), inr(x.professionalTax), inr(inHand)] }
+    const x = run(m * 12)
+    const st = x.steady
+    return {
+      m,
+      x,
+      row: [
+        inr(m),
+        inr(m * 12),
+        inr(st.income.fixedCash / 12),
+        inr(st.employee.pf / 12),
+        inr(st.employee.esi / 12),
+        inr(st.employee.pt / 12),
+        inr(st.fixedOnlyTax[st.bestRegime].total / 12),
+        inr(x.monthlyInHand),
+      ],
+    }
   })
   const ex21 = exampleRows.find((e) => e.m === 21000)!
   const ex25 = exampleRows.find((e) => e.m === 25000)!
 
   return {
     examplesTable: {
-      heading: 'CTC to in-hand salary examples',
-      intro: `Monthly CTC in a non-metro city in ${sample.state}, new tax regime, before income-tax TDS. Change the state or city in the calculator above for your own numbers.`,
-      columns: ['Monthly CTC', 'Annual CTC', 'Monthly gross', 'Employee PF', 'Employee ESI', 'PT', 'In-hand before TDS'],
+      heading: 'CTC to in-hand salary examples (Tax Year 2026-27)',
+      intro: `Monthly CTC for a job in ${OC.cityByCode(sample.city)!.name}, no variable pay, PF on the ${inr(ceiling)} ceiling, the better tax regime for each salary. Averages over a year; your payslip may differ by a few rupees.`,
+      columns: ['Monthly CTC', 'Annual CTC', 'Monthly gross', 'Employee PF', 'Employee ESI', 'PT', 'Income tax', 'In-hand'],
       rows: exampleRows.map((e) => e.row),
     },
     howItWorks: [
-      'Basic salary is set at 50% of CTC, the minimum "wages" share under the new Labour Codes.',
-      'HRA is 50% of Basic in metro cities and 40% elsewhere.',
-      `Employer PF is ${pct(EPF_CONSTANTS.EMPLOYER_RATE)} of Basic: ${pct(EPF_CONSTANTS.EPS_RATE)} goes to EPS on wages up to ${inr(EPF_CONSTANTS.WAGE_CEILING)}, plus EDLI at ${pct(EPF_CONSTANTS.EDLI_RATE)}. A gratuity provision and employer ESI (${pct(ESI_CONSTANTS.EMPLOYER_RATE)}, if gross is up to ${inr(ESI_CONSTANTS.GROSS_CEILING)}/month) are also taken out of CTC.`,
-      'Special allowance is the balancing figure, so that monthly gross plus employer costs equals CTC.',
-      `In-hand = monthly gross − employee PF (${pct(EPF_CONSTANTS.EMPLOYEE_RATE)} of Basic) − employee ESI (${pct(ESI_CONSTANTS.EMPLOYEE_RATE)}, if applicable) − Professional Tax (state slab) − TDS under the chosen tax regime.`,
+      'If you only know your CTC, Basic is assumed at 50% of fixed pay (the Labour Codes "wages" floor), HRA at 50% of Basic in the 8 HRA cities and 40% elsewhere, and special allowance is the balancing figure. You can enter your real offer-letter split instead.',
+      `Employer PF (${pct(pf.employer)} of PF wages, capped at ${inr(ceiling)} a month unless your employer pays on actual Basic) and a gratuity provision are part of CTC but never reach your bank account.`,
+      `Your own PF (${pct(pf.employee)}), ESI (${pct(esi.employee)}, only if monthly gross is up to ${inr(esi.wageLimitMonthly)}) and your state's professional tax are deducted every month.`,
+      `Income tax is worked out under both regimes for Tax Year 2026-27 and the lower one is used. The new regime has a ${inr(OC.val(R, 'newRegime.stdDeduction'))} standard deduction and no tax up to ${inr(rebate.incomeLimit)} of taxable income (rebate under s.156, earlier s.87A); the old regime allows HRA, 80C (now s.123), 80D and similar deductions.`,
+      'Monthly in-hand = monthly gross − your PF − ESI − professional tax − one-twelfth of the year\'s income tax on fixed pay.',
     ],
     example: {
-      intro: `An annual CTC of ${inr(sample.annualCTC)} in a metro city in ${sample.state}, new tax regime.`,
+      intro: `An annual CTC of ${inr(sample.annualCTC)} for a job in ${OC.cityByCode(sample.city)!.name} (an HRA ${pct(hraR.metroPct)} city), no variable pay, no other deductions.`,
       rows: [
-        { label: 'Monthly Basic (50% of CTC)', value: inr(b.monthlyBasic) },
-        { label: 'Monthly HRA', value: inr(b.monthlyHRA) },
-        { label: 'Monthly gross', value: inr(b.monthlyGross) },
-        { label: 'Employee PF', value: inr(b.employeePF) },
-        { label: 'Employee ESI', value: inr(b.employeeESI) },
-        { label: 'Professional Tax', value: inr(b.professionalTax) },
+        { label: 'Basic (assumed 50% of fixed)', value: `${inr(s.basic / 12)} a month` },
+        { label: 'HRA', value: `${inr(s.hra / 12)} a month` },
+        { label: 'Special allowance', value: `${inr(s.special / 12)} a month` },
+        { label: 'Employer PF + gratuity (in CTC, not paid out)', value: `${inr((s.employerPf + s.gratuity) / 12)} a month` },
+        { label: 'Your PF', value: `${inr(r.steady.employee.pf / 12)} a month` },
+        { label: 'Professional tax', value: `${inr(r.steady.employee.pt)} a year` },
+        { label: 'Income tax, old regime', value: `${inr(r.steady.tax.old.total)} a year` },
+        { label: 'Income tax, new regime', value: `${inr(r.steady.tax.new.total)} a year` },
       ],
-      result: `Monthly in-hand before TDS: ${inr(beforeTds)}. Income-tax TDS under your chosen regime is then deducted; the calculator above shows it.`,
+      result: `Monthly in-hand: about ${inr(r.monthlyInHand)}, under the ${regimeName(best)} regime.`,
     },
     eligibility: [
       `PF is deducted when the employer is EPF-covered (${PAYROLL_THRESHOLDS.PF_MIN_EMPLOYEES} or more employees).`,
-      `ESI is deducted only when monthly gross is up to ${inr(ESI_CONSTANTS.GROSS_CEILING)} and the establishment has ${PAYROLL_THRESHOLDS.ESI_MIN_EMPLOYEES} or more employees.`,
-      `Professional Tax depends on the state. It is not levied in: ${noPtStates.join(', ')}.`,
+      `ESI is deducted only when monthly gross is up to ${inr(esi.wageLimitMonthly)} and the establishment has ${PAYROLL_THRESHOLDS.ESI_MIN_EMPLOYEES} or more employees.`,
+      'Professional tax depends on the state of your job. Delhi, Haryana, Uttar Pradesh, Rajasthan and Chandigarh do not levy it.',
     ],
     faqs: [
       {
         question: 'What is the difference between CTC and in-hand salary?',
         answer:
-          'CTC is the total annual cost to the employer, including employer PF, employer ESI and a gratuity provision. In-hand salary is what reaches your bank account after employee PF, employee ESI, Professional Tax and TDS are deducted from gross pay.',
+          'CTC is the total yearly cost to the employer, including employer PF, a gratuity provision, insurance and target variable pay. In-hand salary is what reaches your bank account after your own PF, ESI, professional tax and income tax are deducted from gross pay.',
       },
       {
         question: 'What does 21000 CTC mean and what is the in-hand salary?',
-        answer: `A CTC of ${inr(21000)} a month (${inr(21000 * 12)} a year) is the employer's total cost, not your salary. With this calculator's structure in ${sample.state} (non-metro), monthly gross is about ${inr(ex21.x.monthlyGross)} and in-hand before TDS about ${inr(ex21.inHand)}.`,
+        answer: `A CTC of ${inr(21000)} a month (${inr(21000 * 12)} a year) is the employer's total cost, not your salary. With the calculator's assumed structure in ${OC.cityByCode(sample.city)!.name}, monthly in-hand is about ${inr(ex21.x.monthlyInHand)}.`,
       },
       {
         question: 'What is the in-hand salary for 25000 CTC per month?',
-        answer: `About ${inr(ex25.inHand)} a month before TDS (monthly gross ${inr(ex25.x.monthlyGross)}), for a non-metro city in ${sample.state} under the new regime. Annual CTC is ${inr(25000 * 12)}.`,
+        answer: `About ${inr(ex25.x.monthlyInHand)} a month in ${OC.cityByCode(sample.city)!.name}, Tax Year 2026-27, with no income tax at this level. Annual CTC is ${inr(25000 * 12)}.`,
       },
       {
         question: 'Why is Basic set at 50% of CTC?',
         answer:
-          'Under the new Labour Codes, allowances above 50% of total pay are added back to "wages". Keeping Basic at 50% avoids that add-back changing the PF and gratuity base.',
+          'Under the Labour Codes, allowances above 50% of total pay are added back to "wages" for PF and gratuity. Most employers now keep Basic + DA at 50% or more, so the calculator assumes that when you only know your CTC.',
       },
       {
         question: 'How much PF is deducted from my salary?',
-        answer: `The employee contributes ${pct(EPF_CONSTANTS.EMPLOYEE_RATE)} of Basic. The employer contributes another ${pct(EPF_CONSTANTS.EMPLOYER_RATE)}, of which ${pct(EPF_CONSTANTS.EPS_RATE)} on wages up to ${inr(EPF_CONSTANTS.WAGE_CEILING)} goes to the pension scheme (EPS).`,
+        answer: `You contribute ${pct(pf.employee)} of PF wages. The employer adds another ${pct(pf.employer)}, of which ${pct(pf.eps)} goes to the pension scheme (EPS). By default both are on wages up to ${inr(ceiling)} a month, the ceiling from 17 September 2026.`,
       },
       {
         question: 'When is ESI deducted?',
-        answer: `When your monthly gross is up to ${inr(ESI_CONSTANTS.GROSS_CEILING)}. You pay ${pct(ESI_CONSTANTS.EMPLOYEE_RATE)} and the employer pays ${pct(ESI_CONSTANTS.EMPLOYER_RATE)} of gross wages.`,
+        answer: `When your monthly gross is up to ${inr(esi.wageLimitMonthly)}. You pay ${pct(esi.employee)} and the employer pays ${pct(esi.employer)} of gross wages.`,
       },
       {
-        question: 'What standard deduction does the calculator use?',
-        // TODO-VERIFY: TAX_CONSTANTS rebate limits (NEW_REGIME_REBATE_LIMIT /
-        // NEW_REGIME_REBATE_AMOUNT) look older than the FY2025-26 figures.
-        answer: `${inr(TAX_CONSTANTS.NEW_REGIME_STANDARD_DEDUCTION)} under the new regime and ${inr(TAX_CONSTANTS.OLD_REGIME_STANDARD_DEDUCTION)} under the old regime.`,
+        question: 'Which tax regime does the calculator use?',
+        answer: `Both. It works out Tax Year 2026-27 tax under the old and new regimes and shows the lower one, plus how much in deductions the old regime would need to win. The new regime's standard deduction is ${inr(OC.val(R, 'newRegime.stdDeduction'))}; the old regime's is ${inr(OC.val(R, 'oldRegime.stdDeduction'))}.`,
       },
     ],
     relatedSlugs: [
