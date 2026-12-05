@@ -219,6 +219,10 @@ export interface PeriodResult {
   bestRegime: Regime
   /** Cash credited to the bank: cash pay minus PF, ESI, PT and tax. */
   inHand: Record<Regime, number>
+  /** Average monthly gross on the payslip (fixed pay; LTA is paid on claim, so excluded). */
+  monthlyGross: number
+  /** Average monthly bank credit on fixed pay: gross − PF − ESI − PT − TDS on fixed pay. */
+  monthlyInHand: Record<Regime, number>
   effectiveTaxRate: number
 }
 
@@ -362,6 +366,9 @@ function computePeriod(
     old: paise(cashIn - pf - esi - pt - tax.old.total),
     new: paise(cashIn - pf - esi - pt - tax.new.total),
   }
+  const ltaPart = offer.lta * frac
+  const monthlyGross = paise((fixedCash - ltaPart) / mw)
+  const monthly = (g: Regime) => paise((fixedCash - ltaPart - pf - esi - pt - fixedOnlyTax[g].total) / mw)
   const grossIncome = salaryBase + mealCard
   const gr = gratuityPerYear(pfWageMonthly, offer.employmentType, r)
 
@@ -386,6 +393,8 @@ function computePeriod(
     fixedOnlyTax,
     bestRegime,
     inHand,
+    monthlyGross,
+    monthlyInHand: { old: monthly('old'), new: monthly('new') },
     effectiveTaxRate: grossIncome > 0 ? tax[bestRegime].total / grossIncome : 0,
   }
 }
@@ -445,10 +454,7 @@ export function computeOffer(offer: OfferInput, shared: SharedInput, r: RuleSet)
   const year1 = computePeriod('year1', y1Slots, offerCopy, s, shared, pfWageMonthly, stateCode, r)
   const steady = computePeriod('steady', stSlots, offerCopy, s, shared, pfWageMonthly, stateCode, r)
 
-  const best = steady.bestRegime
-  const monthlyInHand = paise(
-    (steady.income.fixedCash - steady.employee.pf - steady.employee.esi - steady.employee.pt - steady.fixedOnlyTax[best].total) / 12
-  )
+  const monthlyInHand = steady.monthlyInHand[steady.bestRegime]
 
   if (steady.employee.pf > val(r, 'tax.employeePfInterestThreshold')) {
     warnings.push({ code: 'PF_INTEREST_TAXABLE', message: 'Your own PF is above Rs 2.5 lakh a year: interest on the excess is taxable.' })

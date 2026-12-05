@@ -174,6 +174,22 @@ describe('CTC-only mode', () => {
   })
 })
 
+describe('Monthly in-hand', () => {
+  it('excludes LTA (paid on claim) but the annual figure includes it', () => {
+    const base = { ...EMPTY_OFFER, basic: 600000, hra: 300000, special: 240000, joiningDate: '2027-04-01' }
+    const a = computeOffer(base, EMPTY_SHARED, R)
+    const b = computeOffer({ ...base, lta: 60000 }, EMPTY_SHARED, R)
+    expect(b.steady.monthlyGross).toBe(a.steady.monthlyGross)
+    expect(b.steady.inHand.new).toBeGreaterThan(a.steady.inHand.new)
+  })
+  it('equals monthly gross − PF − ESI − PT − TDS on fixed pay', () => {
+    const r = computeOffer({ ...EMPTY_OFFER, basic: 600000, hra: 300000, special: 400000, joiningDate: '2027-04-01' }, EMPTY_SHARED, R)
+    const st = r.steady
+    const g = st.bestRegime
+    expect(r.monthlyInHand).toBeCloseTo((st.monthlyGross * 12 - st.employee.pf - st.employee.esi - st.employee.pt - st.fixedOnlyTax[g].total) / 12, 1)
+  })
+})
+
 describe('Offer-level warnings', () => {
   it('flags the Labour Codes 50% rule and raises PF wages', () => {
     const r = computeOffer({ ...EMPTY_OFFER, basic: 240000, special: 960000, pfBasis: 'actual' }, EMPTY_SHARED, R)
