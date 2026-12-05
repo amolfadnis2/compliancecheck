@@ -32,6 +32,8 @@ import { EmailGate } from '@/components/identity/EmailGate'
 import { shouldShowCTCEmailGate } from '@/lib/feature-flags'
 import { logEvent } from '@/lib/identity/log-event'
 import { getAcquisition } from '@/lib/analytics/entry-source'
+import { AssessmentCTA } from '@/components/site/AssessmentCTA'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 
 // Form validation schema
 const userDetailsSchema = z.object({
@@ -198,7 +200,7 @@ export default function CTCCalculatorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <AssessmentHeader 
         title="CTC to In-Hand Calculator"
         subtitle="Based on 2025 Labour Code rules"
@@ -208,6 +210,7 @@ export default function CTCCalculatorPage() {
 
       <div className="max-w-4xl mx-auto px-4 py-8 pt-32">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">CTC to In-Hand Salary Calculator India</h1>
+        <AssessmentCTA assessment={ASSESSMENT_TYPES.STATUTORY_HEALTH} variant="top" postSlug="calculator-ctc" />
         <Link 
           href="/" 
           className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-6 text-sm font-medium"
