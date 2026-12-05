@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 import Link from 'next/link'
+import { LandingRelatedLinks } from '@/components/site/LandingRelatedLinks'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
@@ -8,7 +9,7 @@ import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandi
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
-  title: 'DPDP Act 2023 Gap Assessment | Data Protection Compliance | ComplianceCheck',
+  title: 'DPDP Gap Assessment: DPDP Act 2023 Compliance Check',
   description: 'Comprehensive DPDP Act 2023 compliance assessment. 6-phase evaluation with maturity scoring, gap analysis, and remediation roadmap. Full report ₹2,499.',
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/dpdp-gap-assessment',
@@ -210,6 +211,8 @@ export default function DPDPGapAssessmentPage() {
           <Link href="/assessment/dpdp" className={styles.btnWhite}>Start — Free Summary →</Link>
         </div>
       </section>
+
+      <LandingRelatedLinks type={ASSESSMENT_TYPES.DPDP} containerClassName={styles.container} />
 
       <footer className={styles.footer}>
         <div className={styles.container}>

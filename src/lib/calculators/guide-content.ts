@@ -21,6 +21,7 @@ import {
   calculateCTC,
   getStatesWithoutPT,
 } from '@/lib/calculators/ctc-calculator'
+import { ASSESSMENT_TYPES, type AssessmentType } from '@/lib/constants/assessment-types'
 import {
   PAYROLL_THRESHOLDS,
   calculatePayrollStatutory,
@@ -40,6 +41,12 @@ export interface CalculatorGuideContent {
   relatedSlugs: string[]
   /** Other calculators worth linking to from this one. */
   relatedTools?: { href: string; label: string; description: string }[]
+  /** Optional extra table of examples (e.g. common salaries), computed by the calculator. */
+  examplesTable?: { heading: string; intro: string; columns: string[]; rows: string[][] }
+  /** Assessment promoted by the end-of-page CTA. */
+  assessment: AssessmentType
+  /** Optional FAQ block in another language (rendered with its own `lang`, included in FAQPage JSON-LD). */
+  localized?: { lang: string; heading: string; intro: string; faqs: { question: string; answer: string }[] }
 }
 
 const PF_CALCULATOR_LINK = {
@@ -138,7 +145,51 @@ function gratuityGuide(): CalculatorGuideContent {
         question: 'How soon must the employer pay gratuity?',
         answer: `Within ${PAYMENT_DEADLINE_DAYS} days of the gratuity becoming due.`,
       },
+      {
+        question: 'What is the 5-year rule for gratuity?',
+        answer: `A regular employee becomes eligible only after ${minYears('regular')} years of continuous service with the same employer. The rule does not apply when employment ends because of death or disablement. This calculator checks eligibility on actual service (years plus months), then, for the amount, counts a final part-year of 6 months or more as a full year.`,
+      },
+      {
+        question: 'How is gratuity calculated for fixed-term employees under the new Labour Code?',
+        answer: `Fixed-term employees are eligible after ${minYears('fixed_term')} year of service and get gratuity pro-rata, using the same formula: (${MULTIPLIER} × last drawn wages × years) ÷ ${DAYS_PER_MONTH}. Choose "Fixed-Term Contract Employee" in the calculator.`,
+      },
+      {
+        question: 'Do contract workers get gratuity?',
+        answer: `Yes. A worker hired through a contractor is the contractor's employee for gratuity, and the same ${minYears('regular')}-year rule and formula apply. Choose "Contract Worker" in the calculator.`,
+      },
+      {
+        question: 'Is DA included in gratuity?',
+        answer: 'Yes. Gratuity is calculated on Basic + Dearness Allowance (DA). Under the Labour Codes, if HRA, special allowance and other excluded allowances exceed 50% of total pay, the excess is also added to wages.',
+      },
+      {
+        question: 'What is the difference between gratuity and pension?',
+        answer: 'Gratuity is a one-time lump sum the employer pays when you leave after the qualifying service. Pension is a monthly payment after retirement; in the private sector it usually comes from EPS (part of the employer PF contribution) or NPS, not from the employer directly. You can get both.',
+      },
     ],
+    assessment: ASSESSMENT_TYPES.LABOUR_CODE,
+    localized: {
+      lang: 'hi',
+      heading: 'ग्रेच्युटी कैलकुलेटर: हिंदी में सवाल-जवाब',
+      intro: `ग्रेच्युटी का फ़ॉर्मूला: (${MULTIPLIER} × अंतिम मूल वेतन + DA × सेवा के वर्ष) ÷ ${DAYS_PER_MONTH}। अधिकतम सीमा ${lakh(MAX_CEILING)}। ऊपर के कैलकुलेटर में ज्वाइनिंग की तारीख और नौकरी छोड़ने की तारीख डालें।`,
+      faqs: [
+        {
+          question: 'ग्रेच्युटी कितने साल बाद मिलती है?',
+          answer: `नियमित (स्थायी) कर्मचारी को ${minYears('regular')} साल की लगातार सेवा के बाद ग्रेच्युटी मिलती है। नए लेबर कोड के तहत फिक्स्ड-टर्म कर्मचारी को ${minYears('fixed_term')} साल बाद ही मिलती है।`,
+        },
+        {
+          question: 'ग्रेच्युटी की गणना कैसे करें?',
+          answer: `अंतिम मासिक मूल वेतन + महंगाई भत्ता (DA) को ${MULTIPLIER} से और सेवा के वर्षों से गुणा करें, फिर ${DAYS_PER_MONTH} से भाग दें। उदाहरण: ₹40,000 × ${MULTIPLIER} × 10 ÷ ${DAYS_PER_MONTH} = ₹2,30,769।`,
+        },
+        {
+          question: 'ग्रेच्युटी और पेंशन में क्या अंतर है?',
+          answer: 'ग्रेच्युटी नौकरी छोड़ने पर नियोक्ता द्वारा दी जाने वाली एकमुश्त राशि है। पेंशन रिटायरमेंट के बाद हर महीने मिलने वाली राशि है, जो निजी क्षेत्र में आमतौर पर EPS या NPS से आती है। दोनों अलग-अलग मिल सकती हैं।',
+        },
+        {
+          question: 'क्या ग्रेच्युटी पर टैक्स लगता है?',
+          answer: `${lakh(MAX_CEILING)} तक की ग्रेच्युटी आयकर अधिनियम की धारा 10(10) के तहत टैक्स-फ्री है।`,
+        },
+      ],
+    },
     relatedSlugs: [
       'gratuity-calculation-explained-with-the-labour-code-formula',
       'fixed-term-employment-gratuity-after-one-year',
@@ -161,7 +212,23 @@ function ctcGuide(): CalculatorGuideContent {
   const noPtStates = statesWithoutPT()
   const beforeTds = b.monthlyGross - b.employeePF - b.employeeESI - b.professionalTax
 
+  // Common monthly CTCs people search for ("21000 ctc", "25000 salary annual ctc").
+  const monthlyCtcs = [15000, 21000, 25000, 30000, 50000]
+  const exampleRows = monthlyCtcs.map((m) => {
+    const x = calculateCTC({ annualCTC: m * 12, state: sample.state, isMetroCity: false, taxRegime: 'new' }).breakdown
+    const inHand = x.monthlyGross - x.employeePF - x.employeeESI - x.professionalTax
+    return { m, x, inHand, row: [inr(m), inr(m * 12), inr(x.monthlyGross), inr(x.employeePF), inr(x.employeeESI), inr(x.professionalTax), inr(inHand)] }
+  })
+  const ex21 = exampleRows.find((e) => e.m === 21000)!
+  const ex25 = exampleRows.find((e) => e.m === 25000)!
+
   return {
+    examplesTable: {
+      heading: 'CTC to in-hand salary examples',
+      intro: `Monthly CTC in a non-metro city in ${sample.state}, new tax regime, before income-tax TDS. Change the state or city in the calculator above for your own numbers.`,
+      columns: ['Monthly CTC', 'Annual CTC', 'Monthly gross', 'Employee PF', 'Employee ESI', 'PT', 'In-hand before TDS'],
+      rows: exampleRows.map((e) => e.row),
+    },
     howItWorks: [
       'Basic salary is set at 50% of CTC, the minimum "wages" share under the new Labour Codes.',
       'HRA is 50% of Basic in metro cities and 40% elsewhere.',
@@ -193,6 +260,14 @@ function ctcGuide(): CalculatorGuideContent {
           'CTC is the total annual cost to the employer, including employer PF, employer ESI and a gratuity provision. In-hand salary is what reaches your bank account after employee PF, employee ESI, Professional Tax and TDS are deducted from gross pay.',
       },
       {
+        question: 'What does 21000 CTC mean and what is the in-hand salary?',
+        answer: `A CTC of ${inr(21000)} a month (${inr(21000 * 12)} a year) is the employer's total cost, not your salary. With this calculator's structure in ${sample.state} (non-metro), monthly gross is about ${inr(ex21.x.monthlyGross)} and in-hand before TDS about ${inr(ex21.inHand)}.`,
+      },
+      {
+        question: 'What is the in-hand salary for 25000 CTC per month?',
+        answer: `About ${inr(ex25.inHand)} a month before TDS (monthly gross ${inr(ex25.x.monthlyGross)}), for a non-metro city in ${sample.state} under the new regime. Annual CTC is ${inr(25000 * 12)}.`,
+      },
+      {
         question: 'Why is Basic set at 50% of CTC?',
         answer:
           'Under the new Labour Codes, allowances above 50% of total pay are added back to "wages". Keeping Basic at 50% avoids that add-back changing the PF and gratuity base.',
@@ -219,6 +294,7 @@ function ctcGuide(): CalculatorGuideContent {
       'pf-calculator-how-much-epf-will-you-retire-with',
     ],
     relatedTools: [PF_CALCULATOR_LINK],
+    assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   }
 }
 
@@ -282,6 +358,7 @@ function pfEsiPtGuide(): CalculatorGuideContent {
       'professional-tax-state-wise-guide',
       'pf-calculator-how-much-epf-will-you-retire-with',
     ],
+    assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   }
 }
 

@@ -32,6 +32,12 @@ export const EMPLOYMENT_TYPES = [
     minYears: 1,
     description: 'NEW: Gratuity eligible after just 1 year (pro-rata)'
   },
+  {
+    value: 'contract',
+    label: 'Contract Worker (hired through a contractor)',
+    minYears: 5,
+    description: 'Same 5-year rule as permanent staff; the contractor, as the employer, owes the gratuity'
+  },
   { 
     value: 'journalist', 
     label: 'Working Journalist',
@@ -39,6 +45,8 @@ export const EMPLOYMENT_TYPES = [
     description: 'Continuous service of 3+ years required'
   },
 ] as const
+
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number]['value']
 
 // Gratuity calculation constants
 export const GRATUITY_CONSTANTS = {
@@ -51,7 +59,7 @@ export const GRATUITY_CONSTANTS = {
 
 // Input interface for calculator (date-based)
 export interface GratuityInput {
-  employmentType: 'regular' | 'fixed_term' | 'journalist'
+  employmentType: EmploymentType
   lastDrawnBasicDA: number       // Basic + DA (+ retaining allowance), monthly
   monthlyTotalRemuneration?: number // Total monthly pay incl. allowances (optional; enables the 50% add-back)
   dateOfJoining: Date            // When employee started
@@ -177,6 +185,8 @@ export function calculateGratuity(input: GratuityInput): GratuityResult {
       eligibilityReason = `Fixed-term employees need minimum 1 year of service. You have ${formatServiceDuration(service)}.`
     } else if (employmentType === 'journalist') {
       eligibilityReason = `Working journalists need minimum 3 years of continuous service. You have ${formatServiceDuration(service)}.`
+    } else if (employmentType === 'contract') {
+      eligibilityReason = `Contract workers need minimum 5 years of continuous service with the contractor. You have ${formatServiceDuration(service)}.`
     } else {
       eligibilityReason = `Regular employees need minimum 5 years of continuous service. You have ${formatServiceDuration(service)}.`
     }

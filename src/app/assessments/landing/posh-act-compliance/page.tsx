@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 import Link from 'next/link'
+import { LandingRelatedLinks } from '@/components/site/LandingRelatedLinks'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
@@ -8,8 +9,8 @@ import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandi
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
-  title: 'POSH Act 2013 Compliance | ICC Audit & Workplace Safety | ComplianceCheck',
-  description: 'Complete POSH Act compliance assessment. ICC constitution audit, policy review, complaint mechanism check, and annual report requirements. Full report ₹1,999.',
+  title: 'POSH Compliance Audit: ICC, Policy & Annual Report Check',
+  description: 'POSH Act compliance audit: Internal Committee constitution, policy, complaint mechanism, training and annual report. Free summary, then a full gap report.',
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/posh-act-compliance',
   },
@@ -219,6 +220,8 @@ export default function POSHActCompliancePage() {
           <Link href="/assessment/posh" className={styles.btnWhite}>Start — Free Summary →</Link>
         </div>
       </section>
+
+      <LandingRelatedLinks type={ASSESSMENT_TYPES.POSH} containerClassName={styles.container} />
 
       <footer className={styles.footer}>
         <div className={styles.container}>

@@ -10,6 +10,7 @@ import { getPost, type Post } from '@/lib/blog/posts'
 import { JsonLd } from '@/lib/seo/JsonLd'
 import { faqSchema } from '@/lib/seo/schema'
 import { getCalculatorGuide, type CalculatorGuideId } from '@/lib/calculators/guide-content'
+import { AssessmentCTA } from '@/components/site/AssessmentCTA'
 
 const sectionTitle = 'mt-10 mb-3 text-2xl font-bold text-gray-900 dark:text-gray-100'
 const para = 'leading-7 text-gray-700 dark:text-gray-300'
@@ -51,7 +52,7 @@ export function CalculatorGuide({ id }: { id: CalculatorGuideId }) {
 
   return (
     <div className="border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-      <JsonLd data={faqSchema(guide.faqs)} />
+      <JsonLd data={faqSchema([...guide.faqs, ...(guide.localized?.faqs ?? [])])} />
       <div className="mx-auto max-w-3xl px-4 py-12">
         <section>
           <h2 className={sectionTitle}>How it&apos;s calculated</h2>
@@ -76,6 +77,33 @@ export function CalculatorGuide({ id }: { id: CalculatorGuideId }) {
           <p className={`mt-4 font-semibold ${para}`}>{guide.example.result}</p>
         </section>
 
+        {guide.examplesTable && (
+          <section>
+            <h2 className={sectionTitle}>{guide.examplesTable.heading}</h2>
+            <p className={para}>{guide.examplesTable.intro}</p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr>
+                    {guide.examplesTable.columns.map((c) => (
+                      <th key={c} className="border border-gray-200 bg-gray-50 px-3 py-2 font-semibold dark:border-gray-800 dark:bg-gray-800">{c}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {guide.examplesTable.rows.map((row) => (
+                    <tr key={row[0]}>
+                      {row.map((v, i) => (
+                        <td key={i} className="border border-gray-200 px-3 py-2 dark:border-gray-800">{v}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
         <section>
           <h2 className={sectionTitle}>Eligibility</h2>
           <ul className={`list-disc space-y-2 pl-6 ${para}`}>
@@ -96,6 +124,23 @@ export function CalculatorGuide({ id }: { id: CalculatorGuideId }) {
             ))}
           </dl>
         </section>
+
+        {guide.localized && (
+          <section lang={guide.localized.lang}>
+            <h2 className={sectionTitle}>{guide.localized.heading}</h2>
+            <p className={para}>{guide.localized.intro}</p>
+            <dl className="mt-4 space-y-6">
+              {guide.localized.faqs.map((item) => (
+                <div key={item.question}>
+                  <dt className="font-semibold text-gray-900 dark:text-gray-100">{item.question}</dt>
+                  <dd className={`mt-2 ${para}`}>{item.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <AssessmentCTA assessment={guide.assessment} variant="end" postSlug={`calculator-${id}`} />
 
         {guide.relatedTools && guide.relatedTools.length > 0 && (
           <section>

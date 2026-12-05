@@ -66,9 +66,12 @@ export function ptThreshold(e: PtStateEntry): string | null {
 
 /** Page <title> (before the site suffix). */
 export function ptTitle(e: PtStateEntry): string {
-  return e.applicable
-    ? `${e.state} Professional Tax: Slabs & Due Dates`
-    : `Is There Professional Tax in ${e.state}?`
+  // Keyword first ("professional tax <state>" / "<state> professional tax" are the
+  // queries these pages get); fall back to a shorter form for long state names.
+  if (!e.applicable) return `Is There Professional Tax in ${e.state}?`
+  const year = e.last_verified ? ` ${e.last_verified.slice(0, 4)}` : ''
+  const full = `Professional Tax in ${e.state}: Slab & Due Dates${year}`
+  return full.length <= 60 ? full : `${e.state} Professional Tax: Slabs & Due Dates`
 }
 
 /** Meta description, under 155 characters. */
@@ -77,5 +80,43 @@ export function ptDescription(e: PtStateEntry): string {
     return `${e.state} does not levy Professional Tax on salaries. What that means for employers with staff there or in other states.`
   }
   const above = ptThreshold(e)
-  return `Professional Tax in ${e.state}: ${above ? `applies above ${above}, ` : ''}capped at ${e.annual_max} a year. Slabs, filing frequency and due dates.`
+  const full = `${e.state} Professional Tax: ${above ? `nil up to ${above}, ` : ''}max ${e.annual_max} a year. Slab table, due dates, registration, penalty + free state check.`
+  return full.length <= 155 ? full : `${e.state} Professional Tax: ${above ? `nil up to ${above}, ` : ''}max ${e.annual_max} a year. Slabs, due dates and registration.`
+}
+
+/** FAQ pairs for a published PT state page, built only from the entry's own fields (FAQPage JSON-LD + visible FAQ). */
+export function ptFaq(e: PtStateEntry): { question: string; answer: string }[] {
+  if (!e.applicable) {
+    return [
+      {
+        question: `Is there Professional Tax in ${e.state}?`,
+        answer: `No. ${e.state} does not levy Professional Tax on salaries. Employees working in other states may still be liable there, because PT follows where the employee works.`,
+      },
+    ]
+  }
+  const above = ptThreshold(e)
+  const faq = [
+    {
+      question: `What is the Professional Tax slab in ${e.state}?`,
+      answer: e.slabs.map((s) => `${s.salary}: ${s.tax}`).join('. ') + '.',
+    },
+    {
+      question: `What is the maximum Professional Tax in ${e.state}?`,
+      answer: `${e.annual_max} per person per year.${above ? ` Salaries up to ${above} pay nothing.` : ''}`,
+    },
+    {
+      question: `When is Professional Tax due in ${e.state}?`,
+      answer:
+        e.due_dates.length > 0
+          ? `PT payment is due by the ${e.due_dates.join(' / ')}. Filing frequency: ${e.frequency}.`
+          : `Filing frequency is ${e.frequency}. Check the current due dates on the ${e.state} commercial tax / Professional Tax portal.`,
+    },
+  ]
+  if (e.employer_registration) {
+    faq.push({ question: `How does an employer register for Professional Tax in ${e.state}?`, answer: e.employer_registration })
+  }
+  if (e.penalty_summary) {
+    faq.push({ question: `What is the penalty for late Professional Tax in ${e.state}?`, answer: e.penalty_summary })
+  }
+  return faq
 }

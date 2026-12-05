@@ -1,0 +1,506 @@
+query,clicks,impressions,ctr_pct,position,cluster,page,page_exists,bucket,assessment
+auto dealer license,0,1,0.0,1.0,Auto dealer licence,/blog/dealer-trade-certificate-and-cmvr-obligations,yes,A,auto_dealer
+dealer compliance,0,1,0.0,1.0,Auto dealer licence,/blog/dealer-trade-certificate-and-cmvr-obligations,yes,A,auto_dealer
+check dealer licence,0,1,0.0,7.0,Auto dealer licence,/blog/dealer-trade-certificate-and-cmvr-obligations,yes,A,auto_dealer
+dealer certification,0,1,0.0,11.0,Auto dealer licence,/blog/dealer-trade-certificate-and-cmvr-obligations,yes,B,auto_dealer
+car dealer license,0,1,0.0,14.0,Auto dealer licence,/blog/dealer-trade-certificate-and-cmvr-obligations,yes,B,auto_dealer
+dealership license,0,1,0.0,14.0,Auto dealer licence,/blog/dealer-trade-certificate-and-cmvr-obligations,yes,B,auto_dealer
+bocw act,0,1,0.0,3.0,BOCW,/blog/bocw-cess-and-construction-worker-registration,yes,A,statutory_health
+bocw cess,0,1,0.0,9.0,BOCW,/blog/bocw-cess-and-construction-worker-registration,yes,A,statutory_health
+csr applicability,0,4,0.0,53.5,CSR applicability,/blog/csr-applicability-the-three-thresholds,yes,C,statutory_health
+csr program limits,0,2,0.0,77.5,CSR applicability,/blog/csr-applicability-the-three-thresholds,yes,C,statutory_health
+csr committee applicability,0,1,0.0,58.0,CSR applicability,/blog/csr-applicability-the-three-thresholds,yes,C,statutory_health
+csr applicability 2016,0,1,0.0,82.0,CSR applicability,/blog/csr-applicability-the-three-thresholds,yes,C,statutory_health
+ctc calculator,0,60,0.0,15.63,CTC calculator,/calculator/ctc,yes,B,statutory_health
+ctc calculator online,0,6,0.0,18.67,CTC calculator,/calculator/ctc,yes,B,statutory_health
+how ctc is calculated,0,4,0.0,73.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+calculate ctc,0,3,0.0,67.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+ctc calculation formula,0,3,0.0,75.33,CTC calculator,/calculator/ctc,yes,C,statutory_health
+21000 ctc means,0,2,0.0,10.5,CTC calculator,/calculator/ctc,yes,B,statutory_health
+ctc check,0,2,0.0,11.0,CTC calculator,/calculator/ctc,yes,B,statutory_health
+ctc calculator india,0,2,0.0,39.5,CTC calculator,/calculator/ctc,yes,C,statutory_health
+tax calculator on ctc,0,2,0.0,50.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+21000 ctc,0,1,0.0,9.0,CTC calculator,/calculator/ctc,yes,A,statutory_health
+salary and pf calculator india,0,1,0.0,10.0,CTC calculator,/calculator/ctc,yes,A,statutory_health
+if my salary is 25000 what is my ctc,0,1,0.0,11.0,CTC calculator,/calculator/ctc,yes,B,statutory_health
+25000 salary annual ctc,0,1,0.0,17.0,CTC calculator,/calculator/ctc,yes,B,statutory_health
+cost to company india,0,1,0.0,27.0,CTC calculator,/calculator/ctc,yes,B,statutory_health
+current pf and esi percentage,0,1,0.0,31.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+india ctc calculator,0,1,0.0,32.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+online ctc calculator,0,1,0.0,32.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+how will new wage code impact take home pay in india,0,1,0.0,53.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+ctc tax calculator,0,1,0.0,64.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+new wage code salary structure calculator,0,1,0.0,70.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+how to calculate ctc salary,0,1,0.0,72.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+how is ctc calculated,0,1,0.0,81.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+new salary structure 2021 example,0,1,0.0,81.0,CTC calculator,/calculator/ctc,yes,C,statutory_health
+labour canteen,0,78,0.0,9.59,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+canteen labour,0,48,0.0,7.98,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+canteen labour gov in,0,21,0.0,8.43,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+canteen facility under new labour code,0,7,0.0,9.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+a factory employs 140 regular workers and 60 contract workers. which welfare decision aligns best with statutory thresholds? provide facilities only for regular employees defer facilities until inspection occurs establish canteen and rest facilities considering total workforce share facilities only if units are in the same industry,0,6,0.0,1.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+canteen requirement as per factory act,0,6,0.0,9.33,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+canteen facility as per new labour code,0,6,0.0,10.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+creche room requirements as per factories act,0,5,0.0,8.6,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+creche room in factory,0,4,0.0,4.5,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+creche requirement as per factory act,0,2,0.0,15.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,B,labour_code
+do employers need to provide a break room,0,1,0.0,1.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+rest room,0,1,0.0,1.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+canteen act,0,1,0.0,3.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+creche as per new labour code,0,1,0.0,10.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,A,labour_code
+canteen rules for employees,0,1,0.0,11.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,B,labour_code
+creches in factory act,0,1,0.0,11.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,B,labour_code
+canteen as per factory act,0,1,0.0,25.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,B,labour_code
+labour restroom,0,1,0.0,83.0,Canteen / creche / restroom,/blog/canteen-creche-and-restroom-thresholds-explained,yes,C,labour_code
+roc filing due date for fy 2019 20,0,4,0.0,74.75,Compliance calendar / ROC,/blog/the-2027-master-compliance-calendar-all-laws-one-page,yes,C,statutory_health
+india labour code consultant professional services classification worker employee,0,20,0.0,3.1,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,A,labour_code
+consultant vs permanent employee,0,9,0.0,74.67,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,C,labour_code
+consultant vs employee,0,7,0.0,25.29,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,B,labour_code
+legal difference between contractor and consultant,0,4,0.0,29.75,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,B,labour_code
+it consultant vs employee,0,3,0.0,64.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,C,labour_code
+india labour code 2025 worker definition consultant professional services,0,2,0.0,1.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,A,labour_code
+difference between employee and consultant,0,1,0.0,1.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,A,labour_code
+fixed-term employee,0,1,0.0,1.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,A,labour_code
+how does contra compare to hiring full-time staff?,0,1,0.0,1.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,A,labour_code
+india labour code worker definition consultant professional services,0,1,0.0,4.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,A,labour_code
+difference between consultant and employee,0,1,0.0,9.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,A,labour_code
+consultancy vs contractor,0,1,0.0,11.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,B,labour_code
+worker classification in india,0,1,0.0,15.0,Consultant vs employee (worker classification),/blog/employee-vs-consultant-vs-contractor-how-india-draws-the-line,yes,B,labour_code
+dg ki safety kya hoti hai,0,14,0.0,10.21,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,B,statutory_health
+dg noc,0,13,0.0,5.92,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+dg installation certificate,0,13,0.0,6.77,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+dg safety kya hai,0,8,0.0,11.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,B,statutory_health
+dg ki safety kya hai,0,5,0.0,9.6,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+dg ki safety kya-kya hoti hai,0,5,0.0,9.6,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+dg set registration,0,4,0.0,40.5,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,C,statutory_health
+dg ki safety,0,3,0.0,9.67,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+dg safety,0,3,0.0,16.67,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,B,statutory_health
+dg electrical,0,2,0.0,7.5,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+electrical inspector approval for dg set gujarat,0,2,0.0,19.5,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,B,statutory_health
+approved dg set,0,2,0.0,49.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,C,statutory_health
+dg approval,0,1,0.0,1.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+generator permit requirements,0,1,0.0,1.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,A,statutory_health
+dg pollution certificate,0,1,0.0,11.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,B,statutory_health
+dg safety in hindi,0,1,0.0,12.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,B,statutory_health
+dg electrical and fire,0,1,0.0,27.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,B,statutory_health
+dg set approval,0,1,0.0,34.0,DG set safety / NOC,/blog/dg-sets-electrical-safety-and-building-nocs,yes,C,statutory_health
+dpdpa maturity model vs gap assessment,0,66,0.0,8.11,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdp gap assessment,0,41,0.0,50.54,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+privacy gap assessment india dpdp act 2023,0,36,0.0,9.08,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdp vendor compliance,0,22,0.0,75.41,DPDP gap assessment / maturity,/blog/vendor-and-processor-contracts-under-dpdp,yes,C,dpdp
+website consent india,0,7,0.0,24.57,DPDP gap assessment / maturity,/blog/cookie-consent-and-website-compliance-in-india,yes,B,dpdp
+dpdp readiness assessment,0,4,0.0,47.25,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+cookie consent management india,0,4,0.0,61.25,DPDP gap assessment / maturity,/blog/cookie-consent-and-website-compliance-in-india,yes,C,dpdp
+dpdp compliance for d2c companies,0,3,0.0,47.33,DPDP gap assessment / maturity,/blog/dpdp-for-d2c-and-e-commerce,yes,C,dpdp
+dpdp act compliance,0,3,0.0,76.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+spdi rules 2011,0,2,0.0,8.0,DPDP gap assessment / maturity,/blog/do-you-still-need-to-comply-with-the-spdi-rules,yes,A,dpdp
+dpdp maturity model,0,2,0.0,15.5,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdpa gap assessment,0,2,0.0,54.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdp compliance,0,2,0.0,74.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdpa readiness assessment,0,2,0.0,76.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdp compliance checklist,0,1,0.0,4.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+privacy regulation gap assessment services,0,1,0.0,27.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdp compliance assessment,0,1,0.0,62.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdp gap assessment checklist,0,1,0.0,69.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+dpdpa gap analysis,0,1,0.0,91.0,DPDP gap assessment / maturity,/blog/dpdp-gap-assessment-vs-maturity-model,GAP,C,dpdp
+what does d&o insurance cover for startup directors india,0,11,0.0,9.27,Directors: DIN KYC / D&O / liability,/blog/d-o-insurance-for-indian-founders-and-directors,yes,A,statutory_health
+d&o policy in india,0,2,0.0,71.0,Directors: DIN KYC / D&O / liability,/blog/d-o-insurance-for-indian-founders-and-directors,yes,C,statutory_health
+directors and officers liability insurance india,0,2,0.0,73.5,Directors: DIN KYC / D&O / liability,/blog/d-o-insurance-for-indian-founders-and-directors,yes,C,statutory_health
+deactivated due to non-filing of dir-3 kyc,0,1,0.0,6.0,Directors: DIN KYC / D&O / liability,/blog/director-kyc-and-din-compliance,yes,A,statutory_health
+din number deactivated,0,1,0.0,9.0,Directors: DIN KYC / D&O / liability,/blog/director-kyc-and-din-compliance,yes,A,statutory_health
+does din number expire,0,1,0.0,10.0,Directors: DIN KYC / D&O / liability,/blog/director-kyc-and-din-compliance,yes,A,statutory_health
+din kyc status,0,1,0.0,22.0,Directors: DIN KYC / D&O / liability,/blog/director-kyc-and-din-compliance,yes,B,statutory_health
+difference between dir 3 kyc and dir 3 kyc web,0,1,0.0,57.0,Directors: DIN KYC / D&O / liability,/blog/director-kyc-and-din-compliance,yes,C,statutory_health
+din kyc due date,0,1,0.0,65.0,Directors: DIN KYC / D&O / liability,/blog/director-kyc-and-din-compliance,yes,C,statutory_health
+is it possible for a manager to be held personal responsibility,0,1,0.0,68.0,Directors: DIN KYC / D&O / liability,/blog/director-kyc-and-din-compliance,yes,C,statutory_health
+employee consent,0,8,0.0,30.5,Employee consent form,/documents/employee-consent,yes,C,dpdp
+employee records,0,25,0.0,59.84,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+employee system of record,0,21,0.0,81.71,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+employee record keeping,0,20,0.0,61.1,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+human resources record keeping,0,9,0.0,85.67,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+a statutory 'register' that employers maintain under labour law typically records:,0,8,0.0,9.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+record keeping in hr,0,6,0.0,84.67,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+employee record,0,4,0.0,65.5,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+retention period employment,0,3,0.0,4.67,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+employee records management,0,3,0.0,38.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+how long company keep employee records,0,2,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long to keep payroll records for business,0,2,0.0,2.5,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+employee off the records india,0,2,0.0,25.5,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,B,statutory_health
+how long do employers need to keep employee records,0,1,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long do you keep employee records after they have left,0,1,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long does a company have to keep employee records,0,1,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long does a company keep employee records,0,1,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long does hr keep employee records,0,1,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long employee records should be kept,0,1,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long should hr keep employee records,0,1,0.0,1.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+gst records to be maintained for how many years,0,1,0.0,3.0,Employee record retention,/blog/books-of-account-what-to-keep-and-for-how-many-years,yes,A,statutory_health
+how many years books of accounts to be maintained under income tax act,0,1,0.0,3.0,Employee record retention,/blog/books-of-account-what-to-keep-and-for-how-many-years,yes,A,statutory_health
+records of reported incidents and/or accidents must be retained by the employer within the place of business for how many years?,0,1,0.0,3.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+employee record retention,0,1,0.0,4.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+what payroll records are employers required to keep,0,1,0.0,4.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+do employers keep records of past employees,0,1,0.0,5.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how many months of payslips should i keep,0,1,0.0,5.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+pf documents,0,1,0.0,5.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+maintaining employee records,0,1,0.0,9.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+how long does a company need to keep records,0,1,0.0,10.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,A,statutory_health
+hr records retention requirements,0,1,0.0,11.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,B,statutory_health
+employees record,0,1,0.0,19.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,B,statutory_health
+wage records,0,1,0.0,29.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,B,statutory_health
+retention schedule for records,0,1,0.0,39.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+record of employment document,0,1,0.0,41.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+employee records management is,0,1,0.0,47.0,Employee record retention,/blog/employee-records-what-to-keep-and-for-how-long,yes,C,statutory_health
+labour code compliance checklist for employee transport india 2025,0,138,0.0,2.22,Employee transport / Labour Code checklist,/blog/labour-codes-2025-employer-checklist,yes,A,labour_code
+labour code compliance checklist for employee transport india 2025 comparison,0,12,0.0,4.17,Employee transport / Labour Code checklist,/blog/labour-codes-2025-employer-checklist,yes,A,labour_code
+labour code compliance checklist for employee transport india 2025 reddit,0,6,0.0,4.0,Employee transport / Labour Code checklist,/blog/labour-codes-2025-employer-checklist,yes,A,labour_code
+labour code compliance checklist for employee transport india 2025 recommendations,0,4,0.0,4.75,Employee transport / Labour Code checklist,/blog/labour-codes-2025-employer-checklist,yes,A,labour_code
+labour code compliance checklist for employee transport india 2025 review,0,2,0.0,4.5,Employee transport / Labour Code checklist,/blog/labour-codes-2025-employer-checklist,yes,A,labour_code
+food safety supervisor certificate programe​,0,1,0.0,46.0,FSSAI / FoSTaC,/blog/fostac-training-who-needs-a-certified-food-safety-supervisor,yes,C,food_business
+fostac vs fssai certification,0,1,0.0,55.0,FSSAI / FoSTaC,/blog/fostac-training-who-needs-a-certified-food-safety-supervisor,yes,C,food_business
+osh license,0,28,0.0,6.54,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+which are the licence maintain of factory act,0,18,0.0,7.28,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+"under the osh code, at what worker threshold is a safety committee mandatory in a factory?",0,9,0.0,4.11,Factory / OSH licence,/blog/the-osh-code-what-changed-for-factories-and-sites,yes,A,statutory_health
+factory license applicability,0,8,0.0,26.38,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,B,statutory_health
+osh licence,0,4,0.0,4.25,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+licence under osh & wc code 2020,0,2,0.0,10.5,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,B,statutory_health
+factory license,0,1,0.0,1.0,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+factory license registration,0,1,0.0,1.0,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+factory registration act,0,1,0.0,1.0,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+how to apply for factory license,0,1,0.0,4.0,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+factory licence applicability,0,1,0.0,8.0,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,A,statutory_health
+renewal of factory license,0,1,0.0,13.0,Factory / OSH licence,/blog/factory-licence-under-the-osh-code-thresholds-and-process,yes,B,statutory_health
+annual turnover upto rs. 1.5cr registration,0,13,0.0,5.0,GST / turnover thresholds,/blog/the-new-rs-1-5-cr-rs-50-cr-thresholds-which-fssai-licence-do-you-need-now,yes,A,statutory_health
+annual turnover upto rs. 1.5cr [registration],0,8,0.0,5.5,GST / turnover thresholds,/blog/the-new-rs-1-5-cr-rs-50-cr-thresholds-which-fssai-licence-do-you-need-now,yes,A,statutory_health
+gst registration threshold limit,0,3,0.0,68.67,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,C,statutory_health
+gst threshold limit,0,2,0.0,2.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,A,statutory_health
+1.5 crore turnover under gst,0,2,0.0,8.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,A,statutory_health
+gst turnover limit,0,1,0.0,1.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,A,statutory_health
+gstr 9 applicability,0,1,0.0,2.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,A,statutory_health
+gst input tax credit new rules,0,1,0.0,3.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,A,statutory_health
+small business gst,0,1,0.0,49.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,C,statutory_health
+gst rules for small business,0,1,0.0,52.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,C,statutory_health
+gst applicability limit,0,1,0.0,66.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,C,statutory_health
+gst registration limit in india,0,1,0.0,67.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,C,statutory_health
+gst registration limit,0,1,0.0,69.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,C,statutory_health
+gst limit for service,0,1,0.0,70.0,GST / turnover thresholds,/blog/gst-registration-thresholds-for-small-businesses,yes,C,statutory_health
+labour law compliance calculator,0,23,0.0,29.96,Generic compliance checker,/assessments/landing/statutory-health-check,yes,B,statutory_health
+compliance calculator,0,7,0.0,20.14,Generic compliance checker,/assessments/landing/statutory-health-check,yes,B,statutory_health
+compliance check,0,6,0.0,14.5,Generic compliance checker,/assessments/landing/statutory-health-check,yes,B,statutory_health
+compliancecheck,0,2,0.0,3.5,Generic compliance checker,/assessments/landing/statutory-health-check,yes,A,statutory_health
+compliance 2027,0,1,0.0,8.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,A,statutory_health
+business compliance check,0,1,0.0,10.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,A,statutory_health
+compliance checks for agencies,0,1,0.0,11.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,B,statutory_health
+business law compliance kerala,0,1,0.0,23.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,B,statutory_health
+shop and establishment act compliance checklist,0,1,0.0,24.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,B,statutory_health
+banking compliance cost calculator,0,1,0.0,72.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,C,statutory_health
+calculate compliance,0,1,0.0,92.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,C,statutory_health
+statutory compliance checklist,0,1,0.0,93.0,Generic compliance checker,/assessments/landing/statutory-health-check,yes,C,statutory_health
+gratuity calculator as per new labour code,4,536,0.75,8.93,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity calculator,0,102,0.0,25.32,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator india,0,31,0.0,26.61,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator for private employees,0,27,0.0,56.19,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity calculation,0,23,0.0,24.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator as per new labour law,0,22,0.0,10.32,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator online,0,18,0.0,47.78,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity eligibility calculator,0,13,0.0,43.54,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity calculator for fixed term employees,0,11,0.0,9.82,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity calculator with date of joining and exit date,1,10,10.0,8.3,Gratuity calculator,/calculator/gratuity,yes,-,labour_code
+gratuity calculator mumbai,0,10,0.0,16.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+indian gratuity calculator,0,9,0.0,16.67,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity payment calculator,0,8,0.0,27.12,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity amount calculator,0,8,0.0,53.12,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+calculate gratuity amount,0,8,0.0,59.25,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity calculator formula,0,7,0.0,61.29,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+calculate gratuity online,0,6,0.0,26.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+online gratuity calculator,0,6,0.0,39.67,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity calculator new labour code,0,5,0.0,10.6,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+ग्रेच्युटी बनाम पेंशन,0,5,0.0,13.6,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator online india,0,5,0.0,47.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity formula calculator,0,4,0.0,30.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator in india,0,4,0.0,32.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+salary gratuity calculator,0,4,0.0,34.25,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity calculation in india,0,4,0.0,37.75,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity amount calculation,0,4,0.0,68.25,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+grow gratuity calculator,0,3,0.0,8.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity calculator bangalore,0,3,0.0,19.33,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+employee gratuity calculator,0,3,0.0,26.67,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+calculate gratuity online india,0,3,0.0,40.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity calculation calculator,0,3,0.0,55.67,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+how to calculate gratuity online,0,3,0.0,66.33,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity salary calculation,0,3,0.0,67.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+contract employee gratuity calculator,0,2,0.0,3.5,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity calculator noida,0,2,0.0,3.5,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity calculation on salary,0,2,0.0,8.5,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity calculater,0,2,0.0,11.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator as per new labour code in india,0,2,0.0,11.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+company gratuity calculator,0,2,0.0,15.5,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+ग्रेच्युटी कैलकुलेटर,0,2,0.0,20.5,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity percentage calculator,0,2,0.0,24.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator delhi,0,2,0.0,24.5,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator hyderabad,0,2,0.0,29.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+grechuty calculation,0,2,0.0,30.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity days calculator,0,2,0.0,33.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity calculator gurgaon,0,2,0.0,36.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+how to calculate gratuity in india,0,2,0.0,47.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+calculate my gratuity india,0,2,0.0,71.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+9 years gratuity calculator,0,1,0.0,1.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+calculator gratuity,0,1,0.0,3.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+indian gratuity calculation,0,1,0.0,4.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+भारतीय ग्रेच्युटी कैलकुलेटर,0,1,0.0,4.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity in india calculation,0,1,0.0,6.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+online gratuity calculator india,0,1,0.0,7.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+gratuity calculation as per new wage code,0,1,0.0,8.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+da in gratuity,0,1,0.0,9.0,Gratuity calculator,/calculator/gratuity,yes,A,labour_code
+calculation of gratuity as per new labour code,0,1,0.0,11.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator goa,0,1,0.0,11.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator with date of joining,0,1,0.0,11.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity eligibility date calculator,0,1,0.0,11.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity formula calculator india,0,1,0.0,11.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculation online,0,1,0.0,13.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+ग्रेच्युटी ऑनलाइन कैलकुलेटर,0,1,0.0,14.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+kotak gratuity calculator,0,1,0.0,15.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+भारत ग्रेच्युटी कैलकुलेटर,0,1,0.0,15.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity computation,0,1,0.0,17.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+भारत में ग्रेच्युटी कैलकुलेटर,0,1,0.0,17.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+how to calculate gratuity for 5 years,0,1,0.0,19.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+how to calculate gratuity calculator,0,1,0.0,21.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+grechuty calculator,0,1,0.0,30.0,Gratuity calculator,/calculator/gratuity,yes,B,labour_code
+gratuity calculator year and month,0,1,0.0,32.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+पेंशन और ग्रेच्युटी,0,1,0.0,33.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+calculate gratuity,0,1,0.0,38.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+how can calculate gratuity,0,1,0.0,41.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+calculate the gratuity amount,0,1,0.0,53.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+gratuity act 1972 calculator,0,1,0.0,55.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+how much gratuity do i get on 5 years?,0,1,0.0,58.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+how to gratuity calculator,0,1,0.0,82.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+revised gratuity calculation,0,1,0.0,94.0,Gratuity calculator,/calculator/gratuity,yes,C,labour_code
+manpower compliance,1,116,0.86,4.7,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-staffing-and-manpower-agencies,yes,A,statutory_health
+rera checklist for developers,0,15,0.0,45.07,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-real-estate-and-rera-in-india,yes,C,statutory_health
+legal compliance guide for doctors in delhi,0,8,0.0,31.38,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,C,statutory_health
+which professionals can help with rera compliance in india?,0,7,0.0,18.29,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-real-estate-and-rera-in-india,yes,B,statutory_health
+hotel compliance checklist,0,3,0.0,2.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hotels-and-hospitality-in-india,yes,A,statutory_health
+code compliance certificate,0,3,0.0,12.33,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-real-estate-and-rera-in-india,yes,B,statutory_health
+statutory compliance for hospitals in india,0,3,0.0,25.33,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,B,statutory_health
+medical clinic compliance checklist,0,3,0.0,28.33,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,B,statutory_health
+hotel compliance,0,2,0.0,7.5,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hotels-and-hospitality-in-india,yes,A,statutory_health
+manpower rules and regulations,0,2,0.0,11.5,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-staffing-and-manpower-agencies,yes,B,statutory_health
+access control for co working india,0,2,0.0,29.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-coworking-operators-in-india,yes,B,statutory_health
+compliance in hospitality industry,0,2,0.0,47.5,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,C,statutory_health
+coworking space regulations,0,1,0.0,1.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-coworking-operators-in-india,yes,A,statutory_health
+legal for cowork,0,1,0.0,1.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-coworking-operators-in-india,yes,A,statutory_health
+retail compliance,0,1,0.0,1.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-retail-chains-in-india,yes,A,statutory_health
+coworking office space with enterprise-grade security and compliance,0,1,0.0,4.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-coworking-operators-in-india,yes,A,statutory_health
+shop compliance,0,1,0.0,6.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-retail-chains-in-india,yes,A,statutory_health
+hospital compliance,0,1,0.0,7.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,A,statutory_health
+doctor compliance,0,1,0.0,10.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,A,statutory_health
+hospital compliance department,0,1,0.0,10.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,A,statutory_health
+noc cowork,0,1,0.0,10.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-coworking-operators-in-india,yes,A,statutory_health
+co working access control in india,0,1,0.0,18.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-coworking-operators-in-india,yes,B,statutory_health
+hotel complliance,0,1,0.0,46.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hotels-and-hospitality-in-india,yes,C,statutory_health
+health compliance office,0,1,0.0,54.0,Industry checklists (hotel / hospital / clinic / retail / coworking),/blog/the-complete-compliance-checklist-for-hospitals-and-clinics-in-india,yes,C,statutory_health
+public liability insurance act 1991 india hazardous substance warehouse mandatory coverage threshold,0,12,0.0,5.83,Insurance (public liability),/blog/public-liability-insurance-act-mandatory-cover-for-hazardous-units,yes,A,statutory_health
+india labour code state rules karnataka maharashtra delhi notified,0,25,0.0,11.6,Labour Code state rules / layoffs,/blog/labour-codes-state-tracker-which-states-have-notified-rules,yes,B,labour_code
+labour code compliance calculator,0,23,0.0,27.43,Labour Code state rules / layoffs,/assessments/landing/labour-code-readiness,yes,B,labour_code
+what is the new worker threshold for requiring government permission for lay-off or retrenchment? 100 workers 200 workers 300 workers 500 workers,0,4,0.0,10.25,Labour Code state rules / layoffs,/blog/crossing-300-employees-retrenchment-approval-and-more,yes,B,labour_code
+"under the code, esi coverage can be extended by notification to establishments carrying on hazardous or life-threatening occupations even where the employee strength is: as low as 1 employee a minimum of 5 employees a minimum of 10 employees a minimum of 20 employees",0,2,0.0,6.0,Labour Code state rules / layoffs,/blog/esic-2026-coverage-now-extends-to-it-bpo-and-commercial-offices,yes,A,labour_code
+labour code rules notified,0,1,0.0,17.0,Labour Code state rules / layoffs,/blog/labour-codes-state-tracker-which-states-have-notified-rules,yes,B,labour_code
+lks labour codes tracker,0,1,0.0,22.0,Labour Code state rules / layoffs,/blog/labour-codes-state-tracker-which-states-have-notified-rules,yes,B,labour_code
+compliance checklist under new labour code,0,1,0.0,100.0,Labour Code state rules / layoffs,/assessments/landing/labour-code-readiness,yes,C,labour_code
+el cl sl kya hota hai,0,86,0.0,8.14,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+el cl sl leave kya hota hai,0,58,0.0,8.45,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+sl or cl kya hota hai,0,12,0.0,9.08,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+cl sl el kya hota hai,0,8,0.0,9.12,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+el cl sl full form in hindi,0,5,0.0,9.2,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+el cl kya hota hai,0,5,0.0,10.2,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+sl cl leave rules in hindi,0,4,0.0,10.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+cl or sl kya hota hai,0,3,0.0,9.67,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+kya el ke sath cl le sakte hai,0,3,0.0,9.67,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+el or cl me kya antar hai,0,3,0.0,10.67,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+el aur cl mein kya antar hai,0,2,0.0,9.5,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+kya cl ke sath el le sakte hain,0,2,0.0,11.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+sl leave meaning in hindi,0,2,0.0,11.5,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+sl leave kya hota hai,0,2,0.0,12.5,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+el aur cl kya hota hai,0,1,0.0,9.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+ईएल अवकाश,0,1,0.0,9.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,A,labour_code
+el or cl kya hota hai,0,1,0.0,11.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+remain cl,0,1,0.0,11.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+el and cl kya hota hai,0,1,0.0,12.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+sl leave full form in hindi,0,1,0.0,28.0,Leave types EL/CL/SL (Hindi),/blog/leave-rules-under-the-labour-codes-el-cl-sl-and-encashment,yes,B,labour_code
+misp in insurance,2,534,0.37,9.6,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+what is misp in insurance,1,95,1.05,7.28,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp full form in insurance,0,82,0.0,7.89,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp meaning in insurance,0,73,0.0,7.47,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp insurance,0,23,0.0,8.7,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp guidelines,0,22,0.0,8.41,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp name in insurance,0,19,0.0,5.74,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp in insurance meaning,0,14,0.0,6.43,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp insurance full form,1,10,10.0,5.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,-,auto_dealer
+misps,0,10,0.0,6.1,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp guidelines irdai,0,9,0.0,6.33,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp quotation,1,7,14.29,3.57,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,-,auto_dealer
+misp regulations,0,7,0.0,7.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp code insurance,0,7,0.0,8.43,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+are extended warranty plans in india regulated by irdai?,0,3,0.0,1.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp agreement,0,2,0.0,7.5,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+irda point of sale guidelines,0,2,0.0,56.5,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,C,auto_dealer
+are extended warranty plans in india regulated by irdai? in 2026,0,1,0.0,1.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp?,0,1,0.0,1.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+what is one of the don'ts for an misp as per the guidelines,0,1,0.0,2.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+whats misp,0,1,0.0,2.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+misp,0,1,0.0,3.0,MISP in insurance,/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance,yes,A,auto_dealer
+india garden leave notice period,0,2,0.0,11.0,PF / ESIC / bonus basics,/blog/notice-pay-garden-leave-and-enforceable-notice-periods,yes,B,labour_code
+full and final settlement new rules,0,2,0.0,37.5,PF / ESIC / bonus basics,/blog/full-and-final-settlement-the-two-day-rule-nobody-follows,yes,C,labour_code
+bonus in company for employee,0,1,0.0,3.0,PF / ESIC / bonus basics,/blog/payment-of-bonus-act-who-qualifies-and-how-much,yes,A,labour_code
+esi applicability,0,1,0.0,3.0,PF / ESIC / bonus basics,/blog/pf-esi-applicability-employer-guide,yes,A,labour_code
+esic latest update,0,1,0.0,3.0,PF / ESIC / bonus basics,/blog/pf-esi-applicability-employer-guide,yes,A,labour_code
+esic new rules 2026 notification,0,1,0.0,3.0,PF / ESIC / bonus basics,/blog/pf-esi-applicability-employer-guide,yes,A,labour_code
+how many days are added to request for additijal time to complete settlement,0,1,0.0,7.0,PF / ESIC / bonus basics,/blog/full-and-final-settlement-the-two-day-rule-nobody-follows,yes,A,labour_code
+esic vs epfo,0,1,0.0,10.0,PF / ESIC / bonus basics,/blog/epf-vs-esic-what-each-one-actually-covers,yes,A,labour_code
+pf hike,0,1,0.0,10.0,PF / ESIC / bonus basics,/blog/pf-esi-applicability-employer-guide,yes,A,labour_code
+pf slab rate 2026 27,0,1,0.0,14.0,PF / ESIC / bonus basics,/blog/pf-esi-applicability-employer-guide,yes,B,labour_code
+full and final settlement policy as per labour law,0,1,0.0,84.0,PF / ESIC / bonus basics,/blog/full-and-final-settlement-the-two-day-rule-nobody-follows,yes,C,labour_code
+posh compliance,0,20,0.0,18.35,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,B,posh
+posh compliance audit,0,8,0.0,30.5,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh act compliance,0,5,0.0,20.8,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,B,posh
+posh committee minimum members,0,5,0.0,65.2,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+workplace posh audit,0,2,0.0,31.5,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh audit,0,2,0.0,36.5,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+is posh committee mandatory,0,2,0.0,51.5,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+employee under posh act,0,2,0.0,76.5,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh for ic,0,2,0.0,78.5,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh,0,1,0.0,5.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,A,posh
+icc audit,0,1,0.0,9.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,A,posh
+posh compliances,0,1,0.0,17.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,B,posh
+compliance under posh act,0,1,0.0,21.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,B,posh
+implementing posh in company,0,1,0.0,50.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh annual return posh act,0,1,0.0,71.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh guidelines,0,1,0.0,72.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh compliance india,0,1,0.0,83.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh committee members list,0,1,0.0,89.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+posh audit report,0,1,0.0,95.0,POSH compliance / audit,/assessments/landing/posh-act-compliance,yes,C,posh
+ic external member,0,105,0.0,72.36,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,C,posh
+appoint ic external member,0,76,0.0,65.83,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,C,posh
+posh external member fees,4,62,6.45,4.5,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,-,posh
+internal committee external member,0,46,0.0,60.59,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,C,posh
+posh external member services / support,0,19,0.0,77.68,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,C,posh
+posh external member,0,17,0.0,64.24,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,C,posh
+external member,0,7,0.0,7.71,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,A,posh
+external member empanelment,0,4,0.0,61.5,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,C,posh
+posh fees,0,1,0.0,11.0,POSH external member,/blog/the-external-member-who-qualifies-what-to-pay,yes,B,posh
+and the internal committee (ic) is required to act on it,0,76,0.0,38.33,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+"which option best identifies both who is covered under posh and which environments are included? employees and vendors are covered when they travel for work, but virtual platforms are personal spaces rather than workplaces. only permanent employees and managers are covered, and the law applies mainly inside the office premises. employees, contract workers, interns, visitors, and clients are covered, and protection extends to remote work and virtual spaces. interns and trainees are covered, but visitors and clients are excluded, even during work-related interactions.",0,40,0.0,5.83,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+how many days does an employer legally have to implement the recommendations made in the ic's final inquiry report?,0,14,0.0,6.86,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+how often should posh training be conducted in an organization? a. once every five years b. annually c. only during employee onboarding d. every six months,0,13,0.0,9.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+"if the internal committee finds that a complaint was filed maliciously and knowingly false, what action can be taken against the complainant? ￼ no action, since filing a complaint is always protected ￼ strict disciplinary action, such as suspension or expulsion ￼ only a warning letter is issued ￼ automatic expulsion from the institution in all cases",0,11,0.0,9.18,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+an employee has filed a sexual harassment complaint to the internal complaints committee. how long must she wait for the inquiry process to complete?,0,9,0.0,3.11,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+"if the workplace has less than 10 employees, who handles posh complaints?",0,8,0.0,4.75,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+internal committee has how many days to complete inquiry,0,7,0.0,3.71,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+what is the expected timeline for the internal committee's decision-making process after receiving the harassment complaint? a) 30 days b) 50 days c) 60 days d) 90 days,0,5,0.0,4.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+the ic submits its inquiry report to the employer within 10 days of completing it. within how many days must the employer act on the recommendations?,0,5,0.0,9.6,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+what is the expected timeline for the internal committee's decision-making process after receiving the harassment complaint?,0,4,0.0,3.25,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+who among the following cannot be an external member of the internal committee?,0,4,0.0,8.75,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+"the local committee (lc, often called the lcc) for a district is constituted by:",0,4,0.0,9.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+posh complaint timeline,0,4,0.0,22.5,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+what is the maximum number of days within which the icc must resolve a complaint under the posh act? 30 days 60 days 90 days 120 days,0,3,0.0,6.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+"if the workplace has less than 10 employees, who handles posh complaints",0,2,0.0,3.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+an employee has filed a sexual harassment complaint to the internal complaints committee. how long must she wait for the inquiry process to complete? 30 days 60 days 90 days 120 days,0,2,0.0,4.5,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+what is the maximum number of days within which the icc must resolve a complaint under the posh act?,0,2,0.0,4.5,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+posh inquiry timeline,0,2,0.0,9.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+within how many days posh complaint is filed,0,2,0.0,11.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+within how many days can the icc complete the inquiry process,0,1,0.0,2.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+an employee reports harassment to the internal committee. within how many days should the ic complete the inquiry process as per posh rules?,0,1,0.0,5.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+"if the internal committee finds that a complaint was filed maliciously and knowingly false, what action can be taken against the complainant? no action, since filing a complaint is always protected strict disciplinary action, such as suspension or expulsion only a warning letter is issued automatic expulsion from the institution in all cases",0,1,0.0,5.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+what is the maximum time frame within which the internal committee should contact the complainant,0,1,0.0,6.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+an employer having more than 10 employees. employer is required to constitute a / an local complaint committee internal complaint committee both i and ii none of the above,0,1,0.0,8.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+as per the posh act 2013 presiding officer,0,1,0.0,8.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+the icc should have the following person / persons as its external member,0,1,0.0,9.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+posh timelines,0,1,0.0,10.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+time limit to file posh complaint,0,1,0.0,58.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+receives anonymous notes in her mailbox containing offensive language and derogatory comments about her ethnicity on multiple occasions. can she report this under the posh act?,0,1,0.0,79.0,"POSH quiz questions (IC timelines, LC, false complaint)",/blog/posh-faq-internal-committee-questions-answered,GAP,C,posh
+penalty checker,0,12,0.0,62.08,Penalty calculators (PF/ESIC/FSSAI),/calculators/compliance-penalty-calculator,yes,C,statutory_health
+pf penalty calculator,0,11,0.0,9.91,Penalty calculators (PF/ESIC/FSSAI),/calculators/compliance-penalty-calculator,yes,A,statutory_health
+esic late payment penalty calculator,0,8,0.0,7.62,Penalty calculators (PF/ESIC/FSSAI),/calculators/compliance-penalty-calculator,yes,A,statutory_health
+fssai penalty calculator,0,5,0.0,6.6,Penalty calculators (PF/ESIC/FSSAI),/calculators/compliance-penalty-calculator,yes,A,statutory_health
+epf late payment interest and penalty calculator,0,5,0.0,9.6,Penalty calculators (PF/ESIC/FSSAI),/calculators/compliance-penalty-calculator,yes,A,statutory_health
+epfo 7a case status,0,2,0.0,7.0,Penalty calculators (PF/ESIC/FSSAI),/blog/surviving-an-epfo-7a-inquiry,yes,A,statutory_health
+epf 7a case status,0,2,0.0,23.0,Penalty calculators (PF/ESIC/FSSAI),/blog/surviving-an-epfo-7a-inquiry,yes,B,statutory_health
+penalty rates calculator,0,1,0.0,1.0,Penalty calculators (PF/ESIC/FSSAI),/calculators/compliance-penalty-calculator,yes,A,statutory_health
+fine calculator,0,1,0.0,11.0,Penalty calculators (PF/ESIC/FSSAI),/calculators/compliance-penalty-calculator,yes,B,statutory_health
+commercial tax assam,0,63,0.0,6.24,Professional tax by state,/professional-tax/assam,yes,A,state_wise_compliance
+professional tax andhra pradesh,0,61,0.0,9.44,Professional tax by state,/professional-tax/andhra-pradesh,yes,A,state_wise_compliance
+assam commercial tax,0,19,0.0,7.0,Professional tax by state,/professional-tax/assam,yes,A,state_wise_compliance
+andhra pradesh professional tax,0,14,0.0,8.71,Professional tax by state,/professional-tax/andhra-pradesh,yes,A,state_wise_compliance
+professional tax in gujarat slab,0,4,0.0,20.5,Professional tax by state,/professional-tax/gujarat,yes,B,state_wise_compliance
+professional tax amendment in madhya pradesh,0,4,0.0,64.25,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+professional tax registration assam,0,3,0.0,25.0,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+professional tax west bengal,0,3,0.0,35.67,Professional tax by state,/professional-tax/west-bengal,yes,C,state_wise_compliance
+telangana professional tax,0,2,0.0,6.0,Professional tax by state,/professional-tax/telangana,yes,A,state_wise_compliance
+andhra pradesh professional tax act,0,2,0.0,10.0,Professional tax by state,/professional-tax/andhra-pradesh,yes,A,state_wise_compliance
+profession tax telangana,0,2,0.0,10.0,Professional tax by state,/professional-tax/telangana,yes,A,state_wise_compliance
+gujarat pt payment due date,0,2,0.0,10.5,Professional tax by state,/professional-tax/gujarat,yes,B,state_wise_compliance
+professional tax telangana,0,2,0.0,11.0,Professional tax by state,/professional-tax/telangana,yes,B,state_wise_compliance
+professional tax payment assam,0,2,0.0,24.5,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+west bengal professional tax,0,2,0.0,28.0,Professional tax by state,/professional-tax/west-bengal,yes,B,state_wise_compliance
+assam professional tax online payment,0,2,0.0,29.0,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+assam professional tax act,0,2,0.0,29.5,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+professional tax slab on salary in gujarat,0,2,0.0,30.5,Professional tax by state,/professional-tax/gujarat,yes,C,state_wise_compliance
+professional tax in andhra pradesh,0,2,0.0,34.0,Professional tax by state,/professional-tax/andhra-pradesh,yes,C,state_wise_compliance
+professional tax due date,0,2,0.0,39.5,Professional tax by state,/professional-tax,yes,C,state_wise_compliance
+new professional tax slab in madhya pradesh,0,2,0.0,41.5,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+professional tax jharkhand,0,2,0.0,43.5,Professional tax by state,/professional-tax/jharkhand,yes,C,state_wise_compliance
+professional tax slab in madhya pradesh,0,2,0.0,46.5,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+professional tax gujarat rules in gujarati language pdf,0,1,0.0,1.0,Professional tax by state,/professional-tax/gujarat,yes,A,state_wise_compliance
+professional tax last date of payment,0,1,0.0,1.0,Professional tax by state,/professional-tax,yes,A,state_wise_compliance
+professional tax payment last date,0,1,0.0,1.0,Professional tax by state,/professional-tax,yes,A,state_wise_compliance
+p tax wb,0,1,0.0,2.0,Professional tax by state,/professional-tax/west-bengal,yes,A,state_wise_compliance
+telangana professional tax payment due date,0,1,0.0,5.0,Professional tax by state,/professional-tax/telangana,yes,A,state_wise_compliance
+wb ptax payment,0,1,0.0,5.0,Professional tax by state,/professional-tax/west-bengal,yes,A,state_wise_compliance
+approfessional tax,0,1,0.0,6.0,Professional tax by state,/professional-tax,yes,A,state_wise_compliance
+professional tax assam login,0,1,0.0,8.0,Professional tax by state,/professional-tax/assam,yes,A,state_wise_compliance
+pt payment due date,0,1,0.0,8.0,Professional tax by state,/professional-tax,yes,A,state_wise_compliance
+pt in haryana,0,1,0.0,9.0,Professional tax by state,/professional-tax/haryana,yes,A,state_wise_compliance
+hyderabad ptax slab,0,1,0.0,10.0,Professional tax by state,/professional-tax/telangana,yes,A,state_wise_compliance
+professional tax in telangana,0,1,0.0,10.0,Professional tax by state,/professional-tax/telangana,yes,A,state_wise_compliance
+professional tax telangana payment,0,1,0.0,10.0,Professional tax by state,/professional-tax/telangana,yes,A,state_wise_compliance
+telangana pt slab,0,1,0.0,11.0,Professional tax by state,/professional-tax/telangana,yes,B,state_wise_compliance
+professional tax payment due date,0,1,0.0,12.0,Professional tax by state,/professional-tax,yes,B,state_wise_compliance
+wbcomtax profession tax,0,1,0.0,14.0,Professional tax by state,/professional-tax,yes,B,state_wise_compliance
+ptax slab assam,0,1,0.0,15.0,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+professional tax annual return due date in karnataka,0,1,0.0,16.0,Professional tax by state,/professional-tax/karnataka,yes,B,state_wise_compliance
+assam professional tax payment online,0,1,0.0,23.0,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+professional tax telengana,0,1,0.0,24.0,Professional tax by state,/professional-tax/telangana,yes,B,state_wise_compliance
+employee p tax slab in west bengal,0,1,0.0,25.0,Professional tax by state,/professional-tax/west-bengal,yes,B,state_wise_compliance
+professional tax registration in assam,0,1,0.0,25.0,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+assam professional tax,0,1,0.0,30.0,Professional tax by state,/professional-tax/assam,yes,B,state_wise_compliance
+ptax in west bengal,0,1,0.0,30.0,Professional tax by state,/professional-tax/west-bengal,yes,B,state_wise_compliance
+assam professional tax registration online,0,1,0.0,32.0,Professional tax by state,/professional-tax/assam,yes,C,state_wise_compliance
+p tax rate chart in west bengal,0,1,0.0,32.0,Professional tax by state,/professional-tax/west-bengal,yes,C,state_wise_compliance
+wb p tax slab 2026-27,0,1,0.0,32.0,Professional tax by state,/professional-tax/west-bengal,yes,C,state_wise_compliance
+professional tax assam,0,1,0.0,33.0,Professional tax by state,/professional-tax/assam,yes,C,state_wise_compliance
+professional tax slab in west bengal 2026-27,0,1,0.0,33.0,Professional tax by state,/professional-tax/west-bengal,yes,C,state_wise_compliance
+professional tax gujarat,0,1,0.0,34.0,Professional tax by state,/professional-tax/gujarat,yes,C,state_wise_compliance
+professional tax manipur,0,1,0.0,35.0,Professional tax by state,/professional-tax/manipur,yes,C,state_wise_compliance
+kolkata pt slab,0,1,0.0,36.0,Professional tax by state,/professional-tax/west-bengal,yes,C,state_wise_compliance
+professional tax in gujrat,0,1,0.0,40.0,Professional tax by state,/professional-tax/gujarat,yes,C,state_wise_compliance
+professional tax slab in karnataka,0,1,0.0,40.0,Professional tax by state,/professional-tax/karnataka,yes,C,state_wise_compliance
+professional tax rates andhra pradesh,0,1,0.0,44.0,Professional tax by state,/professional-tax/andhra-pradesh,yes,C,state_wise_compliance
+assam professional tax slab,0,1,0.0,46.0,Professional tax by state,/professional-tax/assam,yes,C,state_wise_compliance
+professional tax slabs gujarat,0,1,0.0,50.0,Professional tax by state,/professional-tax/gujarat,yes,C,state_wise_compliance
+professional tax slab in gujarat,0,1,0.0,54.0,Professional tax by state,/professional-tax/gujarat,yes,C,state_wise_compliance
+madhya pradesh professional tax act,0,1,0.0,55.0,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+professional tax slab in assam,0,1,0.0,55.0,Professional tax by state,/professional-tax/assam,yes,C,state_wise_compliance
+professional tax madhya pradesh,0,1,0.0,56.0,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+new professional tax slab in west bengal,0,1,0.0,57.0,Professional tax by state,/professional-tax/west-bengal,yes,C,state_wise_compliance
+odisha professional tax slab,0,1,0.0,58.0,Professional tax by state,/professional-tax/odisha,yes,C,state_wise_compliance
+professional tax for employer in karnataka,0,1,0.0,59.0,Professional tax by state,/professional-tax/karnataka,yes,C,state_wise_compliance
+professional tax rate in gujarat,0,1,0.0,63.0,Professional tax by state,/professional-tax/gujarat,yes,C,state_wise_compliance
+madhya pradesh professional tax,0,1,0.0,65.0,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+professional tax act in andhra pradesh,0,1,0.0,66.0,Professional tax by state,/professional-tax/andhra-pradesh,yes,C,state_wise_compliance
+penalty for late payment of professional tax in karnataka,0,1,0.0,68.0,Professional tax by state,/professional-tax/karnataka,yes,C,state_wise_compliance
+professional tax slab madhya pradesh,0,1,0.0,69.0,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+karnataka pt payment due date,0,1,0.0,71.0,Professional tax by state,/professional-tax/karnataka,yes,C,state_wise_compliance
+professional tax of madhya pradesh,0,1,0.0,74.0,Professional tax by state,/professional-tax/madhya-pradesh,yes,C,state_wise_compliance
+professional tax slab rate west bengal,0,1,0.0,76.0,Professional tax by state,/professional-tax/west-bengal,yes,C,state_wise_compliance
+3 hours weekly cap means,0,42,0.0,3.5,Working hours / weekly cap,/blog/working-hours-the-4-day-week-and-the-48-hour-cap,yes,A,labour_code
+3 hours weekly cap meaning,0,18,0.0,4.39,Working hours / weekly cap,/blog/working-hours-the-4-day-week-and-the-48-hour-cap,yes,A,labour_code
+3 hours weekly cap,0,3,0.0,10.0,Working hours / weekly cap,/blog/working-hours-the-4-day-week-and-the-48-hour-cap,yes,A,labour_code
+what does 3 hours weekly cap mean,0,1,0.0,4.0,Working hours / weekly cap,/blog/working-hours-the-4-day-week-and-the-48-hour-cap,yes,A,labour_code

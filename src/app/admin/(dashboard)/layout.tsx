@@ -1,6 +1,13 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AdminSidebar from '../components/sidebar'
+import type { Metadata } from 'next'
+import { absoluteUrl } from '@/lib/seo/site'
+
+// Self-referencing canonical for /admin; robots (noindex) comes from admin/layout.tsx.
+export const metadata: Metadata = {
+  alternates: { canonical: absoluteUrl('/admin') },
+}
 
 export default async function DashboardLayout({
   children,
