@@ -34,7 +34,8 @@ test.describe('All Features Smoke Test', () => {
   test('statutory health assessment page loads', async ({ page }) => {
     await page.goto('/assessment/statutory-health');
     await expect(page.getByText(/statutory health check/i).first()).toBeVisible();
-    await expect(page.getByLabel(/company name/i)).toBeVisible();
+    // Contact details moved to the end; Step 0 holds business fields only
+    await expect(page.getByLabel(/state/i).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /continue|start/i })).toBeVisible();
   });
 

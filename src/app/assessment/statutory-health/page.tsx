@@ -60,8 +60,10 @@ export default function StatutoryHealthAssessmentPage() {
   const [business, setBusiness] = useState<BusinessDetailsValue>(EMPTY_BUSINESS)
   const [businessErrors, setBusinessErrors] = useState<Partial<Record<keyof BusinessDetailsValue, string>>>({})
   const [hasRestoredProgress, setHasRestoredProgress] = useState(false)
+  // Contact lifted from a restored draft, copied once so auto-save never depends on `draft`
+  const [restoredContact, setRestoredContact] = useState<Partial<ContactDetails> | undefined>(undefined)
 
-  const { draft, loaded, save, clear } = useAssessmentDraft<DraftData>(STORAGE_KEY, legacyStage)
+  const { draft, loaded, save, clear, discard } = useAssessmentDraft<DraftData>(STORAGE_KEY, legacyStage)
   const { submit, submitting, error: submitError } = useAssessmentSubmit(
     ASSESSMENT_TYPES.STATUTORY_HEALTH,
     SUBMIT_ENDPOINT,
@@ -96,6 +98,7 @@ export default function StatutoryHealthAssessmentPage() {
     )
     setResponses(d.responses ?? {})
     setCurrentQuestionIndex(Math.min(d.currentQuestionIndex ?? 0, totalQuestions - 1))
+    setRestoredContact(draft.contact)
     setStep(draft.stage)
     setHasRestoredProgress(true)
   }, [loaded, draft, totalQuestions])
@@ -106,9 +109,9 @@ export default function StatutoryHealthAssessmentPage() {
     save({
       stage: step,
       data: { business, currentQuestionIndex, responses },
-      contact: draft?.contact,
+      contact: restoredContact,
     })
-  }, [step, business, currentQuestionIndex, responses, save, draft?.contact])
+  }, [step, business, currentQuestionIndex, responses, save, restoredContact])
 
   // Calculate overall progress (for two-tier progress system)
   // Details: 0-10%, Questions: 10-90%, Contact: 90-100%
@@ -119,12 +122,13 @@ export default function StatutoryHealthAssessmentPage() {
   }
 
   const startFresh = () => {
-    clear()
+    discard()
     setHasRestoredProgress(false)
     setStep('step0')
     setCurrentQuestionIndex(0)
     setResponses({})
     setBusiness(EMPTY_BUSINESS)
+    setRestoredContact(undefined)
   }
 
   const onBusinessSubmit = (e: React.FormEvent) => {
@@ -301,7 +305,7 @@ export default function StatutoryHealthAssessmentPage() {
                 <ContactDetailsStep
                   assessmentType={ASSESSMENT_TYPES.STATUTORY_HEALTH}
                   questionsAnswered={Object.keys(responses).length}
-                  initial={draft?.contact}
+                  initial={restoredContact}
                   submitting={submitting}
                   submitError={submitError}
                   onSubmit={handleContactSubmit}

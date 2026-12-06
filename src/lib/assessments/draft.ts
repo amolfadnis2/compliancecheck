@@ -88,3 +88,39 @@ export function serializeDraft<T>(d: Omit<Draft<T>, 'version' | 'savedAt'>, now:
   const draft: Draft<T> = { version: 2, ...d, savedAt: now.toISOString() }
   return JSON.stringify(draft)
 }
+
+/**
+ * Storage-backed save/clear for one page visit. After `clear()` every later
+ * `save()` is a no-op: a successful submit clears the draft, and an auto-save
+ * effect firing between that clear and the redirect must not write the
+ * submitted assessment back (it would reopen on the contact step).
+ */
+export function createDraftStore<T>(storage: Pick<Storage, 'setItem' | 'removeItem'>, key: string) {
+  let cleared = false
+  return {
+    save(d: Omit<Draft<T>, 'version' | 'savedAt'>) {
+      if (cleared) return
+      try {
+        storage.setItem(key, serializeDraft(d))
+      } catch {
+        // storage full / disabled: drafts are best-effort
+      }
+    },
+    clear() {
+      cleared = true
+      try {
+        storage.removeItem(key)
+      } catch {
+        // ignore
+      }
+    },
+    /** Remove the stored draft but keep saving ("Start Fresh"); unlike clear(), does not latch. */
+    discard() {
+      try {
+        storage.removeItem(key)
+      } catch {
+        // ignore
+      }
+    },
+  }
+}

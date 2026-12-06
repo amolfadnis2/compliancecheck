@@ -1,5 +1,6 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, type AssessmentType } from '../src/lib/constants/assessment-types'
+import { ASSESSMENT_CONSENT } from '../src/lib/constants/consent'
 
 /**
  * Paywall end-to-end.
@@ -106,7 +107,12 @@ const person = () => {
 async function submit(request: APIRequestContext, type: AssessmentType, p: ReturnType<typeof person>): Promise<string> {
   const d = p.details
   const routes: Record<string, [string, unknown]> = {
-    [ASSESSMENT_TYPES.STATUTORY_HEALTH]: ['statutory-health-submit', { userDetails: d, responses: { pf_1: 'yes', pf_2: 'no', esi_1: 'no', pt_2: 'no', bonus_1: 'yes' } }],
+    [ASSESSMENT_TYPES.STATUTORY_HEALTH]: ['statutory-health-submit', {
+      userDetails: d,
+      responses: { pf_1: 'yes', pf_2: 'no', esi_1: 'no', pt_2: 'no', bonus_1: 'yes' },
+      // Required since the details-last change (400 consent_required without it)
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
+    }],
     [ASSESSMENT_TYPES.LABOUR_CODE]: ['labour-code-submit', {
       userDetails: { ...d, contactName: d.fullName, contactEmail: d.email },
       responses: { wages_1: 'yes', wages_2: 'no', wages_4: 'no', ss_1: 'yes', ss_2: 'no' },

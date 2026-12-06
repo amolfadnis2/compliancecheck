@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readDraft } from '@/lib/assessments/draft'
+import { createDraftStore, readDraft } from '@/lib/assessments/draft'
 
 const now = new Date('2026-12-06T10:00:00Z')
 const iso = (msAgo: number) => new Date(now.getTime() - msAgo).toISOString()
@@ -40,5 +40,49 @@ describe('readDraft', () => {
     const legacy = { organizationProfile: { contactName: 'Ravi', contactEmail: 'r@x.com' }, savedAt: iso(1000) }
     const d = readDraft<unknown>(JSON.stringify(legacy), now)
     expect(d?.contact).toMatchObject({ fullName: 'Ravi', email: 'r@x.com' })
+  })
+})
+
+describe('createDraftStore', () => {
+  function fakeStorage() {
+    const items = new Map<string, string>()
+    return {
+      items,
+      setItem: (k: string, v: string) => void items.set(k, v),
+      removeItem: (k: string) => void items.delete(k),
+    }
+  }
+
+  it('saves until cleared', () => {
+    const storage = fakeStorage()
+    const store = createDraftStore<{ a: number }>(storage, 'k')
+    store.save({ stage: 'questions', data: { a: 1 } })
+    expect(JSON.parse(storage.items.get('k')!).data.a).toBe(1)
+    store.clear()
+    expect(storage.items.has('k')).toBe(false)
+  })
+
+  it('ignores a save after clear (no draft re-written after submit)', () => {
+    const storage = fakeStorage()
+    const store = createDraftStore<{ a: number }>(storage, 'k')
+    store.save({ stage: 'contact', data: { a: 1 } })
+    store.clear()
+    store.save({ stage: 'contact', data: { a: 2 } })
+    expect(storage.items.has('k')).toBe(false)
+  })
+})
+
+describe('createDraftStore.discard', () => {
+  it('removes the draft but keeps saving (Start Fresh)', () => {
+    const items = new Map<string, string>()
+    const store = createDraftStore<{ a: number }>(
+      { setItem: (k, v) => void items.set(k, v), removeItem: (k) => void items.delete(k) },
+      'k'
+    )
+    store.save({ stage: 'questions', data: { a: 1 } })
+    store.discard()
+    expect(items.has('k')).toBe(false)
+    store.save({ stage: 'questions', data: { a: 2 } })
+    expect(JSON.parse(items.get('k')!).data.a).toBe(2)
   })
 })
