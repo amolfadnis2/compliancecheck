@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { COMPANY_PROFILES } from './fixtures/company-profiles';
+import { selectFromDropdown } from './utils/form-helpers';
 
 /**
  * Supabase Data Persistence Tests
@@ -32,13 +33,11 @@ async function completeAssessmentFlow(
     await page.locator('button:has-text("Select state")').click();
     await page.getByRole('option', { name: /maharashtra/i }).click();
   } else {
-    await page.getByLabel(/company name/i).fill(profile.companyName);
-    await page.getByLabel(/full name|your name/i).fill(profile.name);
-    await page.getByLabel(/email/i).fill(profile.email);
-    await page.getByLabel(/phone/i).fill(profile.phone);
-    await page.getByLabel(/state/i).selectOption(profile.state);
-    await page.getByLabel(/employee count/i).selectOption(profile.employeeCount);
-    await page.getByLabel(/industry/i).selectOption(profile.industry);
+    // Statutory Health + Labour Code (details-last, 2026-12): business fields
+    // on Step 0; contact details + consent on the step after the questions.
+    await selectFromDropdown(page, /select.*state/i, profile.state);
+    await selectFromDropdown(page, /select.*range|employee/i, profile.employeeCount);
+    await selectFromDropdown(page, /select.*industry/i, profile.industry);
   }
   
   await page.getByRole('button', { name: /continue|start|begin/i }).click();
@@ -51,6 +50,18 @@ async function completeAssessmentFlow(
   
   while (questionCount < maxQuestions && (Date.now() - startTime) < 120000) {
     if (page.url().includes('/results/')) break;
+
+    // "Your results are ready" contact step (details-last assessments)
+    if (await page.getByRole('heading', { name: /your results are ready/i }).isVisible({ timeout: 300 }).catch(() => false)) {
+      await page.locator('#contact-fullName').fill(profile.name);
+      await page.locator('#contact-email').fill(profile.email);
+      await page.locator('#contact-phone').fill(profile.phone);
+      await page.locator('#contact-companyName').fill(profile.companyName);
+      await page.locator('#consent-required').check();
+      await page.getByRole('button', { name: /see my results/i }).click();
+      await page.waitForURL(/\/results\//, { timeout: 15000 });
+      break;
+    }
     
     let buttonName: RegExp;
     if (answerPattern === 'yes') {

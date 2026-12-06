@@ -42,7 +42,9 @@ test.describe('All Features Smoke Test', () => {
   test('labour code assessment page loads', async ({ page }) => {
     await page.goto('/assessment/labour-code');
     await expect(page.getByText(/labour code/i).first()).toBeVisible();
-    await expect(page.getByLabel(/company name/i)).toBeVisible();
+    // Contact details moved to the end; Step 0 holds business fields only
+    await expect(page.getByLabel(/state/i).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /start assessment/i })).toBeVisible();
   });
 
   test('dpdp assessment page loads', async ({ page }) => {

@@ -116,6 +116,7 @@ async function submit(request: APIRequestContext, type: AssessmentType, p: Retur
     [ASSESSMENT_TYPES.LABOUR_CODE]: ['labour-code-submit', {
       userDetails: { ...d, contactName: d.fullName, contactEmail: d.email },
       responses: { wages_1: 'yes', wages_2: 'no', wages_4: 'no', ss_1: 'yes', ss_2: 'no' },
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
     [ASSESSMENT_TYPES.DPDP]: ['dpdp-submit', {
       organizationProfile: { processesChildrenData: 'no', processesHealthData: 'no', processesSensitiveData: 'no', crossBorderTransfers: 'no', state: 'Maharashtra', employeeCount: '20-49', industry: 'Manufacturing' },

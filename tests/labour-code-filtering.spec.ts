@@ -60,22 +60,12 @@ async function fillLabourCodeForm(page: Page, details: {
   try {
     await page.waitForTimeout(500);
     
-    // Fill company name
-    await page.locator('#companyName').fill(details.companyName);
-    await page.waitForTimeout(200);
-    
-    // Select Industry (index 0)
-    await selectByIndex(page, 0, new RegExp(details.industry, 'i'));
-    
-    // Select Employee Count (index 1)
+    // Step 0 holds business details only (details-last, 2026-12): company
+    // name and email are asked on the contact step after the questions.
+    // Dropdown order: State (0), Employee Count (1), Industry (2)
+    await selectByIndex(page, 0, new RegExp(details.state, 'i'));
     await selectByIndex(page, 1, new RegExp(details.employeeCount, 'i'));
-    
-    // Select State (index 2)
-    await selectByIndex(page, 2, new RegExp(details.state, 'i'));
-    
-    // Fill email
-    await page.locator('#contactEmail').fill(details.email);
-    await page.waitForTimeout(200);
+    await selectByIndex(page, 2, new RegExp(details.industry, 'i'));
     
     return true;
   } catch (error) {
@@ -94,6 +84,9 @@ async function completeAndCountQuestions(page: Page, maxQuestions = 40): Promise
   
   while ((Date.now() - startTime) < timeout && questionCount < maxQuestions) {
     if (page.url().includes('/results/')) break;
+
+    // All questions answered: the "Your results are ready" contact step
+    if (await page.getByRole('heading', { name: /your results are ready/i }).isVisible({ timeout: 300 }).catch(() => false)) break;
     
     // Try YES button
     const yesBtn = page.locator('button').filter({ hasText: /^Yes$/i }).first();

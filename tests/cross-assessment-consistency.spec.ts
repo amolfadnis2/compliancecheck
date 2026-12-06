@@ -32,10 +32,12 @@ function answerOptionButtons(page: Page) {
     .filter({ hasNotText: /^(Back|Previous|More details|Hide details)$/ });
 }
 
+// detailsLast: contact details (name/email/phone/company) are asked on the
+// "Your results are ready" step after the questions, not on Step 0 (2026-12).
 const ASSESSMENTS = [
-  { path: '/assessment/statutory-health', name: 'Statutory Health Check' },
-  { path: '/assessment/labour-code', name: 'Labour Code Readiness' },
-  { path: '/assessment/dpdp', name: 'DPDP Gap Assessment' }
+  { path: '/assessment/statutory-health', name: 'Statutory Health Check', detailsLast: true },
+  { path: '/assessment/labour-code', name: 'Labour Code Readiness', detailsLast: true },
+  { path: '/assessment/dpdp', name: 'DPDP Gap Assessment', detailsLast: false }
 ];
 
 test.describe('Cross-Assessment - Navigation Consistency', () => {
@@ -63,7 +65,7 @@ test.describe('Cross-Assessment - Navigation Consistency', () => {
 test.describe('Cross-Assessment - Form Consistency', () => {
 
   test('all assessments should have company name field', async ({ page }) => {
-    for (const assessment of ASSESSMENTS) {
+    for (const assessment of ASSESSMENTS.filter((a) => !a.detailsLast)) {
       await page.goto(assessment.path);
 
       const companyField = page.getByLabel(/company name/i);
@@ -72,7 +74,7 @@ test.describe('Cross-Assessment - Form Consistency', () => {
   });
 
   test('all assessments should have email field', async ({ page }) => {
-    for (const assessment of ASSESSMENTS) {
+    for (const assessment of ASSESSMENTS.filter((a) => !a.detailsLast)) {
       await page.goto(assessment.path);
 
       const emailField = page.getByLabel(/email/i);
@@ -117,9 +119,13 @@ test.describe('Cross-Assessment - Form Consistency', () => {
  * form reaches the same "ready to submit" state as the others.
  */
 async function fillBasicDetails(page: Page, assessmentType: string, email?: string) {
-  await page.getByLabel(assessmentType === 'dpdp' ? /your full name/i : /full name|your name/i).fill('Test User');
-  await page.getByLabel(/email/i).fill(email ?? `test-${Date.now()}@example.com`);
-  await page.getByLabel(/company name/i).fill('Test Co');
+  // Details-last assessments have no contact fields on Step 0
+  const detailsLast = ASSESSMENTS.some((a) => a.detailsLast && a.path.endsWith(`/${assessmentType}`));
+  if (!detailsLast) {
+    await page.getByLabel(assessmentType === 'dpdp' ? /your full name/i : /full name|your name/i).fill('Test User');
+    await page.getByLabel(/email/i).fill(email ?? `test-${Date.now()}@example.com`);
+    await page.getByLabel(/company name/i).fill('Test Co');
+  }
   await selectFromDropdown(page, /select.*state/i, 'Maharashtra');
   await selectFromDropdown(page, /select.*employee|select range/i, '10-19');
   await selectFromDropdown(page, /select.*industry/i, 'Information Technology');
@@ -270,8 +276,11 @@ test.describe('Cross-Assessment - Mobile Consistency', () => {
     for (const assessment of ASSESSMENTS) {
       await page.goto(assessment.path);
 
-      const companyField = page.getByLabel(/company name/i).first();
-      await expect(companyField).toBeVisible();
+      // Details-last assessments show business fields (state first) on Step 0
+      const firstField = assessment.detailsLast
+        ? page.getByLabel(/state/i).first()
+        : page.getByLabel(/company name/i).first();
+      await expect(firstField).toBeVisible();
 
       const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
       const viewportWidth = await page.evaluate(() => window.innerWidth);
@@ -283,7 +292,9 @@ test.describe('Cross-Assessment - Mobile Consistency', () => {
 test.describe('Cross-Assessment - Error Handling Consistency', () => {
 
   test('all assessments should validate email consistently', async ({ page }) => {
-    for (const assessment of ASSESSMENTS) {
+    // Details-last assessments validate email on the contact step instead
+    // (covered by their own specs, e.g. labour-code-assessment.spec.ts).
+    for (const assessment of ASSESSMENTS.filter((a) => !a.detailsLast)) {
       await page.goto(assessment.path);
       const assessmentType = assessment.path.split('/').pop()!;
 
