@@ -1,6 +1,6 @@
 # Assessment & Calculator Baseline — Design
 
-Date: 2026-12-06 · Status: draft for approval · Scope of this doc: **Project 1** in full; Projects 2 and 3 recorded as decided direction (each gets its own design before building).
+Date: 2026-12-06 · Status: approved 2026-12-06 · Scope of this doc: **Project 1** in full; Projects 2 and 3 recorded as decided direction (each gets its own design before building).
 
 ## 1. Why
 
@@ -19,6 +19,7 @@ Goal: one baseline every tool meets, built from shared code, so a new feature la
 | D4 | **The free summary is shareable.** The link shows the full summary (company, score, gaps, peers) on a signed, private, 30-day link. The recipient sees "Check your own business", not checkout. No LinkedIn on assessment shares (WhatsApp, Copy link, Email only). |
 | D5 | **Save to account for everything**, via passwordless sign-in (email + 6-digit code, reusing the existing Supabase OTP). A *My reports* page lists every assessment under that email and saved calculations. Half-built password pages are removed. |
 | D6 | **Shared building blocks** (not a single config-driven engine). Each assessment keeps its own questions and scoring. |
+| D8 | **Auto Dealer drops its email-code (OTP) check**, matching the other 6. |
 | D7 | **Order:** Project 1 (building blocks + details-last + consent) → Project 2 (sharing) → Project 3 (accounts + *My reports*). |
 
 ### Project 2 direction (sharing) — own design later
@@ -89,7 +90,7 @@ Auto-advance (800 ms; Auto Dealer 600 ms) stays as-is in each page.
 | Statutory Health, Labour Code, State-wise, Food | Remove contact fields from Step 0; insert details step before submit; adopt shared blocks. Submit already happens at the end, so the route contract is unchanged apart from consent fields. |
 | DPDP | Insert details step. `dpdp-submit` now receives contact details (route already accepts them as optional). Remove the `includeContact` partner fields. The CLAUDE.md "DPDP exception" and its open question (non-payers leave no email) are closed. |
 | POSH | Its `'details'` phase loses contact fields; add a `'contact'` phase between `'compliance'` and `'results'`. |
-| Auto Dealer | `/start` creates the row **before** the questions (multi-phase, saved per phase), so it can no longer require contact details. `/start` accepts no contact (identity falls back as other routes do); a new `POST /api/assessment/auto-dealer/contact` writes name/email/phone/company + consent onto the row (and refreshes contact/org identity) after phase 6, before the results page. Its OTP gate — see §6 open question. |
+| Auto Dealer | `/start` creates the row **before** the questions (multi-phase, saved per phase), so it can no longer require contact details. `/start` accepts no contact (identity falls back as other routes do); a new `POST /api/assessment/auto-dealer/contact` writes name/email/phone/company + consent onto the row (and refreshes contact/org identity) after phase 6, before the results page. Its email-code (OTP) gate on the results page is **removed** (owner decision D8): after `/contact` the user goes straight to the shared summary → `<PaymentGate>`, like the other 6. |
 
 ### 3.6 Server rules for every route touched
 Unchanged CLAUDE.md §11 persistence rules (try/catch, `local_` fallback, `captureServerException`, `upsertLegacyUser`, spread order `partner.columns → identity.columns → submissionMeta`, `recordFromRow`). Added: `recordConsent` per granted purpose. Server-side validation of the required consent: a submit without `consent.required === true` returns 400 (it is a client bug, never a user state).
@@ -102,7 +103,7 @@ Typed events in `ANALYTICS_EVENTS` + `analytics.*` (CLAUDE.md §10): `contact_st
 ### 3.8 Docs to update in the same change
 - `CLAUDE.md` §11: new Step 0 rule (business details only), details-last rule for all 7, remove the DPDP exception paragraph (keep the Gratuity line: calculators are signup-free), consent rule, the shared blocks list.
 - `ASSESSMENT_BASELINE_STANDARD.md`: same.
-- §14 Auto Dealer: `/start` without contact, new `/contact` route.
+- §14 Auto Dealer: `/start` without contact, new `/contact` route, OTP gate removed.
 
 ## 4. Approaches considered
 
@@ -120,9 +121,9 @@ Contact timing: **details last (before summary)** chosen over details first (cap
 - **Non-goals (this project):** share links (Project 2), accounts / *My reports* (Project 3), changing questions, scoring, prices or the PDF.
 - **Anti-goals:** losing a completed assessment because the details step failed (the answers must survive in localStorage until the save succeeds); any calculator gaining a gate; changing `SCORING_VERSIONS` (no scorer numbers change — confirm `tests/unit/scoring-versions.test.ts` stays green).
 
-## 6. Open question for the owner
+## 6. Resolved questions
 
-- **Auto Dealer's email code check.** Today it emails a 6-digit code before showing results (CLAUDE.md §14 keeps it on purpose). With details-last, that becomes two steps back to back: enter details, then enter a code. Keep it, or drop it so Auto Dealer matches the other 6?
+- Auto Dealer's email code: **dropped** (D8). CLAUDE.md §14 updated to remove OTP from its list of intentional divergences; `email_verified` column is left in place (no schema change) and no longer gates anything.
 
 ## 7. Left to the builder
 - Migration order across the 7 pages (suggest Statutory Health first — it already uses a shared form — then Labour Code, State-wise, Food, DPDP, POSH, Auto Dealer).
