@@ -16,6 +16,13 @@ describe('readDraft', () => {
     expect(readDraft(raw, now)).toBeNull()
   })
 
+  it('rejects v2 drafts with missing or non-object data', () => {
+    for (const data of [undefined, null, 5, 'x']) {
+      const raw = JSON.stringify({ version: 2, stage: 'step0', data, savedAt: iso(1000) })
+      expect(readDraft(raw, now)).toBeNull()
+    }
+  })
+
   it('returns null for garbage and null', () => {
     expect(readDraft('{not json', now)).toBeNull()
     expect(readDraft(null, now)).toBeNull()

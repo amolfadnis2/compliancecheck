@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import type { ContactDetails } from '@/lib/assessments/contact-details'
@@ -25,9 +25,12 @@ export function useAssessmentSubmit(
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const inFlight = useRef(false)
 
   const submit = useCallback(
     async (body: Record<string, unknown>, contact: ContactDetails, consent: ConsentPayload) => {
+      if (inFlight.current) return
+      inFlight.current = true
       setSubmitting(true)
       setError(null)
       try {
@@ -48,6 +51,7 @@ export function useAssessmentSubmit(
         })
         setError(err)
       } finally {
+        inFlight.current = false
         setSubmitting(false)
       }
     },

@@ -65,6 +65,7 @@ export function readDraft<T>(
   if (parsed.version === 2) {
     const stage = parsed.stage
     if (stage !== 'step0' && stage !== 'questions' && stage !== 'contact') return null
+    if (!isRec(parsed.data)) return null
     return {
       version: 2,
       stage,

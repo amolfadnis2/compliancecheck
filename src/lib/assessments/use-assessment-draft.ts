@@ -8,6 +8,7 @@ export function useAssessmentDraft<T>(
   legacyStage: (raw: any) => Draft<T>['stage'] // eslint-disable-line @typescript-eslint/no-explicit-any
 ) {
   const [draft, setDraft] = useState<Draft<T> | null>(null)
+  const [loaded, setLoaded] = useState(false)
 
   // Read after mount (localStorage is unavailable during SSR).
   useEffect(() => {
@@ -16,6 +17,7 @@ export function useAssessmentDraft<T>(
     } catch {
       setDraft(null)
     }
+    setLoaded(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
@@ -39,5 +41,5 @@ export function useAssessmentDraft<T>(
     setDraft(null)
   }, [key])
 
-  return { draft, save, clear }
+  return { draft, loaded, save, clear }
 }
