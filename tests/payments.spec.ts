@@ -133,6 +133,7 @@ async function submit(request: APIRequestContext, type: AssessmentType, p: Retur
       userDetails: d,
       responses: { fssai_license_obtained: 'yes', fssai_displayed: 'no', fire_noc_obtained: 'no' },
       score: 33,
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
   }
   const [route, body] = routes[type]

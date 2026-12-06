@@ -9,6 +9,11 @@ import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
 import { recordFromRow } from '@/lib/persistence/answers-findings'
+import {
+  consentRequiredResponse,
+  parseConsentPayload,
+  recordAssessmentConsent,
+} from '@/lib/consent/assessment-consent'
 
 const ROUTE = 'assessment/food-business-submit'
 
@@ -38,6 +43,7 @@ const userDetailsSchema = z.object({
   companyName: z.string().min(2).max(200),
   state: z.string().min(1),
   employeeCount: z.string().min(1),
+  industry: z.string().max(100).optional(),
 })
 
 const submitBodySchema = z.object({
@@ -106,6 +112,10 @@ export async function POST(request: Request) {
     }
 
     const rawBody = await request.json()
+
+    // Required consent box must be ticked — checked before any DB write
+    const consent = parseConsentPayload(rawBody)
+    if (!consent) return consentRequiredResponse()
 
     const parseResult = submitBodySchema.safeParse(rawBody)
     if (!parseResult.success) {
@@ -176,6 +186,11 @@ export async function POST(request: Request) {
     )
 
     await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.FOOD_BUSINESS, route: ROUTE })
+    await recordAssessmentConsent(
+      supabase,
+      { email: userDetails.email, consent, source: ASSESSMENT_TYPES.FOOD_BUSINESS, ip: ip === 'unknown' ? null : ip },
+      ROUTE
+    )
 
     return NextResponse.json({ success: true, assessmentId: assessment.id, source: 'database', preparerId: partner.preparerId })
   } catch (error) {
