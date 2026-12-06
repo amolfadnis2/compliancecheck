@@ -127,6 +127,7 @@ async function submit(request: APIRequestContext, type: AssessmentType, p: Retur
       phase1Responses: { APP_02: 'maharashtra', APP_06: '20-49' },
       phase2Responses: { EPF_01: 'yes', EPF_02: 'no', ESI_01: 'no' },
       scoreResult: { overallScore: 33, categoryScores: {}, status: 'Non-Compliant', gaps: [], compliantItems: [] },
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
     [ASSESSMENT_TYPES.FOOD_BUSINESS]: ['food-business-submit', {
       userDetails: d,

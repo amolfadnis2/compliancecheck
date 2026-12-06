@@ -1,27 +1,24 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
 import { AssessmentHeader } from '@/components/assessment/assessment-header';
+import { AssessmentProgress } from '@/components/assessment/assessment-progress';
+import { YesNoButtons } from '@/components/assessment/yes-no-buttons';
+import { ContactDetailsStep } from '@/components/assessment/contact-details-step';
 import { 
   CheckCircle, 
   XCircle, 
   AlertCircle, 
   ArrowLeft, 
   ArrowRight,
-  Loader2,
 } from 'lucide-react';
 import {
   PHASE1_QUESTIONS,
   TOP_10_STATES,
   Question,
   ApplicabilityResult,
-  UserDetails,
   ApplicabilityResponses,
   determineApplicability,
   getFilteredPhase2Questions,
@@ -29,15 +26,69 @@ import {
   generateApplicabilitySummary,
 } from '@/lib/assessments/state-wise-compliance-questions';
 import { useAssessmentTracking } from '@/lib/analytics';
-import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, getLocalStorageKey } from '@/lib/constants/assessment-types';
-import { useAssessmentProgress } from '@/lib/hooks/useAssessmentProgress';
+import { ASSESSMENT_TYPES, ASSESSMENT_PRICES } from '@/lib/constants/assessment-types';
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section';
-import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields, usePartnerMode, validatePartnerStep } from '@/lib/partner/partner-store';
-import { getAcquisition } from '@/lib/analytics/entry-source';
+import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft';
+import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit';
+import type { DraftStage } from '@/lib/assessments/draft';
+import type { ContactDetails } from '@/lib/assessments/contact-details';
+import type { ConsentPayload } from '@/lib/consent/assessment-consent';
 
-type AssessmentPhase = 'user_details' | 'phase1' | 'applicability_results' | 'phase2' | 'submitting';
+// Step 0 has no business fields: state, industry and size are Phase 1 applicability
+// questions (APP_02 / APP_04 / APP_06) with their own value sets, which drive the
+// applicability rules — so they stay there. Contact details come after Phase 2.
+type AssessmentPhase = 'step0' | 'phase1' | 'applicability_results' | 'phase2' | 'contact';
+type QuestionPhase = 'phase1' | 'applicability_results' | 'phase2';
 
+// Existing key, so drafts saved before the details-last change are still found
 const STATE_WISE_STORAGE_KEY = 'assessment_progress_state_wise';
+const SUBMIT_ENDPOINT = '/api/assessment/state-wise-submit';
+
+/** Shape the old useAssessmentProgress hook stored under `data`. */
+interface LegacyProgress {
+  currentPhase?: string;
+  userDetails?: { fullName?: string; email?: string; phoneNumber?: string; phone?: string; companyName?: string };
+  phase1Responses?: ApplicabilityResponses;
+  phase2Responses?: Record<string, string>;
+}
+
+interface DraftData {
+  phase?: QuestionPhase;
+  phase1Responses?: ApplicabilityResponses;
+  phase1Index?: number;
+  phase2Responses?: Record<string, string>;
+  phase2Index?: number;
+  /** Legacy (pre-v2) drafts: `{ data: LegacyProgress, savedAt }` */
+  data?: LegacyProgress;
+}
+
+/** Body userDetails the state-wise-submit route reads. */
+interface SubmitUserDetails {
+  fullName: string;
+  email: string;
+  phone: string;
+  companyName: string;
+}
+
+// Legacy drafts: user_details = Step 0, submitting = all questions answered, else questions
+function legacyStage(raw: { data?: LegacyProgress }): DraftStage {
+  const phase = raw?.data?.currentPhase;
+  if (!phase || phase === 'user_details') return 'step0';
+  if (phase === 'submitting') return 'contact';
+  return 'questions';
+}
+
+function legacyContact(legacy: LegacyProgress | undefined): Partial<ContactDetails> | undefined {
+  const u = legacy?.userDetails;
+  if (!u) return undefined;
+  const contact: Partial<ContactDetails> = {};
+  if (u.fullName) contact.fullName = u.fullName;
+  if (u.email) contact.email = u.email;
+  const phone = u.phone || u.phoneNumber;
+  if (phone) contact.phone = phone;
+  if (u.companyName) contact.companyName = u.companyName;
+  return Object.keys(contact).length ? contact : undefined;
+}
 
 // Helper to format state names in reason text
 function formatStateNames(reason: string): string {
@@ -53,47 +104,101 @@ function formatStateNames(reason: string): string {
 }
 
 export default function StateWiseComplianceAssessment() {
-  const router = useRouter();
-  const [currentPhase, setCurrentPhase] = useState<AssessmentPhase>('user_details');
-  const isPartner = usePartnerMode();
-  const [userDetails, setUserDetails] = useState<UserDetails>({
-    fullName: '',
-    email: '',
-    phoneNumber: '',
-    companyName: '',
-  });
+  const [currentPhase, setCurrentPhase] = useState<AssessmentPhase>('step0');
   const [phase1Responses, setPhase1Responses] = useState<ApplicabilityResponses>({});
   const [phase1Index, setPhase1Index] = useState(0);
   const [applicabilityResults, setApplicabilityResults] = useState<ApplicabilityResult[]>([]);
   const [filteredPhase2Questions, setFilteredPhase2Questions] = useState<Question[]>([]);
   const [phase2Responses, setPhase2Responses] = useState<Record<string, string>>({});
   const [phase2Index, setPhase2Index] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [multiSelectValues, setMultiSelectValues] = useState<string[]>([]);
+  const [hasRestoredProgress, setHasRestoredProgress] = useState(false);
+  // Contact lifted from a restored draft, copied once so auto-save never depends on `draft`
+  const [restoredContact, setRestoredContact] = useState<Partial<ContactDetails> | undefined>(undefined);
 
-  // Progress save/restore
-  const savedProgress = useAssessmentProgress(
-    STATE_WISE_STORAGE_KEY,
-    { currentPhase, userDetails, phase1Responses, phase2Responses },
-    Object.keys(phase1Responses).length > 0 || Object.keys(phase2Responses).length > 0
+  // The body last sent, so a local_/temp_ result is stored in today's shape
+  const submittedBody = useRef<Record<string, unknown> | null>(null);
+
+  const { draft, loaded, save, clear, discard } = useAssessmentDraft<DraftData>(STATE_WISE_STORAGE_KEY, legacyStage);
+  const { submit, submitting, error: submitError } = useAssessmentSubmit(
+    ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
+    SUBMIT_ENDPOINT,
+    {
+      clearDraft: clear,
+      localRecord: (id) =>
+        submittedBody.current
+          ? { ...submittedBody.current, assessmentId: id, timestamp: new Date().toISOString() }
+          : undefined,
+    }
   );
 
+  // Restore a saved draft once it has been read
+  const restored = useRef(false);
   useEffect(() => {
-    if (savedProgress.savedState && savedProgress.hasSaved) {
-      const s = savedProgress.savedState;
-      if (s.userDetails) setUserDetails(s.userDetails);
-      if (s.phase1Responses && Object.keys(s.phase1Responses).length > 0) {
-        setPhase1Responses(s.phase1Responses);
-      }
-      if (s.phase2Responses && Object.keys(s.phase2Responses).length > 0) {
-        setPhase2Responses(s.phase2Responses);
-      }
-      if (s.currentPhase && s.currentPhase !== 'user_details') setCurrentPhase(s.currentPhase);
+    if (!loaded || restored.current) return;
+    restored.current = true;
+    if (!draft) return;
+    const d = draft.data;
+    const legacy = d.data;
+    const p1 = d.phase1Responses ?? legacy?.phase1Responses ?? {};
+    const p2 = d.phase2Responses ?? legacy?.phase2Responses ?? {};
+    setPhase1Responses(p1);
+    setPhase2Responses(p2);
+    const app03 = p1['APP_03'];
+    if (Array.isArray(app03)) setMultiSelectValues(app03);
+    setRestoredContact(draft.contact ?? legacyContact(legacy));
+    setHasRestoredProgress(true);
+
+    if (draft.stage === 'step0') return;
+    const legacyPhase = legacy?.currentPhase;
+    const phase: QuestionPhase =
+      d.phase ??
+      (legacyPhase === 'phase1' || legacyPhase === 'applicability_results' ? legacyPhase : 'phase2');
+    if (draft.stage === 'questions' && phase === 'phase1') {
+      setPhase1Index(Math.min(Math.max(d.phase1Index ?? 0, 0), PHASE1_QUESTIONS.length - 1));
+      setCurrentPhase('phase1');
+      return;
     }
-  // Only run once on mount
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // Phase 1 is complete: rebuild applicability + the Phase 2 question list from its answers
+    const results = determineApplicability(p1);
+    const filtered = getFilteredPhase2Questions(results, p1);
+    setApplicabilityResults(results);
+    setFilteredPhase2Questions(filtered);
+    const firstUnanswered = filtered.findIndex(q => !p2[q.id]);
+    const idx = d.phase2Index ?? (firstUnanswered === -1 ? filtered.length - 1 : firstUnanswered);
+    setPhase2Index(Math.min(Math.max(idx, 0), Math.max(filtered.length - 1, 0)));
+    setCurrentPhase(draft.stage === 'contact' ? 'contact' : phase);
+  }, [loaded, draft]);
+
+  // Auto-save once the user is past Step 0
+  useEffect(() => {
+    if (!restored.current || currentPhase === 'step0') return;
+    save({
+      stage: currentPhase === 'contact' ? 'contact' : 'questions',
+      data: {
+        phase: currentPhase === 'contact' ? 'phase2' : currentPhase,
+        phase1Responses,
+        phase1Index,
+        phase2Responses,
+        phase2Index,
+      },
+      contact: restoredContact,
+    });
+  }, [currentPhase, phase1Responses, phase1Index, phase2Responses, phase2Index, save, restoredContact]);
+
+  const startFresh = () => {
+    discard();
+    setHasRestoredProgress(false);
+    setCurrentPhase('step0');
+    setPhase1Responses({});
+    setPhase1Index(0);
+    setApplicabilityResults([]);
+    setFilteredPhase2Questions([]);
+    setPhase2Responses({});
+    setPhase2Index(0);
+    setMultiSelectValues([]);
+    setRestoredContact(undefined);
+  };
 
   // Initialize assessment tracking
   const assessmentTracking = useAssessmentTracking({
@@ -104,7 +209,7 @@ export default function StateWiseComplianceAssessment() {
   });
 
   const getProgress = (): number => {
-    if (currentPhase === 'user_details') return 0;
+    if (currentPhase === 'step0') return 0;
     if (currentPhase === 'phase1') return Math.round((phase1Index / PHASE1_QUESTIONS.length) * 40);
     if (currentPhase === 'applicability_results') return 45;
     if (currentPhase === 'phase2') {
@@ -116,22 +221,8 @@ export default function StateWiseComplianceAssessment() {
     return 100;
   };
 
-  const handleUserDetailsSubmit = () => {
-    if (!userDetails.fullName || !userDetails.email || !userDetails.companyName) {
-      setError('Please fill in all required fields');
-      return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(userDetails.email)) {
-      setError('Please enter a valid email address');
-      return;
-    }
-    const partnerError = validatePartnerStep(partnerContactOf({ ...userDetails }));
-    if (partnerError) {
-      setError(partnerError);
-      return;
-    }
-    setError(null);
+  // Step 0 has nothing to validate (partner firm details are checked on the contact step)
+  const handleStart = () => {
     setCurrentPhase('phase1');
     // Track assessment start
     assessmentTracking.trackStart();
@@ -173,6 +264,7 @@ export default function StateWiseComplianceAssessment() {
     setPhase1Responses({ ...phase1Responses, [questionId]: newValues });
   };
 
+  // Next Phase 2 question, or — after the last one — the contact step
   const handlePhase2Answer = (questionId: string, answer: string) => {
     const newResponses = { ...phase2Responses, [questionId]: answer };
     setPhase2Responses(newResponses);
@@ -185,85 +277,49 @@ export default function StateWiseComplianceAssessment() {
     setTimeout(() => {
       if (phase2Index < filteredPhase2Questions.length - 1) {
         setPhase2Index(phase2Index + 1);
+      } else {
+        setCurrentPhase('contact');
       }
     }, 800);
   };
 
-  const handleSubmit = async () => {
-    setIsSubmitting(true);
-    setCurrentPhase('submitting');
-    
-    try {
-      const scoreResult = calculateComplianceScore(phase2Responses, filteredPhase2Questions);
-      const applicabilitySummary = generateApplicabilitySummary(applicabilityResults);
-      
-      const submissionData = {
-        userDetails,
-        phase1Responses,
-        phase2Responses,
-        applicabilityResults,
-        applicabilitySummary,
-        scoreResult,
-        assessmentType: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
-      };
-      
-      const response = await fetch('/api/assessment/state-wise-submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ acquisition: getAcquisition(), ...submissionData, ...partnerSubmitFields(partnerContactOf({ ...userDetails })) }),
-      });
-      
-      const result = await response.json();
-      if (result.success) onPartnerSubmitted(ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, result.preparerId ?? undefined, partnerContactOf({ ...userDetails }));
-      
-      if (result.success) {
-        // Store complete data in localStorage for the results page
-        localStorage.setItem(getLocalStorageKey(result.assessmentId), JSON.stringify({
-          ...submissionData,
-          assessmentId: result.assessmentId,
-          timestamp: new Date().toISOString(),
-        }));
-        
-        // Track assessment completion
-        const gapCount = filteredPhase2Questions.filter(q => 
-          q.complianceAnswer && phase2Responses[q.id] !== q.complianceAnswer
-        ).length;
-        assessmentTracking.trackComplete(
-          scoreResult.overallScore,
-          { high: gapCount, medium: 0, low: 0 },
-          Object.keys(phase2Responses).length,
-          filteredPhase2Questions.length - Object.keys(phase2Responses).length
-        );
-        
-        router.push(`/results/${result.assessmentId}?type=${ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE}`);
-      } else {
-        throw new Error(result.error || 'Submission failed');
-      }
-    } catch (err) {
-      console.error('Submission error:', err);
-      // Fallback to localStorage
-      const localId = `local_${Date.now()}`;
-      const scoreResult = calculateComplianceScore(phase2Responses, filteredPhase2Questions);
-      const applicabilitySummary = generateApplicabilitySummary(applicabilityResults);
-      
-      localStorage.setItem(getLocalStorageKey(localId), JSON.stringify({
-        userDetails,
-        phase1Responses,
-        phase2Responses,
-        applicabilityResults,
-        applicabilitySummary,
-        scoreResult,
-        assessmentType: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
-        assessmentId: localId,
-        timestamp: new Date().toISOString(),
-      }));
-      
-      router.push(`/results/${localId}?type=${ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE}`);
-    }
+  const handleContactSubmit = (contact: ContactDetails, consent: ConsentPayload) => {
+    const scoreResult = calculateComplianceScore(phase2Responses, filteredPhase2Questions);
+    const applicabilitySummary = generateApplicabilitySummary(applicabilityResults);
+
+    // Track assessment completion
+    const gapCount = filteredPhase2Questions.filter(q => 
+      q.complianceAnswer && phase2Responses[q.id] !== q.complianceAnswer
+    ).length;
+    const answeredCount = Object.keys(phase2Responses).length;
+    assessmentTracking.trackComplete(
+      scoreResult.overallScore,
+      { high: gapCount, medium: 0, low: 0 },
+      answeredCount,
+      filteredPhase2Questions.length - answeredCount
+    );
+
+    // `contact` is already normalised by ContactDetailsStep
+    const userDetails: SubmitUserDetails = {
+      fullName: contact.fullName,
+      email: contact.email,
+      phone: contact.phone,
+      companyName: contact.companyName,
+    };
+    const submissionData = {
+      userDetails,
+      phase1Responses,
+      phase2Responses,
+      applicabilityResults,
+      applicabilitySummary,
+      scoreResult,
+      assessmentType: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
+    };
+    submittedBody.current = submissionData;
+    void submit(submissionData, contact, consent);
   };
 
-
-  const renderUserDetailsForm = () => (
+  const renderStep0 = () => (
     <Card className="max-w-2xl mx-auto">
       <CardHeader>
         <div className="flex items-center gap-2 mb-2">
@@ -283,61 +339,9 @@ export default function StateWiseComplianceAssessment() {
       </CardHeader>
       <CardContent className="space-y-6">
         <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} />
-        <div className="grid gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="fullName">{isPartner ? 'Your Name *' : 'Full Name *'}</Label>
-            <Input 
-              id="fullName" 
-              placeholder="Your full name" 
-              value={userDetails.fullName} 
-              onChange={(e) => setUserDetails({ ...userDetails, fullName: e.target.value })} 
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">{isPartner ? 'Your Email Address *' : 'Email Address *'}</Label>
-            <Input 
-              id="email" 
-              type="email" 
-              placeholder="you@company.com" 
-              value={userDetails.email} 
-              onChange={(e) => setUserDetails({ ...userDetails, email: e.target.value })} 
-            />
-            <p className="text-xs text-gray-500">We will send your report to this email</p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="phoneNumber">{isPartner ? 'Your Phone Number (Optional)' : 'Phone Number (Optional)'}</Label>
-            <div className="flex">
-              <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-600 text-sm">
-                +91
-              </span>
-              <Input 
-                id="phoneNumber" 
-                type="tel" 
-                placeholder="9876543210" 
-                className="rounded-l-none" 
-                value={userDetails.phoneNumber} 
-                onChange={(e) => setUserDetails({ ...userDetails, phoneNumber: e.target.value })} 
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="companyName">{isPartner ? 'Client Company Name *' : 'Company Name *'}</Label>
-            <Input 
-              id="companyName" 
-              placeholder="Your company name" 
-              value={userDetails.companyName} 
-              onChange={(e) => setUserDetails({ ...userDetails, companyName: e.target.value })} 
-            />
-          </div>
-        </div>
-        {error && (
-          <div className="bg-red-50 text-red-700 p-3 rounded-md text-sm flex items-center gap-2">
-            <AlertCircle className="h-4 w-4" />{error}
-          </div>
-        )}
         <Button 
           className="w-full bg-blue-700 hover:bg-blue-800 text-white" 
-          onClick={handleUserDetailsSubmit}
+          onClick={handleStart}
         >
           Continue to Assessment
           <ArrowRight className="ml-2 h-4 w-4" />
@@ -402,24 +406,11 @@ export default function StateWiseComplianceAssessment() {
         </CardHeader>
         <CardContent className="space-y-4">
           {question.type === 'yes_no' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                variant={phase1Responses[question.id] === 'yes' ? 'default' : 'outline'}
-                aria-pressed={phase1Responses[question.id] === 'yes'}
-                className={phase1Responses[question.id] === 'yes' ? 'bg-green-700 hover:bg-green-800' : ''}
-                onClick={() => handlePhase1Answer(question.id, 'yes')}
-              >
-                Yes
-              </Button>
-              <Button
-                variant={phase1Responses[question.id] === 'no' ? 'default' : 'outline'}
-                aria-pressed={phase1Responses[question.id] === 'no'}
-                className={phase1Responses[question.id] === 'no' ? 'bg-red-700 hover:bg-red-800' : ''}
-                onClick={() => handlePhase1Answer(question.id, 'no')}
-              >
-                No
-              </Button>
-            </div>
+            <YesNoButtons
+              onYes={() => handlePhase1Answer(question.id, 'yes')}
+              onNo={() => handlePhase1Answer(question.id, 'no')}
+              selectedAnswer={phase1Responses[question.id] as string | undefined}
+            />
           )}
           {question.type === 'single_choice' && question.options && (
             <div className="space-y-2">
@@ -617,7 +608,7 @@ export default function StateWiseComplianceAssessment() {
         <Card className="max-w-2xl mx-auto">
           <CardContent className="pt-6 text-center">
             <p>No compliance questions applicable based on your business profile.</p>
-            <Button onClick={handleSubmit} className="mt-4">
+            <Button onClick={() => setCurrentPhase('contact')} className="mt-4">
               Complete Assessment
             </Button>
           </CardContent>
@@ -649,26 +640,11 @@ export default function StateWiseComplianceAssessment() {
         </CardHeader>
         <CardContent className="space-y-4">
           {question.type === 'yes_no' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                variant={phase2Responses[question.id] === 'yes' ? 'default' : 'outline'}
-                aria-pressed={phase2Responses[question.id] === 'yes'}
-                className={`h-16 text-lg ${phase2Responses[question.id] === 'yes' ? 'bg-green-700 hover:bg-green-800 text-white' : ''}`}
-                onClick={() => handlePhase2Answer(question.id, 'yes')}
-              >
-                <CheckCircle className="mr-2 h-5 w-5" />
-                Yes
-              </Button>
-              <Button
-                variant={phase2Responses[question.id] === 'no' ? 'default' : 'outline'}
-                aria-pressed={phase2Responses[question.id] === 'no'}
-                className={`h-16 text-lg ${phase2Responses[question.id] === 'no' ? 'bg-red-700 hover:bg-red-800 text-white' : ''}`}
-                onClick={() => handlePhase2Answer(question.id, 'no')}
-              >
-                <XCircle className="mr-2 h-5 w-5" />
-                No
-              </Button>
-            </div>
+            <YesNoButtons
+              onYes={() => handlePhase2Answer(question.id, 'yes')}
+              onNo={() => handlePhase2Answer(question.id, 'no')}
+              selectedAnswer={phase2Responses[question.id]}
+            />
           )}
           {question.type === 'single_choice' && question.options && (
             <div className="space-y-2">
@@ -694,23 +670,14 @@ export default function StateWiseComplianceAssessment() {
             >
               <ArrowLeft className="mr-2 h-4 w-4" />Back
             </Button>
+            {/* Answers auto-advance; Continue only to revisit the last answer */}
             {isLastQuestion && phase2Responses[question.id] && (
               <Button 
                 className="bg-green-700 hover:bg-green-800 text-white" 
-                onClick={handleSubmit} 
-                disabled={isSubmitting}
+                onClick={() => setCurrentPhase('contact')}
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    Submit Assessment
-                    <CheckCircle className="ml-2 h-4 w-4" />
-                  </>
-                )}
+                Continue
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             )}
           </div>
@@ -719,16 +686,25 @@ export default function StateWiseComplianceAssessment() {
     );
   };
 
-  const renderSubmitting = () => (
-    <Card className="max-w-md mx-auto">
-      <CardContent className="pt-6 text-center">
-        <Loader2 className="h-12 w-12 animate-spin text-blue-600 mx-auto mb-4" />
-        <h3 className="text-lg font-medium">Analyzing Your Compliance...</h3>
-        <p className="text-gray-500 mt-2">This may take a few seconds.</p>
-      </CardContent>
-    </Card>
+  const renderContact = () => (
+    <div className="max-w-2xl mx-auto space-y-6">
+      <Card>
+        <CardContent className="pt-6">
+          <ContactDetailsStep
+            assessmentType={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE}
+            questionsAnswered={Object.keys(phase2Responses).length}
+            initial={restoredContact}
+            submitting={submitting}
+            submitError={submitError}
+            onSubmit={handleContactSubmit}
+          />
+        </CardContent>
+      </Card>
+      <Button variant="ghost" onClick={() => setCurrentPhase('phase2')} className="w-full" disabled={submitting}>
+        <ArrowLeft className="w-4 h-4 mr-2" /> Review Answers
+      </Button>
+    </div>
   );
-
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -746,17 +722,27 @@ export default function StateWiseComplianceAssessment() {
             <span className="text-sm font-medium text-gray-700">Overall Progress</span>
             <span className="text-sm font-semibold">{getProgress()}%</span>
           </div>
-          <Progress value={getProgress()} className="h-3 [&>div]:bg-green-600" aria-label={`Assessment progress: ${getProgress()}% complete`} />
+          <AssessmentProgress value={getProgress()} label={`Assessment progress: ${getProgress()}% complete`} />
         </div>
       </div>
       
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
-        {currentPhase === 'user_details' && renderUserDetailsForm()}
+        {/* Restored Progress Notice (drafts are only saved past Step 0, so show it mid-assessment too) */}
+        {hasRestoredProgress && currentPhase !== 'contact' && (
+          <div className="max-w-2xl mx-auto mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 flex items-center justify-between">
+            <span>Your previous progress has been restored.</span>
+            <button onClick={startFresh} className="text-blue-600 hover:underline">
+              Start Fresh
+            </button>
+          </div>
+        )}
+        {/* Step 0: intro + partner section (contact details come after the questions) */}
+        {loaded && currentPhase === 'step0' && renderStep0()}
         {currentPhase === 'phase1' && renderPhase1Question()}
         {currentPhase === 'applicability_results' && renderApplicabilityResults()}
         {currentPhase === 'phase2' && renderPhase2Question()}
-        {currentPhase === 'submitting' && renderSubmitting()}
+        {currentPhase === 'contact' && renderContact()}
       </main>
       
     </div>
