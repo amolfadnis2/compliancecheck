@@ -1,8 +1,10 @@
+import { ASSESSMENT_CONSENT } from '@/lib/constants/consent'
 import { describe, it, expect, vi } from 'vitest'
 import {
   validateContactDetails,
   contactLabels,
   normalizeContact,
+  toConsentPayload,
   type ContactDetails,
 } from '@/lib/assessments/contact-details'
 
@@ -83,5 +85,19 @@ describe('normalizeContact', () => {
     const n = normalizeContact({ ...valid, phone: '09876543210', fullName: ' Asha ' })
     expect(n.phone).toBe('9876543210')
     expect(n.fullName).toBe('Asha')
+  })
+})
+
+describe('toConsentPayload', () => {
+  it('returns null when the required box is not ticked', () => {
+    expect(toConsentPayload({ required: false, deadlineReminders: true, marketing: true })).toBeNull()
+  })
+  it('returns a payload with the consent version when required', () => {
+    expect(toConsentPayload({ required: true, deadlineReminders: true, marketing: false })).toEqual({
+      version: ASSESSMENT_CONSENT.version,
+      required: true,
+      deadlineReminders: true,
+      marketing: false,
+    })
   })
 })

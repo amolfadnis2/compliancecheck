@@ -33,6 +33,7 @@ import {
   OrganizationCreatedProps,
   UserInvitedProps,
   FeedbackSubmittedProps,
+  ContactStepProps,
   PartnerModeToggledProps,
   PartnerDetailsPrefilledProps,
   PartnerLogoUploadedProps,
@@ -322,6 +323,18 @@ export const trackBrandedReportEmailed = (props: BrandedReportEmailedProps) => {
   safeCapture(ANALYTICS_EVENTS.BRANDED_REPORT_EMAILED, props);
 };
 
+export const trackContactStepViewed = (props: ContactStepProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_VIEWED, props);
+};
+
+export const trackContactStepSubmitted = (props: ContactStepProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_SUBMITTED, props);
+};
+
+export const trackContactStepAbandoned = (props: ContactStepProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props);
+};
+
 // =============================================================================
 // UNIFIED ANALYTICS OBJECT (for cleaner imports)
 // =============================================================================
@@ -386,6 +399,11 @@ export const analytics = {
   partnerDetailsSubmitted: trackPartnerDetailsSubmitted,
   brandedReportGenerated: trackBrandedReportGenerated,
   brandedReportEmailed: trackBrandedReportEmailed,
+
+  // Contact step
+  contactStepViewed: trackContactStepViewed,
+  contactStepSubmitted: trackContactStepSubmitted,
+  contactStepAbandoned: trackContactStepAbandoned,
   
   // Generic tracking
   trackEvent,

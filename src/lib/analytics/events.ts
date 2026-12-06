@@ -271,6 +271,12 @@ export interface SuggestionSubmittedProps {
 
 export type PartnerSubmissionMode = 'self' | 'partner_on_behalf' | 'client_via_partner_link';
 
+export interface ContactStepProps {
+  assessment_type: AssessmentType;
+  is_partner: boolean;
+  questions_answered: number;
+}
+
 export interface PartnerModeToggledProps {
   on: boolean;
   assessment_type: AssessmentType;
@@ -355,6 +361,11 @@ export const ANALYTICS_EVENTS = {
   PARTNER_DETAILS_SUBMITTED: 'partner_details_submitted',
   BRANDED_REPORT_GENERATED: 'branded_report_generated',
   BRANDED_REPORT_EMAILED: 'branded_report_emailed',
+
+  // Contact step (end of the 7 paid assessments)
+  CONTACT_STEP_VIEWED: 'contact_step_viewed',
+  CONTACT_STEP_SUBMITTED: 'contact_step_submitted',
+  CONTACT_STEP_ABANDONED: 'contact_step_abandoned',
 } as const;
 
 export type AnalyticsEventName = typeof ANALYTICS_EVENTS[keyof typeof ANALYTICS_EVENTS];

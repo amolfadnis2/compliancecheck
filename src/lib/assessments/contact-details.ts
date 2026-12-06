@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import type { ConsentPayload } from '@/lib/consent/assessment-consent'
+import { ASSESSMENT_CONSENT } from '@/lib/constants/consent'
 import { validatePartnerStep, type PartnerContact } from '@/lib/partner/partner-store'
 
 export type ContactDetails = {
@@ -53,5 +55,17 @@ export function normalizeContact(d: ContactDetails): ContactDetails {
     email: d.email.trim().toLowerCase(),
     phone,
     companyName: d.companyName.trim(),
+  }
+}
+
+export type ConsentValue = { required: boolean; deadlineReminders: boolean; marketing: boolean }
+
+export function toConsentPayload(v: ConsentValue): ConsentPayload | null {
+  if (!v.required) return null
+  return {
+    version: ASSESSMENT_CONSENT.version,
+    required: true,
+    deadlineReminders: v.deadlineReminders,
+    marketing: v.marketing,
   }
 }
