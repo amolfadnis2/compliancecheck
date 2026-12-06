@@ -88,6 +88,7 @@ export function ConsentFields({
           onCheckedChange={(v) => onChange({ ...value, required: v === true })}
           aria-label={ASSESSMENT_CONSENT.requiredLabel}
           aria-invalid={!!error}
+          aria-describedby={error ? 'consent-required-error' : undefined}
         />
         <Label htmlFor="consent-required" className="text-sm font-normal leading-snug cursor-pointer">
           {LABEL_BEFORE}
@@ -101,7 +102,11 @@ export function ConsentFields({
           {LABEL_AFTER}
         </Label>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p id="consent-required-error" role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
       <ConsentCheckboxes
         showMarketing
         showDeadlineReminders

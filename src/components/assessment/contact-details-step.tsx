@@ -55,6 +55,7 @@ export function ContactDetailsStep({
   const propsRef = useRef(eventProps)
   propsRef.current = eventProps
   const submittedRef = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     analytics.contactStepViewed(propsRef.current)
@@ -72,7 +73,16 @@ export function ContactDetailsStep({
     e.preventDefault()
     const errs = validateContactDetails(contact, { isPartner, consentGiven: consent.required })
     setErrors(errs)
-    if (Object.keys(errs).length > 0) return
+    if (Object.keys(errs).length > 0) {
+      const first = (['fullName', 'email', 'phone', 'companyName'] as const).find((k) => errs[k])
+      const target = first
+        ? document.getElementById(`contact-${first}`)
+        : errs.consent
+          ? document.getElementById('consent-required')
+          : null
+      target?.focus()
+      return
+    }
     const payload = toConsentPayload(consent)
     if (!payload) return
     submittedRef.current = true
@@ -81,7 +91,7 @@ export function ContactDetailsStep({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Your results are ready</h2>
         <p className="text-gray-600 mt-1">Where should we save your report?</p>
@@ -90,13 +100,13 @@ export function ContactDetailsStep({
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="contact-fullName">{labels.fullName} *</Label>
-          <Input id="contact-fullName" value={contact.fullName} onChange={set('fullName')} autoComplete="name" placeholder="John Doe" />
-          {errors.fullName && <p className="text-sm text-red-600">{errors.fullName}</p>}
+          <Input id="contact-fullName" aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? 'contact-fullName-error' : undefined} value={contact.fullName} onChange={set('fullName')} autoComplete="name" placeholder="John Doe" />
+          {errors.fullName && <p id="contact-fullName-error" role="alert" className="text-sm text-red-600">{errors.fullName}</p>}
         </div>
         <div className="space-y-2">
           <Label htmlFor="contact-email">{labels.email} *</Label>
-          <Input id="contact-email" type="email" value={contact.email} onChange={set('email')} autoComplete="email" placeholder="john@company.com" />
-          {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
+          <Input id="contact-email" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'contact-email-error' : undefined} type="email" value={contact.email} onChange={set('email')} autoComplete="email" placeholder="john@company.com" />
+          {errors.email && <p id="contact-email-error" role="alert" className="text-sm text-red-600">{errors.email}</p>}
         </div>
       </div>
 
@@ -107,27 +117,29 @@ export function ContactDetailsStep({
             <span className="inline-flex items-center px-3 text-gray-600 bg-gray-50 border border-r-0 rounded-l-md text-sm">+91</span>
             <Input
               id="contact-phone"
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
+              inputMode="tel"
               value={contact.phone}
               onChange={set('phone')}
               autoComplete="tel-national"
               placeholder="9876543210"
               className="rounded-l-none"
-              maxLength={10}
             />
           </div>
-          {errors.phone && <p className="text-sm text-red-600">{errors.phone}</p>}
+          {errors.phone && <p id="contact-phone-error" role="alert" className="text-sm text-red-600">{errors.phone}</p>}
         </div>
         <div className="space-y-2">
           <Label htmlFor="contact-companyName">{labels.companyName} *</Label>
-          <Input id="contact-companyName" value={contact.companyName} onChange={set('companyName')} autoComplete="organization" placeholder="Acme Pvt Ltd" />
-          {errors.companyName && <p className="text-sm text-red-600">{errors.companyName}</p>}
+          <Input id="contact-companyName" aria-invalid={!!errors.companyName} aria-describedby={errors.companyName ? 'contact-companyName-error' : undefined} value={contact.companyName} onChange={set('companyName')} autoComplete="organization" placeholder="Acme Pvt Ltd" />
+          {errors.companyName && <p id="contact-companyName-error" role="alert" className="text-sm text-red-600">{errors.companyName}</p>}
         </div>
       </div>
 
       <ConsentFields value={consent} onChange={setConsent} error={errors.consent} />
 
-      {errors.partner && <p className="text-sm text-red-600">{errors.partner}</p>}
-      {submitError && <p className="text-sm text-red-600">{submitError}</p>}
+      {errors.partner && <p role="alert" className="text-sm text-red-600">{errors.partner}</p>}
+      {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
 
       <Button type="submit" disabled={submitting} className="w-full bg-green-700 hover:bg-green-800 text-white">
         {submitting ? (
