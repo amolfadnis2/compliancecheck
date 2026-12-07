@@ -19,14 +19,8 @@ test.describe('POSH Assessment - Back Navigation', () => {
     // Navigate to POSH assessment
     await page.goto('/assessment/posh')
     
-    // Fill company details form
-    await page.fill('input[id="fullName"]', 'Test User')
-    await page.fill('input[id="email"]', 'test@example.com')
-    await page.fill('input[id="phone"]', '9876543210')
-    await page.fill('input[id="companyName"]', 'Test Company Ltd')
-    
-    // Submit to start assessment
-    await page.click('button[type="submit"]:has-text("Start Assessment")')
+    // The details step has no contact fields (they come after the questions)
+    await page.click('button:has-text("Start Assessment")')
     
     // Wait for first applicability question
     await page.waitForTimeout(1000)
@@ -48,12 +42,9 @@ test.describe('POSH Assessment - Back Navigation', () => {
     // Click back from first applicability question
     await page.click('button:has-text("Back")')
     
-    // Should see company details form again
-    await expect(page.locator('input[id="companyName"]')).toBeVisible()
-    
-    // Previous data should be preserved
-    await expect(page.locator('input[id="companyName"]')).toHaveValue('Test Company Ltd')
-    await expect(page.locator('input[id="email"]')).toHaveValue('test@example.com')
+    // Should see the details step again (partner section + Start)
+    await expect(page.locator('button:has-text("Start Assessment")')).toBeVisible()
+    await expect(page.locator('#contact-email')).toHaveCount(0)
   })
 
   test('Back button shows after answering first applicability question', async ({ page }) => {
