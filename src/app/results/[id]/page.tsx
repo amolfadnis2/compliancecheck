@@ -14,6 +14,7 @@ import { getGateConfig } from '@/lib/results/gate-config'
 import { ReportViewTracker, PaidReportViewTracker } from '@/components/results/report-view-tracker'
 import { ASSESSMENT_TYPES, isPaymentLive, isValidAssessmentType, type AssessmentType } from '@/lib/constants/assessment-types'
 import { AssessmentSummary } from '@/components/results/assessment-summary'
+import { checkoutPrefillFromRow } from '@/lib/payment/checkout-prefill'
 import { buildSummaryData } from '@/lib/payment/summary-registry'
 import { withPeerAverages, type UnifiedSummaryData } from '@/lib/payment/summary-data'
 import { getPeerAverages } from '@/lib/benchmarks/peer-averages'
@@ -163,7 +164,16 @@ export default async function ResultsPage({ params, searchParams }: PageProps) {
     try {
       const status = await getEntitlement(id, effectiveType)
       if (status === 'none') {
-        return <AssessmentSummary assessmentId={id} summary={await buildSummary(effectiveType, assessment, id)} />
+        // Checkout email + WhatsApp prefilled from this row's contact step.
+        const prefill = checkoutPrefillFromRow(assessment)
+        return (
+          <AssessmentSummary
+            assessmentId={id}
+            summary={await buildSummary(effectiveType, assessment, id)}
+            defaultEmail={prefill.email}
+            defaultPhone={prefill.phone}
+          />
+        )
       }
       const preparedBy = parsePreparedBy((assessment as { prepared_by?: unknown }).prepared_by)
       return (
