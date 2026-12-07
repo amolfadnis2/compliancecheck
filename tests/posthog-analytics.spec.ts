@@ -72,18 +72,30 @@ async function setupPostHogInterceptor(page: Page) {
   return capturedEvents;
 }
 
+// Helper: Step 0 business details (details-last, 2026-12: no contact fields here)
+async function fillBusinessDetails(page: Page, employeeCount = '20-49') {
+  await selectFromDropdown(page, /state|select.*state/i, 'Maharashtra');
+  await selectFromDropdown(page, /employee|select.*employee/i, employeeCount);
+  await selectFromDropdown(page, /industry|select.*industry/i, 'Information Technology');
+}
+
+// Helper: the "Your results are ready" step after the last question
+async function fillContactStepAndSubmit(page: Page, name: string, email: string, companyName: string) {
+  await expect(page.getByRole('heading', { name: /your results are ready/i })).toBeVisible();
+  await page.locator('#contact-fullName').fill(name);
+  await page.locator('#contact-email').fill(email);
+  await page.locator('#contact-phone').fill('9876543210');
+  await page.locator('#contact-companyName').fill(companyName);
+  await page.locator('#consent-required').check();
+  await page.getByRole('button', { name: /see my results/i }).click();
+  await page.waitForURL(/\/results\//, { timeout: 15000 });
+}
+
 // Helper: Complete assessment flow
 async function completeAssessmentForAnalytics(page: Page) {
   await page.goto('/assessment/statutory-health');
   
-  // Fill company details
-  await page.getByLabel(/full name/i).fill('Analytics Test User');
-  await page.getByLabel(/email/i).fill(`analytics-${Date.now()}@test.com`);
-  await page.getByLabel(/phone/i).fill('9876543210');
-  await page.getByLabel(/company name/i).fill('Analytics Test Co');
-  await selectFromDropdown(page, /state|select.*state/i, 'Maharashtra');
-  await selectFromDropdown(page, /employee|select.*employee/i, '20-49');
-  await selectFromDropdown(page, /industry|select.*industry/i, 'Information Technology');
+  await fillBusinessDetails(page);
   await page.getByRole('button', { name: /continue to assessment/i }).click();
   await page.waitForTimeout(500);
   
@@ -94,8 +106,7 @@ async function completeAssessmentForAnalytics(page: Page) {
     await page.waitForTimeout(800);
   }
   
-  await page.getByRole('button', { name: /get free report|submit/i }).click();
-  await page.waitForURL(/\/results\//, { timeout: 15000 });
+  await fillContactStepAndSubmit(page, 'Analytics Test User', `analytics-${Date.now()}@test.com`, 'Analytics Test Co');
 }
 
 test.describe('PostHog - Assessment Lifecycle Events', () => {
@@ -108,13 +119,7 @@ test.describe('PostHog - Assessment Lifecycle Events', () => {
     
     await page.goto('/assessment/statutory-health');
     
-    await page.getByLabel(/full name/i).fill('Event Test User');
-    await page.getByLabel(/email/i).fill('event@test.com');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill('Event Test Co');
-    await selectFromDropdown(page, /state|select.*state/i, 'Maharashtra');
-    await selectFromDropdown(page, /employee|select.*employee/i, '20-49');
-    await selectFromDropdown(page, /industry|select.*industry/i, 'Information Technology');
+    await fillBusinessDetails(page);
     
     await page.getByRole('button', { name: /continue to assessment/i }).click();
     await page.waitForTimeout(2000);
@@ -144,7 +149,8 @@ test.describe('PostHog - Assessment Lifecycle Events', () => {
     expect.soft(events.length).toBeGreaterThan(0);
   });
 
-  test('should fire report_downloaded event on PDF download', async ({ page }) => {
+  test.skip('should fire report_downloaded event on PDF download', async ({ page }) => {
+    // Skipped: the PDF download is the paid report, behind <PaymentGate> (Razorpay).
     const events = await setupPostHogInterceptor(page);
     
     await completeAssessmentForAnalytics(page);
@@ -157,7 +163,8 @@ test.describe('PostHog - Assessment Lifecycle Events', () => {
     expect(events.length).toBeGreaterThan(0);
   });
 
-  test('should fire feedback_submitted event on NPS completion', async ({ page }) => {
+  // Skipped: the NPS modal opens from the paid report's PDF download, behind <PaymentGate> (Razorpay).
+  test.skip('should fire feedback_submitted event on NPS completion', async ({ page }) => {
     const events = await setupPostHogInterceptor(page);
     
     await completeAssessmentForAnalytics(page);
@@ -262,13 +269,7 @@ test.describe('PostHog - Event Properties', () => {
     
     await page.goto('/assessment/statutory-health');
     
-    await page.getByLabel(/full name/i).fill('Org Size Test');
-    await page.getByLabel(/email/i).fill('orgsize@test.com');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill('OrgSize Test Co');
-    await page.getByLabel(/state/i).selectOption('Maharashtra');
-    await page.getByLabel(/employee count/i).selectOption('50-99 employees');
-    await page.getByLabel(/industry/i).selectOption('Information Technology');
+    await fillBusinessDetails(page, '50-99');
     
     await page.getByRole('button', { name: /continue/i }).click();
     await page.waitForTimeout(2000);
@@ -291,14 +292,8 @@ test.describe('PostHog - Funnel Tracking', () => {
     await page.goto('/assessment/statutory-health');
     await page.waitForTimeout(1000);
     
-    // Step 3: Fill form
-    await page.getByLabel(/full name/i).fill('Funnel Test User');
-    await page.getByLabel(/email/i).fill('funnel@test.com');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill('Funnel Test Co');
-    await page.getByLabel(/state/i).selectOption('Maharashtra');
-    await page.getByLabel(/employee count/i).selectOption('20-49 employees');
-    await page.getByLabel(/industry/i).selectOption('Information Technology');
+    // Step 3: Business details (contact details come after the questions)
+    await fillBusinessDetails(page);
     
     // Step 4: Start assessment
     await page.getByRole('button', { name: /continue/i }).click();
@@ -311,12 +306,8 @@ test.describe('PostHog - Funnel Tracking', () => {
       await page.waitForTimeout(500);
     }
     
-    // Step 6: Submit
-    await page.getByRole('button', { name: /get free report|submit/i }).click();
-    await page.waitForURL(/\/results\//, { timeout: 15000 });
-    
-    // Step 7: Download PDF
-    await page.getByRole('button', { name: /download.*pdf/i }).click();
+    // Step 6: Contact step (contact_step_viewed / _submitted), then save
+    await fillContactStepAndSubmit(page, 'Funnel Test User', 'funnel@test.com', 'Funnel Test Co');
     await page.waitForTimeout(3000);
     
     // Should have tracked multiple funnel steps
@@ -329,13 +320,7 @@ test.describe('PostHog - Funnel Tracking', () => {
     // Start assessment but don't complete
     await page.goto('/assessment/statutory-health');
     
-    await page.getByLabel(/full name/i).fill('Abandon Test');
-    await page.getByLabel(/email/i).fill('abandon@test.com');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill('Abandon Co');
-    await page.getByLabel(/state/i).selectOption('Maharashtra');
-    await page.getByLabel(/employee count/i).selectOption('20-49 employees');
-    await page.getByLabel(/industry/i).selectOption('Information Technology');
+    await fillBusinessDetails(page);
     
     await page.getByRole('button', { name: /continue/i }).click();
     await page.waitForTimeout(1000);

@@ -340,14 +340,10 @@ test.describe('Supabase - Data Integrity', () => {
     // Try to go back and submit again
     await page.goto('/assessment/statutory-health');
     
-    // Fill same details
-    await page.getByLabel(/company name/i).fill(profile.companyName);
-    await page.getByLabel(/full name|your name/i).fill(profile.name);
-    await page.getByLabel(/email/i).fill(profile.email);
-    await page.getByLabel(/phone/i).fill(profile.phone);
-    await page.getByLabel(/state/i).selectOption(profile.state);
-    await page.getByLabel(/employee count/i).selectOption(profile.employeeCount);
-    await page.getByLabel(/industry/i).selectOption(profile.industry);
+    // Same business details (contact details come after the questions)
+    await selectFromDropdown(page, /select.*state/i, profile.state);
+    await selectFromDropdown(page, /select.*range|employee/i, profile.employeeCount);
+    await selectFromDropdown(page, /select.*industry/i, profile.industry);
     
     // This should create a NEW assessment (not duplicate the old one)
     await page.getByRole('button', { name: /continue/i }).click();
