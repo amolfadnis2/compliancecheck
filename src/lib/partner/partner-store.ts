@@ -132,10 +132,12 @@ function candidate(contact?: PartnerContact): Record<string, unknown> {
   const clean = (v: string | undefined) => (v && v.trim() ? v.trim() : undefined)
   return {
     firmName: clean(d.firmName),
-    preparerName: clean(d.preparerName) ?? clean(contact?.name),
+    // The host form's contact (the partner's own, asked on the contact step)
+    // wins over name / email / phone stored from an earlier visit.
+    preparerName: clean(contact?.name) ?? clean(d.preparerName),
     designation: clean(d.designation),
-    email: clean(d.email) ?? clean(contact?.email),
-    phone: clean(d.phone) ?? clean(contact?.phone),
+    email: clean(contact?.email) ?? clean(d.email),
+    phone: clean(contact?.phone) ?? clean(d.phone),
     website: clean(d.website),
     city: clean(d.city),
     logoUrl: clean(d.logoUrl),

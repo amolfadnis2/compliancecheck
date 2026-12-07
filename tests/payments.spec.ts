@@ -119,8 +119,10 @@ async function submit(request: APIRequestContext, type: AssessmentType, p: Retur
       consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
     [ASSESSMENT_TYPES.DPDP]: ['dpdp-submit', {
-      organizationProfile: { processesChildrenData: 'no', processesHealthData: 'no', processesSensitiveData: 'no', crossBorderTransfers: 'no', state: 'Maharashtra', employeeCount: '20-49', industry: 'Manufacturing' },
+      // Contact details from the contact step travel inside organizationProfile
+      organizationProfile: { ...d, revenue: 'Below ₹5 crore', processesChildrenData: 'no', processesHealthData: 'no', processesSensitiveData: 'no', crossBorderTransfers: 'no' },
       responses: { consent_4: 'yes', consent_5: 'no', security_3: 'no', gov_3: 'no' },
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
     [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: ['state-wise-submit', {
       userDetails: d,
@@ -159,11 +161,7 @@ test.describe('paywall — paid flow (promo code)', () => {
       const id = await submit(request, type, p)
       const pdfUrl = `/api/report/${id}/pdf?email=${encodeURIComponent(p.email)}`
 
-      // DPDP collects no contact details at submit, so its PDF ownership check
-      // is by entitlement email only; the others must refuse with 402.
-      if (type !== ASSESSMENT_TYPES.DPDP) {
-        expect((await request.get(pdfUrl)).status()).toBe(402)
-      }
+      expect((await request.get(pdfUrl)).status()).toBe(402)
 
       await page.goto(`/results/${id}?type=${type}`)
       await expect(page.getByText('Unlock your full compliance report')).toBeVisible()
@@ -176,11 +174,9 @@ test.describe('paywall — paid flow (promo code)', () => {
 
       await expect(page.getByText('Unlock your full compliance report')).toHaveCount(0, { timeout: 15_000 })
 
-      if (type !== ASSESSMENT_TYPES.DPDP) {
-        const res = await request.get(pdfUrl)
-        expect(res.status()).toBe(200)
-        expect(res.headers()['content-type']).toContain('application/pdf')
-      }
+      const res = await request.get(pdfUrl)
+      expect(res.status()).toBe(200)
+      expect(res.headers()['content-type']).toContain('application/pdf')
     })
   }
 

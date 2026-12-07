@@ -37,7 +37,7 @@ function answerOptionButtons(page: Page) {
 const ASSESSMENTS = [
   { path: '/assessment/statutory-health', name: 'Statutory Health Check', detailsLast: true },
   { path: '/assessment/labour-code', name: 'Labour Code Readiness', detailsLast: true },
-  { path: '/assessment/dpdp', name: 'DPDP Gap Assessment', detailsLast: false }
+  { path: '/assessment/dpdp', name: 'DPDP Gap Assessment', detailsLast: true }
 ];
 
 test.describe('Cross-Assessment - Navigation Consistency', () => {
@@ -86,8 +86,7 @@ test.describe('Cross-Assessment - Form Consistency', () => {
     for (const assessment of ASSESSMENTS) {
       await page.goto(assessment.path);
 
-      // DPDP's placeholder is "Select your industry" vs the others' "Select
-      // industry" — match by substring, not exact text.
+      // All three use the shared BusinessDetailsFields ("Select industry").
       const industryButton = page.getByRole('combobox').filter({ hasText: /select.*industry/i });
       await expect(industryButton.first()).toBeVisible();
     }
@@ -191,6 +190,10 @@ test.describe('Cross-Assessment - Results Page Consistency (OTP gate)', () => {
     const maxTime = Date.now() + 90000;
     while (Date.now() < maxTime) {
       if (await page.getByText(/verify your email to continue/i).isVisible({ timeout: 500 }).catch(() => false)) {
+        return true;
+      }
+      // Details-last assessments: the shared contact step after the last question
+      if (await page.getByRole('heading', { name: /your results are ready/i }).isVisible({ timeout: 300 }).catch(() => false)) {
         return true;
       }
       // Checked before Yes/No, but only when enabled: the submit button is

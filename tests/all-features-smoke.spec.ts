@@ -50,8 +50,9 @@ test.describe('All Features Smoke Test', () => {
   test('dpdp assessment page loads', async ({ page }) => {
     await page.goto('/assessment/dpdp');
     await expect(page.getByText(/dpdp/i).first()).toBeVisible();
-    // DPDP has organisation name field
-    await expect(page.getByPlaceholder(/organisation name|enter your/i).or(page.getByLabel(/company|organisation/i).first())).toBeVisible();
+    // Contact details moved to the end; Step 0 holds the business profile only
+    await expect(page.getByLabel(/state/i).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /start assessment/i })).toBeVisible();
   });
 
   test('employee consent form page loads', async ({ page }) => {

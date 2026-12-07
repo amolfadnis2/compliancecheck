@@ -473,17 +473,17 @@ test.describe('DPDP Assessment - UI Consistency', () => {
 
     await page.waitForLoadState('networkidle');
 
-    // Contact info now moves to the post-completion email gate — must NOT
-    // appear before the questions start.
-    await expect(page.getByLabel(/your full name/i)).not.toBeVisible();
-    await expect(page.getByLabel(/company name/i)).not.toBeVisible();
-    await expect(page.getByLabel(/email address/i)).not.toBeVisible();
-    await expect(page.getByLabel(/phone number/i)).not.toBeVisible();
+    // Contact info is asked on the contact step after the last question —
+    // it must NOT appear before the questions start.
+    await expect(page.locator('#contact-fullName')).toHaveCount(0);
+    await expect(page.locator('#contact-email')).toHaveCount(0);
+    await expect(page.locator('#contact-phone')).toHaveCount(0);
+    await expect(page.locator('#contact-companyName')).toHaveCount(0);
 
     // Business-profile fields (needed to personalise the assessment) still
     // gate Step 0.
-    await expect(page.getByRole('combobox').filter({ hasText: /select your state/i })).toBeVisible();
-    await expect(page.getByRole('combobox').filter({ hasText: /select employee count/i })).toBeVisible();
+    await expect(page.getByRole('combobox').filter({ hasText: /select state/i })).toBeVisible();
+    await expect(page.getByRole('combobox').filter({ hasText: /select range/i })).toBeVisible();
 
     const startButton = page.getByRole('button', { name: /start assessment/i });
     await expect(startButton).toBeVisible();
@@ -495,9 +495,9 @@ test.describe('DPDP Assessment - UI Consistency', () => {
     await page.waitForLoadState('networkidle');
 
     // Verify shadcn Select triggers are rendered for each dropdown
-    await expect(page.getByRole('combobox').filter({ hasText: /select your state/i })).toBeVisible();
-    await expect(page.getByRole('combobox').filter({ hasText: /select employee count/i })).toBeVisible();
-    await expect(page.getByRole('combobox').filter({ hasText: /select your industry/i })).toBeVisible();
+    await expect(page.getByRole('combobox').filter({ hasText: /select state/i })).toBeVisible();
+    await expect(page.getByRole('combobox').filter({ hasText: /select range/i })).toBeVisible();
+    await expect(page.getByRole('combobox').filter({ hasText: /select industry/i })).toBeVisible();
     await expect(page.getByRole('combobox').filter({ hasText: /select annual revenue/i })).toBeVisible();
   });
 
@@ -536,8 +536,8 @@ test.describe('DPDP Assessment - UI Consistency', () => {
     const formElements = page.locator('input, select');
     expect(await formElements.count()).toBeGreaterThan(3); // Multiple form fields
     
-    // Verify progress indicator exists
-    await expect(page.getByText(/0% complete|organisation details/i)).toBeVisible();
+    // Step 0 shows the question-count preview (progress bar starts with the questions)
+    await expect(page.getByText(/your personalised assessment/i)).toBeVisible();
   });
 });
 
@@ -944,9 +944,9 @@ async function fillCompanyDetails(page: Page, details: {
   transfersDataAbroad?: boolean;
   operatesPlatform?: boolean;
 }) {
-  // DPDP form uses shadcn/ui components (Radix UI based)
-  // Form fields: fullName, companyName, email, phone, state, employeeCount, industry, revenue
-  // Plus radio buttons for data processing profile
+  // DPDP Step 0 (details-last): state, employeeCount, industry, revenue + the
+  // 4 data-processing radios. Name / email / phone / company are asked on the
+  // "Your results are ready" step after the last question (fillContactAndSubmit).
   
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1500);
@@ -974,44 +974,10 @@ async function fillCompanyDetails(page: Page, details: {
     }
   }
   
-  // Fill Full Name (id="fullName")
-  const fullNameField = page.locator('#fullName').or(page.getByLabel(/full name/i));
-  if (await fullNameField.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await fullNameField.fill(details.name || 'Test User');
-    await page.waitForTimeout(200);
-  }
-  
-  // Fill Company Name (id="companyName", placeholder="Acme Technologies Pvt Ltd")
-  const companyNameField = page.locator('#companyName')
-    .or(page.getByLabel(/company name/i))
-    .or(page.getByPlaceholder(/acme|technologies|company/i));
-  if (await companyNameField.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await companyNameField.fill(details.orgName || details.name || 'Test Company Pvt Ltd');
-    await page.waitForTimeout(200);
-  }
-  
-  // Fill Email (id="email")
-  const emailField = page.locator('#email').or(page.getByLabel(/email/i));
-  if (await emailField.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await emailField.fill(details.email || 'test@example.com');
-    await page.waitForTimeout(200);
-  }
-  
-  // Fill Phone (id="phone")
-  const phoneField = page.locator('#phone').or(page.getByPlaceholder(/987654/i));
-  if (await phoneField.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await phoneField.fill('9876543210');
-    await page.waitForTimeout(200);
-  }
-  
-  // Select State (placeholder="Select your state")
-  await selectOption(/select your state/i);
-  
-  // Select Employee Count (placeholder="Select employee count")  
-  await selectOption(/select employee count/i);
-  
-  // Select Industry (placeholder="Select your industry")
-  await selectOption(/select your industry/i);
+  // Business details (shared BusinessDetailsFields): State, Employee Count, Industry
+  await selectOption(/select state/i);
+  await selectOption(/select range/i);
+  await selectOption(/select industry/i);
   
   // Select Revenue (placeholder="Select annual revenue")
   await selectOption(/select annual revenue/i);
@@ -1052,6 +1018,13 @@ async function fillCompanyDetails(page: Page, details: {
     await page.waitForTimeout(200);
   }
   
+  // Cross-border transfers
+  const crossBorderRadio = page.locator(`input[name="crossBorderTransfers"][value="${details.transfersDataAbroad ? 'yes' : 'no'}"]`);
+  if (await crossBorderRadio.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await crossBorderRadio.click();
+    await page.waitForTimeout(200);
+  }
+
   await page.waitForTimeout(500);
   
   // Click Start Assessment / Continue button
@@ -1060,6 +1033,24 @@ async function fillCompanyDetails(page: Page, details: {
     await startButton.click();
     await page.waitForTimeout(1000);
   }
+}
+
+// The "Your results are ready" step after the last question: contact + required consent
+async function fillContactAndSubmit(page: Page, contact?: { name?: string; email?: string; companyName?: string }) {
+  await page.locator('#contact-fullName').fill(contact?.name ?? 'Test User');
+  await page.locator('#contact-email').fill(contact?.email ?? 'test@example.com');
+  await page.locator('#contact-phone').fill('9876543210');
+  await page.locator('#contact-companyName').fill(contact?.companyName ?? 'Test Tech Solutions Pvt Ltd');
+  await page.locator('#consent-required').check();
+  await page.getByRole('button', { name: /see my results/i }).click();
+}
+
+async function submitContactStepIfShown(page: Page): Promise<boolean> {
+  const heading = page.getByRole('heading', { name: /your results are ready/i });
+  if (!(await heading.isVisible({ timeout: 500 }).catch(() => false))) return false;
+  await fillContactAndSubmit(page);
+  await page.waitForURL(/\/results\//, { timeout: 20000 }).catch(() => {});
+  return true;
 }
 
 async function answerConsentManagementQuestions(page: Page, responseType: 'compliant' | 'partial' | 'non-compliant') {
@@ -1097,6 +1088,7 @@ async function answerQuestionPhase(page: Page, responseType: 'compliant' | 'part
   for (let i = 0; i < expectedQuestions; i++) {
     // Check if we've reached results page early
     if (page.url().includes('/results/')) break;
+    if (await submitContactStepIfShown(page)) break;
     
     // Try different input types in order of likelihood
     let answered = false;
@@ -1146,6 +1138,8 @@ async function answerQuestionPhase(page: Page, responseType: 'compliant' | 'part
     
     await page.waitForTimeout(800); // Auto-advance timeout
   }
+  // After the last question the page moves to the contact step
+  await submitContactStepIfShown(page);
 }
 
 function getTargetOptionIndex(responseType: string, questionIndex: number, optionCount: number): number {
@@ -1246,7 +1240,7 @@ test.describe('DPDP Assessment - Performance', () => {
     // Should load in under 3 seconds
     expect(loadTime).toBeLessThan(3000);
 
-    // Verify page is interactive - check for Organisation Name field
-    await expect(page.getByLabel(/organisation name/i)).toBeEnabled();
+    // Verify page is interactive - check for the State field
+    await expect(page.locator('#business-state')).toBeEnabled();
   });
 });
