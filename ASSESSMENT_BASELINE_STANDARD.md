@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Purpose:** Standard template and requirements for building new assessments  
-**Last Updated:** December 4, 2025
+**Last Updated:** December 7, 2026 (business-only Step 0; contact details + consent after the questions)
 
 ---
 
@@ -11,7 +11,7 @@
 ### Core Requirements
 
 Every assessment MUST have:
-1. ✅ User details collection (Step 0)
+1. ✅ Business details at Step 0; contact details + consent after the last question (`<ContactDetailsStep>`)
 2. ✅ Dynamic question filtering (based on company characteristics)
 3. ✅ Progress indicator with percentage
 4. ✅ Auto-advance navigation (no manual Next button)
@@ -26,60 +26,51 @@ Every assessment MUST have:
 
 ## 📋 Standard Assessment Structure
 
-### Step 0: User Details Form (Company Profile)
+### Flow (all 7 paid assessments)
 
-**Required Fields:**
-
-```typescript
-interface UserDetails {
-  fullName: string;           // "John Doe"
-  email: string;              // Validated email format
-  phone: string;              // 10 digits (UI adds +91 prefix)
-  companyName: string;        // "Acme Pvt Ltd"
-  state: string;              // Dropdown of Indian states
-  employeeCount: string;      // Dropdown with ranges
-  industry: string;           // Dropdown of industries
-}
+```
+Step 0 (business + screening) → questions → <ContactDetailsStep> → <AssessmentSummary> → <PaymentGate> → paid report
 ```
 
-**Employee Count Options (Standard):**
-```typescript
-const EMPLOYEE_RANGES = [
-  '1-10 employees',
-  '11-20 employees',
-  '21-50 employees',
-  '51-100 employees',
-  '101-500 employees',
-  '500+ employees',
-];
+Contact details are asked **after** the questions, never at Step 0. Calculators (incl. Gratuity) never gate results behind contact details.
+
+### Step 0: Business Details (+ partner section)
+
+Step 0 asks only what changes which questions appear or how they are scored:
+
+```tsx
+<PreparedForClientSection />                       // partner tick box + firm block (§19 of CLAUDE.md)
+<BusinessDetailsFields value={business} onChange={setBusiness} errors={errors} />
+// state → employeeCount → industry, then the type's own screening inputs
 ```
 
-**Industry Options (Standard):**
-```typescript
-const INDUSTRIES = [
-  'IT / Software',
-  'Manufacturing',
-  'Retail / E-commerce',
-  'Healthcare',
-  'Fintech / BFSI',
-  'Consulting / Professional Services',
-  'Education',
-  'Hospitality',
-  'Construction',
-  'Other'
-];
-```
+- Options come only from `INDIAN_STATES`, `EMPLOYEE_COUNT_OPTIONS`, `INDUSTRY_OPTIONS` (`@/lib/constants/india`) — `<BusinessDetailsFields>` already uses them. Never hardcode a dropdown list.
+- Per type:
+  - Statutory Health, Labour Code: business fields.
+  - Food Business: business fields, industry pre-selected `Hospitality`.
+  - DPDP: business fields + annual revenue + the 4 data-processing yes/no questions.
+  - State-wise, POSH: **no** `<BusinessDetailsFields>` — size / state / industry are their own applicability questions with their own value sets.
+  - Auto Dealer: its own applicability form (multi-phase, CLAUDE.md §14).
+- Partner mode: `<BusinessDetailsFields>` labels read "Client State", "Client Employee Count", "Client Industry".
 
-**Validation Rules:**
-- Full Name: 2-100 characters
-- Email: Valid email format (regex)
-- Phone: Exactly 10 digits
-- All dropdowns: Must select (not "Select...")
+### Step Final-1: Contact Details (`<ContactDetailsStep>`)
 
-**Submit Button:**
-- Text: "Start Assessment (X questions)" or "Continue to Assessment"
-- Disabled until all fields valid
-- Shows dynamic question count based on filtering
+Shown after the last question, before any result. The assessment is saved to the database here (Auto Dealer: `POST /api/assessment/auto-dealer/contact`).
+
+- Heading **"Your results are ready"**, sub-line **"Where should we save your report?"**. No score teaser before the form.
+- Fields, in order: `fullName → email → phone → companyName`, then consent.
+- Validation (`validateContactDetails`, `@/lib/assessments/contact-details`): name ≥ 2 characters, valid email, phone `/^[6-9]\d{9}$/` (required; UI shows +91), company ≥ 2 characters.
+- Partner mode labels: "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is delivered to them), "Client company name". `validatePartnerStep` runs on submit.
+- Consent (`<ConsentFields>`, `@/components/identity/ConsentCheckboxes`):
+  - Required box: "I agree to the Terms and Privacy Policy and to ComplianceCheck storing these details to prepare and deliver my report" (links to `/terms`, `/privacy`; text from `ASSESSMENT_CONSENT`, `@/lib/constants/consent`).
+  - Optional boxes: compliance deadline reminders, product updates.
+  - Recorded purposes: `terms`, `privacy_policy`, `report_delivery` (+ `deadline_reminders`, `marketing` when ticked), `source` = the assessment type.
+  - Server: a submit without `consent.required === true` → HTTP 400 `{ success: false, error: 'consent_required' }`.
+- Events: `contact_step_viewed`, `contact_step_submitted`, `contact_step_abandoned` (props `assessment_type`, `is_partner`, `questions_answered`; no PII).
+
+**Submit + draft:** use `useAssessmentSubmit(type, endpoint)` (adds partner fields, consent and `acquisition`, guards double submit, keeps a localStorage copy for `local_`/`temp_` ids, clears the draft, redirects to `/results/[id]`) and `useAssessmentDraft(key, legacyStage)` (localStorage draft save/restore). Don't hand-build either.
+
+**Checkout:** `<PaymentGate>` prefills email + WhatsApp from the contact step and shows `<ConsentFields>` only when it has no saved email (old rows). No paid assessment shows an email-code (OTP) gate.
 
 ---
 
@@ -125,7 +116,8 @@ interface MultipleChoiceQuestion {
 - Large clickable buttons (h-16 for yes/no)
 - Clear visual feedback on selection
 - Help text below question (if applicable)
-- Auto-advance after selection (800ms delay)
+- Auto-advance after selection (800ms delay; Auto Dealer 600ms)
+- Use `<YesNoButtons>` and `<AssessmentProgress>` (`@/components/assessment/`) — they already meet the colour, icon, `h-3` and `aria-label` rules
 - Progress bar always visible
 - Category indicator visible
 
@@ -198,8 +190,8 @@ interface ActionItem {
 - "Email Report" (optional)
 - "Save as Bookmark" (optional)
 
-6. **NPS Feedback Modal**
-- Triggered on first Download PDF click
+6. **NPS Feedback Modal** (`<FeedbackForm>`, on all 7 paid report views)
+- Triggered on first Download PDF click (`<DownloadWithFeedback>`); POSH and Auto Dealer also open it from a "Share quick feedback" link
 - 3-step process:
   - Step 1: NPS score (0-10)
   - Step 2: Multiple choice questions
@@ -545,8 +537,9 @@ CREATE TABLE feedback (
   
   {/* Main Content - Scrollable */}
   <main>
-    {step === 0 && <CompanyDetailsForm />}
-    {step > 0 && <QuestionCard />}
+    {step === 'business' && <BusinessDetailsFields />}
+    {step === 'questions' && <QuestionCard />}
+    {step === 'contact' && <ContactDetailsStep />}
   </main>
   
   {/* Navigation - Fixed bottom */}
@@ -683,7 +676,7 @@ export async function POST(request: Request) {
 - Comply with DPDP Act 2023
 
 **DPDP Compliance:**
-- Consent checkbox before data collection
+- Required consent box on every email form (`<ConsentFields>`: contact step, checkout without a saved email, penalty calculator), recorded server-side with `recordAssessmentConsent`
 - Privacy policy link visible
 - Data deletion on request (implement endpoint)
 - Data export on request (implement endpoint)
@@ -737,13 +730,15 @@ npx playwright test --grep "mobile"
 
 ### Standard Components (Create Once, Use Everywhere)
 
-**1. CompanyDetailsForm**
+**1. Step 0, contact step and submit (all in use — import, don't rebuild)**
 ```typescript
-interface CompanyDetailsFormProps {
-  onSubmit: (details: UserDetails) => void;
-  questionCount?: number;  // For dynamic button text
-  assessmentType: string;  // For analytics tracking
-}
+<BusinessDetailsFields value onChange errors />            // @/components/assessment/business-details-fields
+<ContactDetailsStep assessmentType questionsAnswered initial submitting submitError onSubmit />
+                                                           // @/components/assessment/contact-details-step
+<ConsentFields value onChange error />                     // @/components/identity/ConsentCheckboxes
+<YesNoButtons />, <AssessmentProgress />                   // @/components/assessment/
+useAssessmentSubmit(type, endpoint, opts?)                 // @/lib/assessments/use-assessment-submit
+useAssessmentDraft(key, legacyStage)                       // @/lib/assessments/use-assessment-draft
 ```
 
 **2. QuestionCard**
@@ -898,7 +893,8 @@ When building a new assessment type:
 
 ### Development Phase
 - [ ] Create assessment route (`/assessment/{type}`)
-- [ ] Build company details form (Step 0)
+- [ ] Step 0 with `<BusinessDetailsFields>` + type screening + `<PreparedForClientSection>`
+- [ ] `<ContactDetailsStep>` after the last question; route requires and records consent
 - [ ] Implement question components
 - [ ] Add auto-advance logic (800ms timeout)
 - [ ] Remove manual Next button
