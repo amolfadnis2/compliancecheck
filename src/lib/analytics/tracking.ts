@@ -33,6 +33,7 @@ import {
   OrganizationCreatedProps,
   UserInvitedProps,
   FeedbackSubmittedProps,
+  ContactStepProps,
   PartnerModeToggledProps,
   PartnerDetailsPrefilledProps,
   PartnerLogoUploadedProps,
@@ -322,6 +323,48 @@ export const trackBrandedReportEmailed = (props: BrandedReportEmailedProps) => {
   safeCapture(ANALYTICS_EVENTS.BRANDED_REPORT_EMAILED, props);
 };
 
+export const trackContactStepViewed = (props: ContactStepProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_VIEWED, props);
+};
+
+export const trackContactStepSubmitted = (props: ContactStepProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_SUBMITTED, props);
+};
+
+export const trackContactStepAbandoned = (props: ContactStepProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props);
+};
+
+// Compliance Penalty calculator (no PII in props)
+export const trackPenaltyCalculatorViewed = () => {
+  safeCapture(ANALYTICS_EVENTS.PENALTY_CALCULATOR_VIEWED);
+};
+
+export const trackPenaltyCalculatorCompleted = (props: {
+  employee_count: number;
+  industry: string;
+  turnover_band: string;
+  processes_personal_data: boolean;
+  has_women_employees: boolean;
+  typical_risk: number;
+  max_exposure: number;
+  laws_applicable: number;
+}) => {
+  safeCapture(ANALYTICS_EVENTS.PENALTY_CALCULATOR_COMPLETED, props);
+};
+
+export const trackPenaltyPdfRequested = () => {
+  safeCapture(ANALYTICS_EVENTS.PENALTY_PDF_REQUESTED);
+};
+
+export const trackPenaltyAssessmentCtaClicked = (props: {
+  assessment_type: string;
+  law: string;
+  typical_risk: number;
+}) => {
+  safeCapture(ANALYTICS_EVENTS.PENALTY_ASSESSMENT_CTA_CLICKED, props);
+};
+
 // =============================================================================
 // UNIFIED ANALYTICS OBJECT (for cleaner imports)
 // =============================================================================
@@ -386,7 +429,18 @@ export const analytics = {
   partnerDetailsSubmitted: trackPartnerDetailsSubmitted,
   brandedReportGenerated: trackBrandedReportGenerated,
   brandedReportEmailed: trackBrandedReportEmailed,
-  
+
+  // Contact step
+  contactStepViewed: trackContactStepViewed,
+  contactStepSubmitted: trackContactStepSubmitted,
+  contactStepAbandoned: trackContactStepAbandoned,
+
+  // Penalty calculator
+  penaltyCalculatorViewed: trackPenaltyCalculatorViewed,
+  penaltyCalculatorCompleted: trackPenaltyCalculatorCompleted,
+  penaltyPdfRequested: trackPenaltyPdfRequested,
+  penaltyAssessmentCtaClicked: trackPenaltyAssessmentCtaClicked,
+
   // Generic tracking
   trackEvent,
 };

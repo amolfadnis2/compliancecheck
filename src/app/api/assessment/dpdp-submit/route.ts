@@ -13,6 +13,11 @@ import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
 import { recordFromRow } from '@/lib/persistence/answers-findings'
+import {
+  consentRequiredResponse,
+  parseConsentPayload,
+  recordAssessmentConsent,
+} from '@/lib/consent/assessment-consent'
 
 const ROUTE = 'assessment/dpdp-submit'
 
@@ -32,10 +37,9 @@ function getSupabase(): any {
 }
 
 // Type definition for organization profile.
-// fullName/email/phone/companyName are optional: DPDP no longer collects them
-// before the assessment — they're captured post-completion via the results
-// page's email-OTP gate (GatedResults/EmailGate), so this route must accept a
-// payload that omits them entirely.
+// fullName/email/phone/companyName come from the contact step at the end of
+// the assessment (merged into organizationProfile by the page). They stay
+// optional so an older client's payload without them is still accepted.
 interface OrganizationProfile {
   fullName?: string;
   email?: string;
@@ -63,6 +67,10 @@ export async function POST(req: NextRequest) {
       organizationProfile: OrganizationProfile;
       responses: Record<string, string>;
     }
+
+    // Required consent box must be ticked — checked before any DB write
+    const consent = parseConsentPayload(body)
+    if (!consent) return consentRequiredResponse()
 
     // Calculate scores using shared function
     const scoreResults = calculateDPDPScore(responses, {
@@ -97,9 +105,8 @@ export async function POST(req: NextRequest) {
 
       const supabase = getSupabase()
 
-      // Partner mode: DPDP collects no client contact info, so the partner's
-      // own name/email (asked in the partner block) become the row's contact —
-      // the report is delivered to, and owned by, the partner.
+      // Partner mode: the contact step's name/email/phone are the partner's
+      // own; fall back to the partner snapshot if an older client sent none.
       partner = await resolvePartnerSubmission(supabase, body)
       if (partner.preparedBy) {
         organizationProfile.fullName = organizationProfile.fullName || partner.preparedBy.preparerName
@@ -150,6 +157,11 @@ export async function POST(req: NextRequest) {
       if (data) {
         assessmentId = data.id
         await recordFromRow(supabase, data, { table: 'assessments', type: ASSESSMENT_TYPES.DPDP, route: ROUTE })
+        await recordAssessmentConsent(
+          supabase,
+          { email: organizationProfile.email, consent, source: ASSESSMENT_TYPES.DPDP, ip: ip === 'unknown' ? null : ip },
+          ROUTE
+        )
       }
     } catch (dbError) {
       void captureServerException(dbError, { route: ROUTE, step: 'assessments_insert' })

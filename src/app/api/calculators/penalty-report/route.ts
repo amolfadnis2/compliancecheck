@@ -5,6 +5,11 @@ import { upsertLegacyUser } from '@/lib/persistence/legacy-user'
 import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
+import {
+  consentRequiredResponse,
+  parseConsentPayload,
+  recordAssessmentConsent,
+} from '@/lib/consent/assessment-consent'
 
 const ROUTE = 'calculators/penalty-report'
 
@@ -154,6 +159,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const consent = parseConsentPayload(body)
+    if (!consent) return consentRequiredResponse()
+
     const dateStr = new Date().toISOString().split('T')[0]
 
     const { data, error } = await getResendClient().emails.send({
@@ -176,11 +184,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const supabase = getSupabase()
+    if (supabase) {
+      const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
+      await recordAssessmentConsent(
+        supabase,
+        { email, consent, source: 'penalty_calculator', ip: ip === 'unknown' ? null : ip },
+        ROUTE
+      )
+    }
+
     // Persist to Supabase for admin visibility — best-effort, never fails the
     // request. Awaited: an un-awaited promise can be dropped when the
     // serverless function returns. assessment_type 'penalty_exposure' is
     // accepted from migration 20261130000800 on.
-    const supabase = getSupabase()
     if (supabase && input) {
       try {
         const userId = await upsertLegacyUser(supabase, { email }, ROUTE)

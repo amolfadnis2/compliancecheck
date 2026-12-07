@@ -8,6 +8,11 @@ import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { recordFromRow } from '@/lib/persistence/answers-findings'
+import {
+  consentRequiredResponse,
+  parseConsentPayload,
+  recordAssessmentConsent,
+} from '@/lib/consent/assessment-consent'
 
 const ROUTE = 'assessment/posh-submit'
 
@@ -49,6 +54,10 @@ export async function POST(request: NextRequest) {
       results,
       assessmentType,
     } = body
+
+    // Required consent box must be ticked — checked before any DB write (local_ path too)
+    const consent = parseConsentPayload(body)
+    if (!consent) return consentRequiredResponse()
 
     // Validate required fields
     if (!companyDetails || !results) {
@@ -128,6 +137,11 @@ export async function POST(request: NextRequest) {
     }
 
     await recordFromRow(getSupabase(), data, { table: 'posh_assessments', type: ASSESSMENT_TYPES.POSH, route: ROUTE })
+    await recordAssessmentConsent(
+      getSupabase(),
+      { email: companyDetails.email, consent, source: ASSESSMENT_TYPES.POSH, ip: ip === 'unknown' ? null : ip },
+      ROUTE
+    )
 
     // Send email notification (optional)
     if (companyDetails.email) {

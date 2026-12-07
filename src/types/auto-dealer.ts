@@ -290,7 +290,6 @@ export interface GSTRate {
 export interface AutoDealerAssessment {
   id: string
   userEmail: string
-  emailVerified: boolean
   fullName: string | null
   phone: string | null
   companyName: string | null

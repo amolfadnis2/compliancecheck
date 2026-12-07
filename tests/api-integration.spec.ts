@@ -54,7 +54,9 @@ test.describe('API Endpoint Tests', () => {
 
 test.describe('Database Integration Tests', () => {
 
-  test('should persist assessment to database', async ({ page }) => {
+  // Skipped: used selectOption on Radix (non-native) selects and filled contact fields on Step 0,
+  // which no longer exist there; the flow is covered by statutory-health-assessment.spec.ts.
+  test.skip('should persist assessment to database', async ({ page }) => {
     await page.goto('/assessment/statutory-health');
     
     await page.getByLabel(/full name/i).fill('DB Test User');
@@ -84,7 +86,9 @@ test.describe('Database Integration Tests', () => {
 
 test.describe('Error Handling Tests', () => {
 
-  test('should validate email format', async ({ page }) => {
+  // Skipped: same Radix selectOption / Step 0 contact-field assumptions as above; email
+  // validation now lives on the contact step (statutory-health-assessment.spec.ts covers that step).
+  test.skip('should validate email format', async ({ page }) => {
     await page.goto('/assessment/statutory-health');
     
     await page.getByLabel(/full name/i).fill('Validation Test');

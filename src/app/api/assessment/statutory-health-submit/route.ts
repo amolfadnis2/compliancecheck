@@ -12,9 +12,11 @@ import { captureServerException } from '@/lib/analytics/server'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
 import { recordFromRow } from '@/lib/persistence/answers-findings'
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+import {
+  consentRequiredResponse,
+  parseConsentPayload,
+  recordAssessmentConsent,
+} from '@/lib/consent/assessment-consent'
 
 const ROUTE = 'assessment/statutory-health-submit'
 
@@ -39,6 +41,10 @@ export async function POST(request: NextRequest) {
       responses: Record<string, string>
     }
 
+    // Required consent box must be ticked — checked before any DB write
+    const consent = parseConsentPayload(body)
+    if (!consent) return consentRequiredResponse()
+
     if (!userDetails || !responses) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
@@ -56,6 +62,10 @@ export async function POST(request: NextRequest) {
       contact_name: userDetails.fullName,
       email: userDetails.email,
     }
+
+    // Read at request time (not module level) so a missing env never breaks the build
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
     // No Supabase configured — return a temp ID the results page can handle
     if (!supabaseUrl || !supabaseServiceKey) {
@@ -164,6 +174,11 @@ export async function POST(request: NextRequest) {
     }
 
     await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.STATUTORY_HEALTH, route: ROUTE })
+    await recordAssessmentConsent(
+      supabase,
+      { email: userDetails.email, consent, source: ASSESSMENT_TYPES.STATUTORY_HEALTH, ip: ip === 'unknown' ? null : ip },
+      ROUTE
+    )
 
     return NextResponse.json({
       success: true,

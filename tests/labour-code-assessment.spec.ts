@@ -2,136 +2,108 @@ import { test, expect, Page } from '@playwright/test';
 
 /**
  * Labour Code Readiness Assessment - E2E Test Suite
- * 
- * FIXED VERSION: Uses index-based dropdown selection for reliability
- * 
- * Labour Code page dropdown order:
- * - Index 0: Industry
- * - Index 1: Employee Count  
- * - Index 2: State
+ *
+ * Step order (details-last, 2026-12): business details (state, employee
+ * count, industry) -> filtered questions -> "Your results are ready" contact
+ * step (name, email, WhatsApp, company + required consent) -> /results.
  */
 
 // ============================================================
 // HELPER FUNCTIONS
 // ============================================================
 
+interface ContactInput {
+  contactName?: string;
+  email: string;
+  phone?: string;
+  companyName: string;
+}
+
 /**
- * Select from shadcn/ui Select component by index
- * Most reliable method for Radix UI comboboxes
+ * Select from a shadcn/ui Select by its placeholder text
+ * (Step 0 placeholders: "Select state", "Select range", "Select industry")
  */
-async function selectByIndex(page: Page, index: number, optionText: string | RegExp): Promise<boolean> {
+async function selectByPlaceholder(page: Page, placeholder: RegExp, optionText: string | RegExp): Promise<boolean> {
   try {
-    const triggers = page.locator('button[role="combobox"]');
-    const count = await triggers.count();
-    
-    if (index >= count) {
-      console.warn(`selectByIndex: index ${index} >= count ${count}`);
-      return false;
-    }
-    
-    const trigger = triggers.nth(index);
+    const trigger = page.locator('button[role="combobox"]').filter({ hasText: placeholder }).first();
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
     await page.waitForTimeout(400);
-    
-    // Wait for listbox to appear
+
     const listbox = page.locator('[role="listbox"]');
     await listbox.waitFor({ state: 'visible', timeout: 3000 });
-    
-    // Find and click the option
+
     const option = page.locator('[role="option"]').filter({ hasText: optionText }).first();
     await option.waitFor({ state: 'visible', timeout: 2000 });
     await option.click();
     await page.waitForTimeout(300);
-    
+
     return true;
   } catch (error) {
-    console.error(`selectByIndex(${index}, ${optionText}) failed:`, error);
+    console.error(`selectByPlaceholder(${placeholder}, ${optionText}) failed:`, error);
     return false;
   }
 }
 
 /**
- * Fill the Labour Code assessment user details form
- * Uses index-based selection for dropdowns
+ * Fill the Labour Code Step 0 business details (no contact fields here)
  */
-async function fillUserDetails(page: Page, details: {
-  companyName: string;
+async function fillBusinessDetails(page: Page, details: ContactInput & {
   industry: string;
   employeeCount: string;
   state: string;
-  contactName?: string;
-  email: string;
 }): Promise<boolean> {
-  try {
-    await page.waitForTimeout(500);
-    
-    // Fill company name
-    const companyInput = page.locator('#companyName');
-    await companyInput.fill(details.companyName);
-    await page.waitForTimeout(200);
-    
-    // Select Industry (index 0)
-    const industrySelected = await selectByIndex(page, 0, new RegExp(details.industry, 'i'));
-    if (!industrySelected) {
-      console.error('Failed to select industry');
-      return false;
-    }
-    
-    // Select Employee Count (index 1)
-    const employeeSelected = await selectByIndex(page, 1, new RegExp(details.employeeCount, 'i'));
-    if (!employeeSelected) {
-      console.error('Failed to select employee count');
-      return false;
-    }
-    
-    // Select State (index 2)
-    const stateSelected = await selectByIndex(page, 2, new RegExp(details.state, 'i'));
-    if (!stateSelected) {
-      console.error('Failed to select state');
-      return false;
-    }
-    
-    // Fill contact name if provided
-    if (details.contactName) {
-      const nameInput = page.locator('#contactName');
-      if (await nameInput.isVisible({ timeout: 1000 }).catch(() => false)) {
-        await nameInput.fill(details.contactName);
-      }
-    }
-    
-    // Fill email
-    const emailInput = page.locator('#contactEmail');
-    await emailInput.fill(details.email);
-    await page.waitForTimeout(200);
-    
-    return true;
-  } catch (error) {
-    console.error('fillUserDetails failed:', error);
-    return false;
-  }
+  await page.waitForTimeout(500);
+  if (!(await selectByPlaceholder(page, /select state/i, new RegExp(details.state, 'i')))) return false;
+  if (!(await selectByPlaceholder(page, /select range/i, new RegExp(details.employeeCount, 'i')))) return false;
+  if (!(await selectByPlaceholder(page, /select industry/i, new RegExp(details.industry, 'i')))) return false;
+  return true;
 }
 
 /**
- * Answer all questions with YES (handles auto-advance)
- * Returns when results page is reached or timeout
+ * Fill the "Your results are ready" step and submit it
+ */
+async function fillContactAndSubmit(page: Page, contact: ContactInput, tickConsent = true) {
+  await page.locator('#contact-fullName').fill(contact.contactName ?? 'Labour Test User');
+  await page.locator('#contact-email').fill(contact.email);
+  await page.locator('#contact-phone').fill(contact.phone ?? '9876543210');
+  await page.locator('#contact-companyName').fill(contact.companyName);
+  if (tickConsent) await page.locator('#consent-required').check();
+  await page.getByRole('button', { name: /see my results/i }).click();
+}
+
+/**
+ * Answer all questions with YES (handles auto-advance), then fill the
+ * contact step. Returns when results page is reached or timeout.
  */
 async function answerAllQuestions(
-  page: Page, 
-  maxQuestions = 35, 
+  page: Page,
+  contact: ContactInput,
+  maxQuestions = 35,
   timeoutMs = 120000
 ): Promise<{ success: boolean; questionCount: number; reason?: string }> {
   const startTime = Date.now();
   let questionCount = 0;
   let noProgressCount = 0;
   let lastCount = -1;
-  
-  while ((Date.now() - startTime) < timeoutMs) {
+
+  while ((Date.now() - startTime) < timeoutMs && questionCount <= maxQuestions) {
     // Check if on results page
     if (page.url().includes('/results/')) {
       return { success: true, questionCount };
     }
-    
+
+    // Contact step after the last question
+    if (await page.getByRole('heading', { name: /your results are ready/i }).isVisible({ timeout: 300 }).catch(() => false)) {
+      await fillContactAndSubmit(page, contact);
+      try {
+        await page.waitForURL(/\/results\//, { timeout: 15000 });
+        return { success: true, questionCount };
+      } catch {
+        return { success: false, questionCount, reason: 'contact step did not submit' };
+      }
+    }
+
     // Try to click YES button
     const yesButton = page.locator('button').filter({ hasText: /^Yes$/i }).first();
     if (await yesButton.isVisible({ timeout: 500 }).catch(() => false)) {
@@ -143,36 +115,17 @@ async function answerAllQuestions(
         continue;
       }
     }
-    
-    // Try NO button as fallback
-    const noButton = page.locator('button').filter({ hasText: /^No$/i }).first();
-    if (await noButton.isVisible({ timeout: 300 }).catch(() => false)) {
-      if (await noButton.isEnabled().catch(() => false)) {
-        await noButton.click();
-        questionCount++;
-        noProgressCount = 0;
-        await page.waitForTimeout(1200);
-        continue;
-      }
+
+    // Multiple-choice questions: pick the first option
+    const optionButton = page.locator('main button.whitespace-normal').first();
+    if (await optionButton.isVisible({ timeout: 300 }).catch(() => false)) {
+      await optionButton.click();
+      questionCount++;
+      noProgressCount = 0;
+      await page.waitForTimeout(1200);
+      continue;
     }
-    
-    // Check for submit/report button
-    const submitButton = page.locator('button').filter({ 
-      hasText: /Get.*Report|Submit|View.*Results/i 
-    }).first();
-    if (await submitButton.isVisible({ timeout: 300 }).catch(() => false)) {
-      if (await submitButton.isEnabled().catch(() => false)) {
-        await submitButton.click();
-        // Wait for navigation to results
-        try {
-          await page.waitForURL(/\/results\//, { timeout: 15000 });
-          return { success: true, questionCount };
-        } catch {
-          // Continue trying
-        }
-      }
-    }
-    
+
     // Track progress
     if (questionCount === lastCount) {
       noProgressCount++;
@@ -181,11 +134,18 @@ async function answerAllQuestions(
       }
     }
     lastCount = questionCount;
-    
+
     await page.waitForTimeout(500);
   }
-  
+
   return { success: false, questionCount, reason: 'timeout' };
+}
+
+async function startAssessment(page: Page) {
+  const startButton = page.getByRole('button', { name: /start assessment/i });
+  await expect(startButton).toBeEnabled({ timeout: 5000 });
+  await startButton.click();
+  await page.waitForTimeout(1000);
 }
 
 // ============================================================
@@ -211,27 +171,23 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
     await page.waitForLoadState('networkidle');
     
     // Fill form
-    const formFilled = await fillUserDetails(page, {
+    const details = {
       companyName: 'TechStartup Solutions Pvt Ltd',
       industry: 'Information Technology',
       employeeCount: '20-49',
       state: 'Karnataka',
       contactName: 'IT Test User',
       email: 'it-test@example.com',
-    });
+    };
+    const formFilled = await fillBusinessDetails(page, details);
     
     expect(formFilled).toBe(true);
     
     // Click Start Assessment button
-    const startButton = page.locator('button').filter({ 
-      hasText: /Start.*Assessment/i 
-    }).first();
-    await expect(startButton).toBeEnabled({ timeout: 5000 });
-    await startButton.click();
-    await page.waitForTimeout(1000);
+    await startAssessment(page);
     
     // Answer all questions
-    const result = await answerAllQuestions(page, 35, 120000);
+    const result = await answerAllQuestions(page, details, 35, 120000);
     
     expect.soft(result.success, `Assessment failed: ${result.reason}`).toBe(true);
     if (result.success) {
@@ -243,25 +199,21 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
     await page.goto('/assessment/labour-code');
     await page.waitForLoadState('networkidle');
     
-    const formFilled = await fillUserDetails(page, {
+    const details = {
       companyName: 'IndiaManufacturing Ltd',
       industry: 'Manufacturing',
       employeeCount: '100-299',
       state: 'Gujarat',
       contactName: 'Mfg Test User',
       email: 'mfg-test@example.com',
-    });
+    };
+    const formFilled = await fillBusinessDetails(page, details);
     
     expect(formFilled).toBe(true);
     
-    const startButton = page.locator('button').filter({ 
-      hasText: /Start.*Assessment/i 
-    }).first();
-    await expect(startButton).toBeEnabled({ timeout: 5000 });
-    await startButton.click();
-    await page.waitForTimeout(1000);
+    await startAssessment(page);
     
-    const result = await answerAllQuestions(page, 35, 120000);
+    const result = await answerAllQuestions(page, details, 35, 120000);
     expect.soft(result.success).toBe(true);
   });
 
@@ -269,23 +221,20 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
     await page.goto('/assessment/labour-code');
     await page.waitForLoadState('networkidle');
     
-    const formFilled = await fillUserDetails(page, {
+    const details = {
       companyName: 'Category Test Co',
       industry: 'Information Technology',
       employeeCount: '50-99',
       state: 'Maharashtra',
       email: 'category@test.com',
-    });
+    };
+    const formFilled = await fillBusinessDetails(page, details);
     
     expect(formFilled).toBe(true);
     
-    const startButton = page.locator('button').filter({ 
-      hasText: /Start.*Assessment/i 
-    }).first();
-    await startButton.click();
-    await page.waitForTimeout(1000);
+    await startAssessment(page);
     
-    const result = await answerAllQuestions(page);
+    const result = await answerAllQuestions(page, details);
     
     if (result.success) {
       // Check for Labour Code categories on results page
@@ -303,24 +252,20 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
     await page.goto('/assessment/labour-code');
     await page.waitForLoadState('networkidle');
     
-    const formFilled = await fillUserDetails(page, {
+    const details = {
       companyName: 'Small Startup',
       industry: 'Professional Services',
       employeeCount: '10-19',
       state: 'Delhi',
       email: 'small@test.com',
-    });
+    };
+    const formFilled = await fillBusinessDetails(page, details);
     
     expect(formFilled).toBe(true);
     
-    const startButton = page.locator('button').filter({ 
-      hasText: /Start.*Assessment/i 
-    }).first();
-    await expect(startButton).toBeEnabled({ timeout: 5000 });
-    await startButton.click();
-    await page.waitForTimeout(1000);
+    await startAssessment(page);
     
-    const result = await answerAllQuestions(page);
+    const result = await answerAllQuestions(page, details);
     expect.soft(result.success).toBe(true);
   });
 
@@ -328,24 +273,20 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
     await page.goto('/assessment/labour-code');
     await page.waitForLoadState('networkidle');
     
-    const formFilled = await fillUserDetails(page, {
+    const details = {
       companyName: 'Enterprise Corp',
       industry: 'Financial Services',
       employeeCount: '500+',
       state: 'Maharashtra',
       email: 'enterprise@test.com',
-    });
+    };
+    const formFilled = await fillBusinessDetails(page, details);
     
     expect(formFilled).toBe(true);
     
-    const startButton = page.locator('button').filter({ 
-      hasText: /Start.*Assessment/i 
-    }).first();
-    await expect(startButton).toBeEnabled({ timeout: 5000 });
-    await startButton.click();
-    await page.waitForTimeout(1000);
+    await startAssessment(page);
     
-    const result = await answerAllQuestions(page);
+    const result = await answerAllQuestions(page, details);
     expect.soft(result.success).toBe(true);
     
     // Large companies should have more questions
@@ -356,23 +297,20 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
     await page.goto('/assessment/labour-code');
     await page.waitForLoadState('networkidle');
     
-    const formFilled = await fillUserDetails(page, {
+    const details = {
       companyName: 'NPS Test Company',
       industry: 'Information Technology',
       employeeCount: '20-49',
       state: 'Karnataka',
       email: 'nps@test.com',
-    });
+    };
+    const formFilled = await fillBusinessDetails(page, details);
     
     expect(formFilled).toBe(true);
     
-    const startButton = page.locator('button').filter({ 
-      hasText: /Start.*Assessment/i 
-    }).first();
-    await startButton.click();
-    await page.waitForTimeout(1000);
+    await startAssessment(page);
     
-    const result = await answerAllQuestions(page);
+    const result = await answerAllQuestions(page, details);
     
     if (result.success) {
       // Look for download button to trigger NPS
@@ -394,23 +332,20 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
     await page.goto('/assessment/labour-code');
     await page.waitForLoadState('networkidle');
     
-    const formFilled = await fillUserDetails(page, {
+    const details = {
       companyName: 'Database Test Co',
       industry: 'Healthcare',
       employeeCount: '50-99',
       state: 'Tamil Nadu',
       email: 'db-test@example.com',
-    });
+    };
+    const formFilled = await fillBusinessDetails(page, details);
     
     expect(formFilled).toBe(true);
     
-    const startButton = page.locator('button').filter({ 
-      hasText: /Start.*Assessment/i 
-    }).first();
-    await startButton.click();
-    await page.waitForTimeout(1000);
+    await startAssessment(page);
     
-    const result = await answerAllQuestions(page);
+    const result = await answerAllQuestions(page, details);
     
     if (result.success) {
       // Check URL has UUID
@@ -423,5 +358,45 @@ test.describe('Labour Code Readiness Assessment Flow', () => {
         expect(assessmentId).toMatch(/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/);
       }
     }
+  });
+
+  test('should keep contact fields off Step 0', async ({ page }) => {
+    await page.goto('/assessment/labour-code');
+    await expect(page.locator('button[role="combobox"]').filter({ hasText: /select state/i })).toBeVisible();
+    await expect(page.locator('#contact-email')).toHaveCount(0);
+    await expect(page.locator('#contactEmail')).toHaveCount(0);
+    await expect(page.locator('#companyName')).toHaveCount(0);
+  });
+
+  test('should require consent before showing results', async ({ page }) => {
+    await page.goto('/assessment/labour-code');
+    await page.waitForLoadState('networkidle');
+
+    const details = {
+      companyName: 'Consent Test Co',
+      industry: 'Information Technology',
+      employeeCount: '20-49',
+      state: 'Karnataka',
+      email: 'consent@test.com',
+    };
+    expect(await fillBusinessDetails(page, details)).toBe(true);
+    await startAssessment(page);
+
+    // Answer until the contact step appears
+    const deadline = Date.now() + 120000;
+    const heading = page.getByRole('heading', { name: /your results are ready/i });
+    while (Date.now() < deadline && !(await heading.isVisible().catch(() => false))) {
+      const yes = page.getByRole('button', { name: /^yes$/i }).first();
+      const option = page.locator('main button.whitespace-normal').first();
+      if (await yes.isVisible().catch(() => false)) await yes.click();
+      else if (await option.isVisible().catch(() => false)) await option.click();
+      await page.waitForTimeout(1000);
+    }
+    await expect(heading).toBeVisible();
+    await expect(page.getByText(/where should we save your report/i)).toBeVisible();
+
+    await fillContactAndSubmit(page, details, false);
+    await expect(page.getByText(/please agree to the terms and privacy policy/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/assessment\/labour-code/);
   });
 });

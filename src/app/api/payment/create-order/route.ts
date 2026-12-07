@@ -8,6 +8,7 @@ import { normalizeIndianMobile } from '@/lib/identity/phone'
 import { getAssessmentPartner, partnerEntitlementColumns } from '@/lib/partner/server'
 import { normaliseEmail } from '@/lib/persistence/legacy-user'
 import { recordOrder } from '@/lib/payment/orders'
+import { parseConsentPayload, recordAssessmentConsent } from '@/lib/consent/assessment-consent'
 
 let _razorpay: Razorpay | null = null
 function getRazorpay() {
@@ -56,6 +57,14 @@ export async function POST(request: Request) {
       .maybeSingle()
     if (!assessmentRow) {
       return NextResponse.json({ error: 'Assessment not found' }, { status: 404 })
+    }
+
+    // Checkout asks for consent only when no contact step preceded it (old rows
+    // saved without an email). Optional here; recording never throws.
+    const consent = parseConsentPayload(body)
+    if (consent) {
+      const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || null
+      await recordAssessmentConsent(supabase, { email, consent, source: assessmentType, ip }, 'payment/create-order')
     }
 
     // Guard: don't overwrite an existing paid/waived entitlement

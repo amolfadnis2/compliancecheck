@@ -9,15 +9,12 @@ import { selectFromDropdown } from './utils/form-helpers';
  * - Labour Code Readiness
  * - DPDP Gap Assessment
  *
- * NOTE on scope: every assessment's /results/[id] page is wrapped in
- * <GatedResults>, requiring real email OTP verification (a Next.js Server
- * Action calling Supabase Auth's signInWithOtp/verifyOtp directly — not a
- * mockable REST call) before any results content renders. The "Results Page
- * Consistency" block below checks what's actually reachable and verifiable
- * without a real Supabase project + email inbox: that all three assessments
- * consistently land on the same OTP gate. It does not — and currently
- * cannot, from this test suite — verify score/PDF/email content beyond
- * that gate.
+ * NOTE on scope: Step 0 asks only business details; contact details
+ * (name, email, WhatsApp, company) and consent are asked on the shared
+ * "Your results are ready" step (<ContactDetailsStep>) after the last
+ * question (2026-12). The "Contact Step Consistency" block below checks that
+ * all three land on that same step with the same fields. Submitting it
+ * saves the row and needs a real Supabase project, so these tests stop there.
  */
 
 /**
@@ -62,21 +59,12 @@ test.describe('Cross-Assessment - Navigation Consistency', () => {
 
 test.describe('Cross-Assessment - Form Consistency', () => {
 
-  test('all assessments should have company name field', async ({ page }) => {
+  test('no assessment asks for contact details on Step 0', async ({ page }) => {
     for (const assessment of ASSESSMENTS) {
       await page.goto(assessment.path);
 
-      const companyField = page.getByLabel(/company name/i);
-      await expect(companyField.first()).toBeVisible();
-    }
-  });
-
-  test('all assessments should have email field', async ({ page }) => {
-    for (const assessment of ASSESSMENTS) {
-      await page.goto(assessment.path);
-
-      const emailField = page.getByLabel(/email/i);
-      await expect(emailField.first()).toBeVisible();
+      await expect(page.locator('#contact-email')).toHaveCount(0);
+      await expect(page.locator('#contact-companyName')).toHaveCount(0);
     }
   });
 
@@ -84,8 +72,7 @@ test.describe('Cross-Assessment - Form Consistency', () => {
     for (const assessment of ASSESSMENTS) {
       await page.goto(assessment.path);
 
-      // DPDP's placeholder is "Select your industry" vs the others' "Select
-      // industry" — match by substring, not exact text.
+      // All three use the shared BusinessDetailsFields ("Select industry").
       const industryButton = page.getByRole('combobox').filter({ hasText: /select.*industry/i });
       await expect(industryButton.first()).toBeVisible();
     }
@@ -111,23 +98,15 @@ test.describe('Cross-Assessment - Form Consistency', () => {
 });
 
 /**
- * Fill the company-details step for a given assessment and submit it.
+ * Fill the Step 0 business details for a given assessment and submit it.
  * DPDP has two extra fields (Annual Revenue dropdown, 4 Yes/No radio
  * questions about data processing) the other two don't — filled here so its
  * form reaches the same "ready to submit" state as the others.
  */
-async function fillBasicDetails(page: Page, assessmentType: string, email?: string) {
-  await page.getByLabel(assessmentType === 'dpdp' ? /your full name/i : /full name|your name/i).fill('Test User');
-  await page.getByLabel(/email/i).fill(email ?? `test-${Date.now()}@example.com`);
-  await page.getByLabel(/company name/i).fill('Test Co');
+async function fillBasicDetails(page: Page, assessmentType: string) {
   await selectFromDropdown(page, /select.*state/i, 'Maharashtra');
   await selectFromDropdown(page, /select.*employee|select range/i, '10-19');
   await selectFromDropdown(page, /select.*industry/i, 'Information Technology');
-
-  const phoneField = page.getByLabel(/phone/i);
-  if (await phoneField.isVisible().catch(() => false)) {
-    await phoneField.fill('9876543210');
-  }
 
   if (assessmentType === 'dpdp') {
     await selectFromDropdown(page, /select.*revenue/i, 'Below');
@@ -141,9 +120,8 @@ async function fillBasicDetails(page: Page, assessmentType: string, email?: stri
     }
   }
 
-  // Short timeout + swallow failure: callers passing a deliberately invalid
-  // email expect this to possibly stay disabled forever (labour-code/DPDP
-  // gate on formState.isValid) rather than hang for the default timeout.
+  // Short timeout + swallow failure so a blocked Step 0 fails on the
+  // caller's assertion rather than hanging for the default timeout.
   await page.getByRole('button', { name: /continue to assessment|start assessment/i })
     .click({ timeout: 5000 })
     .catch(() => {});
@@ -177,14 +155,14 @@ test.describe('Cross-Assessment - Question UI Consistency', () => {
   });
 });
 
-test.describe('Cross-Assessment - Results Page Consistency (OTP gate)', () => {
+test.describe('Cross-Assessment - Contact Step Consistency', () => {
 
-  // Answer whatever Yes/No question is currently on screen until the OTP
-  // gate ("Verify your email to continue") or a completion screen appears.
-  async function answerUntilGateOrComplete(page: Page): Promise<boolean> {
+  // Answer whatever question is on screen until the shared contact step
+  // ("Your results are ready") appears after the last question.
+  async function answerUntilContactStep(page: Page): Promise<boolean> {
     const maxTime = Date.now() + 90000;
     while (Date.now() < maxTime) {
-      if (await page.getByText(/verify your email to continue/i).isVisible({ timeout: 500 }).catch(() => false)) {
+      if (await page.getByRole('heading', { name: /your results are ready/i }).isVisible({ timeout: 300 }).catch(() => false)) {
         return true;
       }
       // Checked before Yes/No, but only when enabled: the submit button is
@@ -226,7 +204,7 @@ test.describe('Cross-Assessment - Results Page Consistency (OTP gate)', () => {
     return false;
   }
 
-  test('all assessments should reach the same email verification gate on completion', async ({ page }) => {
+  test('all assessments should reach the same contact step on completion', async ({ page }) => {
     // Completing all three in one test (12 + ~30 + 33 questions) legitimately
     // exceeds the default 60s timeout — verified live it was still making
     // real progress (through Statutory Health, well into Labour Code), not
@@ -236,8 +214,25 @@ test.describe('Cross-Assessment - Results Page Consistency (OTP gate)', () => {
       await page.goto(assessment.path);
       await fillBasicDetails(page, assessment.path.split('/').pop()!);
 
-      const reachedGate = await answerUntilGateOrComplete(page);
-      expect(reachedGate, `${assessment.name} should reach the OTP gate after completion`).toBe(true);
+      const reached = await answerUntilContactStep(page);
+      expect(reached, `${assessment.name} should reach the contact step after the last question`).toBe(true);
+
+      // Same four fields, in the same order, plus the required consent box
+      await expect(page.locator('#contact-fullName')).toBeVisible();
+      await expect(page.locator('#contact-email')).toBeVisible();
+      await expect(page.locator('#contact-phone')).toBeVisible();
+      await expect(page.locator('#contact-companyName')).toBeVisible();
+      await expect(page.locator('#consent-required')).toBeVisible();
+
+      // Same validation everywhere: an invalid email never submits
+      await page.locator('#contact-fullName').fill('Test User');
+      await page.locator('#contact-email').fill('invalid-email');
+      await page.locator('#contact-phone').fill('9876543210');
+      await page.locator('#contact-companyName').fill('Test Co');
+      await page.locator('#consent-required').click();
+      await page.getByRole('button', { name: /see my results/i }).click();
+      await expect(page.getByText(/invalid email address/i)).toBeVisible();
+      await expect(page.getByRole('heading', { name: /your results are ready/i })).toBeVisible();
     }
   });
 });
@@ -270,34 +265,12 @@ test.describe('Cross-Assessment - Mobile Consistency', () => {
     for (const assessment of ASSESSMENTS) {
       await page.goto(assessment.path);
 
-      const companyField = page.getByLabel(/company name/i).first();
-      await expect(companyField).toBeVisible();
+      // Step 0 shows business fields, state first
+      await expect(page.getByLabel(/state/i).first()).toBeVisible();
 
       const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
       const viewportWidth = await page.evaluate(() => window.innerWidth);
       expect(bodyWidth).toBeLessThanOrEqual(viewportWidth + 10);
-    }
-  });
-});
-
-test.describe('Cross-Assessment - Error Handling Consistency', () => {
-
-  test('all assessments should validate email consistently', async ({ page }) => {
-    for (const assessment of ASSESSMENTS) {
-      await page.goto(assessment.path);
-      const assessmentType = assessment.path.split('/').pop()!;
-
-      // Fill everything else validly so the only failure is the email —
-      // statutory-health's submit button is always enabled (validates
-      // on-submit), while labour-code/DPDP's stays disabled until the whole
-      // form (formState.isValid) passes, so a still-disabled button here is
-      // itself the correct, consistent "blocked" outcome.
-      await fillBasicDetails(page, assessmentType, 'invalid-email');
-
-      // Either blocked on the same page, or shows an error — never silently
-      // proceeds to the question flow with an invalid email.
-      const stillOnForm = page.url().includes(assessment.path);
-      expect(stillOnForm).toBe(true);
     }
   });
 });

@@ -181,6 +181,13 @@ test.describe('Compliance Penalty Calculator', () => {
     await expect(page.getByText(/get the full 6-page report/i)).toBeVisible()
     await expect(page.getByPlaceholder(/you@company\.com/i)).toBeVisible()
     await expect(page.getByRole('button', { name: /email me the report/i })).toBeVisible()
+
+    // Sending is blocked until the required consent box is ticked
+    await page.getByPlaceholder(/you@company\.com/i).fill('test@example.com')
+    await page.getByRole('button', { name: /email me the report/i }).click()
+    await expect(page.getByRole('alert').filter({ hasText: /terms and privacy/i })).toBeVisible()
+    await page.locator('#consent-required').click()
+    await expect(page.locator('#consent-required')).toBeChecked()
   })
 
   test('mobile viewport (375px) renders form and results correctly', async ({ page }) => {
