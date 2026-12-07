@@ -33,6 +33,7 @@ import {
 } from '@/lib/assessments/dpdp-questions'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
+import { validatePartnerFirm } from '@/lib/partner/partner-store'
 import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft'
 import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit'
 import type { DraftStage } from '@/lib/assessments/draft'
@@ -111,6 +112,8 @@ function clamp(i: number, length: number) {
 
 export default function DPDPAssessmentPage() {
   const [stage, setStage] = useState<DraftStage>('step0')
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
   const [profile, setProfile] = useState<ProfileForm>(EMPTY_PROFILE)
   const [profileErrors, setProfileErrors] = useState<ProfileErrors>({})
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
@@ -240,6 +243,8 @@ export default function DPDPAssessmentPage() {
   // Step 0: business profile (contact details come after the questions)
   const onProfileSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
     const parsed = organizationProfileSchema.safeParse(profile)
     if (!parsed.success) {
       const errs: ProfileErrors = {}
@@ -251,6 +256,7 @@ export default function DPDPAssessmentPage() {
       return
     }
     setProfileErrors({})
+    if (partnerErr) return
     setCurrentQuestionIndex(0)
     setStage('questions')
     // Track assessment start
@@ -386,7 +392,7 @@ export default function DPDPAssessmentPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={onProfileSubmit} className="space-y-6" noValidate>
-                <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.DPDP} />
+                <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.DPDP} error={partnerError} />
 
                 <BusinessDetailsFields
                   value={business}

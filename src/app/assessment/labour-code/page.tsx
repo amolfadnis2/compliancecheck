@@ -22,6 +22,7 @@ import { AssessmentHeader } from '@/components/assessment/assessment-header';
 import { AssessmentProgress } from '@/components/assessment/assessment-progress';
 import { YesNoButtons } from '@/components/assessment/yes-no-buttons';
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section';
+import { validatePartnerFirm } from '@/lib/partner/partner-store';
 import {
   BusinessDetailsFields,
   type BusinessDetailsValue,
@@ -77,6 +78,8 @@ function validateBusiness(b: BusinessDetailsValue) {
 export default function LabourCodeAssessmentPage() {
   const router = useRouter();
   const [step, setStep] = useState<DraftStage>('step0');
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null);
   const [business, setBusiness] = useState<BusinessDetailsValue>(EMPTY_BUSINESS);
   const [businessErrors, setBusinessErrors] = useState<Partial<Record<keyof BusinessDetailsValue, string>>>({});
   const [responses, setResponses] = useState<Record<string, string>>({});
@@ -233,7 +236,9 @@ export default function LabourCodeAssessmentPage() {
     e.preventDefault();
     const errs = validateBusiness(business);
     setBusinessErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    const partnerErr = validatePartnerFirm();
+    setPartnerError(partnerErr);
+    if (Object.keys(errs).length > 0 || partnerErr) return;
     // Find first category with questions
     const firstCategoryWithQuestions = findNextCategoryWithQuestions(-1);
     if (firstCategoryWithQuestions === -1) {
@@ -393,7 +398,7 @@ export default function LabourCodeAssessmentPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={onBusinessSubmit} className="space-y-6" noValidate>
-                <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.LABOUR_CODE} />
+                <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.LABOUR_CODE} error={partnerError} />
                 <BusinessDetailsFields value={business} onChange={setBusiness} errors={businessErrors} />
 
                 {/* Question Summary Preview */}

@@ -241,7 +241,7 @@ Step 0 (business + screening) → questions → <ContactDetailsStep> → <Assess
 - Events `contact_step_viewed` / `_submitted` / `_abandoned` fire from `<ContactDetailsStep>` (props `assessment_type`, `is_partner`, `questions_answered`; no PII).
 - Calculators (incl. Gratuity) never gate results behind contact details.
 
-**Partner mode (all 7 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` (tick box + firm block). When ticked, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name"; `validatePartnerStep` runs at the contact step's submit. Field order is unchanged.
+**Partner mode (all 7 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` (tick box + firm block). When ticked, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name". Leaving Step 0 runs `validatePartnerFirm()` (firm block + attestation; the message goes to `<PreparedForClientSection error>`), and `validatePartnerStep` (firm + the partner's contact) runs at the contact step's submit. Field order is unchanged.
 
 ### Yes/No Buttons
 ```typescript
@@ -444,7 +444,7 @@ Plan: `docs/superpowers/plans/2026-11-01-partner-white-label.md`. Migration: `20
 
 - **Scope:** the 7 paid assessments only. Free calculators are untouched.
 - **Pricing:** none of its own — the partner pays the normal `ASSESSMENT_PRICES` price at `<PaymentGate>` (Razorpay `name` stays "ComplianceCheck": we are the merchant of record) and bills their client themselves.
-- **Client side:** `<PreparedForClientSection>` + `@/lib/partner/partner-store` (`validatePartnerStep`, `partnerSubmitFields`, `onPartnerSubmitted`). Each Step 0 validates before leaving and spreads `partnerSubmitFields(...)` into its submit body.
+- **Client side:** `<PreparedForClientSection>` + `@/lib/partner/partner-store` (`validatePartnerFirm`, `validatePartnerStep`, `partnerSubmitFields`, `onPartnerSubmitted`). Each Step 0 checks the firm block with `validatePartnerFirm()` before leaving; the contact step checks everything with `validatePartnerStep` and the submit spreads `partnerSubmitFields(...)` into its body.
 - **Server side:** every submit route calls `resolvePartnerSubmission(supabase, body)` and spreads `partner.columns` into its insert. For a self-submission `columns` is `{}`, so normal assessments never depend on the migration. An invalid `preparedBy` silently means "self" — never a failed assessment.
 - **Data:** `report_preparers` (service-role only, keyed by email, latest details) + `submission_mode` / `preparer_id` / `prepared_by` (snapshot) on `assessments`, `posh_assessments`, `auto_dealer_assessments`, and `submission_mode` / `preparer_id` on `assessment_entitlements`. Logos live in the public `report-logos` bucket, uploaded only via `POST /api/partner/logo`; `isAllowedLogoUrl` restricts fetches to that bucket.
 - **Delivery:** summary + paid views show `<PartnerBrandBar>`; `/api/email/send-report` uses `partnerEmailHtml` with `"<Firm> via ComplianceCheck"` as sender name and reply-to the partner; WhatsApp text names the firm.

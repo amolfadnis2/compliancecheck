@@ -28,6 +28,7 @@ import {
 import { useAssessmentTracking } from '@/lib/analytics';
 import { ASSESSMENT_TYPES, ASSESSMENT_PRICES } from '@/lib/constants/assessment-types';
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section';
+import { validatePartnerFirm } from '@/lib/partner/partner-store';
 import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft';
 import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit';
 import type { DraftStage } from '@/lib/assessments/draft';
@@ -105,6 +106,8 @@ function formatStateNames(reason: string): string {
 
 export default function StateWiseComplianceAssessment() {
   const [currentPhase, setCurrentPhase] = useState<AssessmentPhase>('step0');
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null);
   const [phase1Responses, setPhase1Responses] = useState<ApplicabilityResponses>({});
   const [phase1Index, setPhase1Index] = useState(0);
   const [applicabilityResults, setApplicabilityResults] = useState<ApplicabilityResult[]>([]);
@@ -221,8 +224,11 @@ export default function StateWiseComplianceAssessment() {
     return 100;
   };
 
-  // Step 0 has nothing to validate (partner firm details are checked on the contact step)
+  // Step 0 validates only the partner firm block (the partner's contact is checked on the contact step)
   const handleStart = () => {
+    const partnerErr = validatePartnerFirm();
+    setPartnerError(partnerErr);
+    if (partnerErr) return;
     setCurrentPhase('phase1');
     // Track assessment start
     assessmentTracking.trackStart();
@@ -338,7 +344,7 @@ export default function StateWiseComplianceAssessment() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} />
+        <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} error={partnerError} />
         <Button 
           className="w-full bg-blue-700 hover:bg-blue-800 text-white" 
           onClick={handleStart}

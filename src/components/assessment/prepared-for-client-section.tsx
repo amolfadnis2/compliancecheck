@@ -6,8 +6,9 @@
  * A tick box — "I'm a CA / CS / lawyer / consultant filling this in for a
  * client" — that reveals the partner's details to show on the report (firm,
  * designation, logo, colour...). State lives in `@/lib/partner/partner-store`
- * so the host page only validates (`validatePartnerStep`) and submits
- * (`partnerSubmitFields`). The host form's name / email / phone become the
+ * so the host page only validates (`validatePartnerFirm` on Step 0, passing
+ * the message back as `error`; `validatePartnerStep` on the contact step) and
+ * submits (`partnerSubmitFields`). The host form's name / email / phone become the
  * partner's own (relabelled via `usePartnerMode`).
  */
 
@@ -31,8 +32,21 @@ import { analytics } from '@/lib/analytics/tracking'
 
 const SWATCHES = ['#1E40AF', '#0F766E', '#15803D', '#B91C1C', '#7C3AED', '#C2410C', '#334155', '#000000']
 
-export function PreparedForClientSection({ assessmentType }: { assessmentType: AssessmentType }) {
+export function PreparedForClientSection({
+  assessmentType,
+  error,
+}: {
+  assessmentType: AssessmentType
+  /** Step 0's `validatePartnerFirm()` message, shown at the end of the block. */
+  error?: string | null
+}) {
   const { enabled, attested, details, prefilled } = usePartnerState()
+  const errorRef = useRef<HTMLParagraphElement>(null)
+
+  // The Continue button is below the block: bring the message into view
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [error])
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -224,6 +238,12 @@ export function PreparedForClientSection({ assessmentType }: { assessmentType: A
           <p className="text-xs text-muted-foreground">
             Answer the questions for your client’s business. On the last step, “Your results are ready”, the name, email and WhatsApp number are yours (the report is sent to you) and the company name is your client’s.
           </p>
+
+          {error && (
+            <p ref={errorRef} role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
         </div>
       )}
     </div>

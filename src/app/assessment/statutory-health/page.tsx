@@ -8,6 +8,7 @@ import { AssessmentHeader } from '@/components/assessment/assessment-header'
 import { AssessmentProgress } from '@/components/assessment/assessment-progress'
 import { YesNoButtons } from '@/components/assessment/yes-no-buttons'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
+import { validatePartnerFirm } from '@/lib/partner/partner-store'
 import {
   BusinessDetailsFields,
   type BusinessDetailsValue,
@@ -55,6 +56,8 @@ function validateBusiness(b: BusinessDetailsValue) {
 
 export default function StatutoryHealthAssessmentPage() {
   const [step, setStep] = useState<DraftStage>('step0')
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [responses, setResponses] = useState<AssessmentResponse>({})
   const [business, setBusiness] = useState<BusinessDetailsValue>(EMPTY_BUSINESS)
@@ -135,7 +138,9 @@ export default function StatutoryHealthAssessmentPage() {
     e.preventDefault()
     const errs = validateBusiness(business)
     setBusinessErrors(errs)
-    if (Object.keys(errs).length > 0) return
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
+    if (Object.keys(errs).length > 0 || partnerErr) return
     setStep('questions')
     assessmentTracking.trackStart()
   }
@@ -258,7 +263,7 @@ export default function StatutoryHealthAssessmentPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={onBusinessSubmit} className="space-y-4" noValidate>
-                <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.STATUTORY_HEALTH} />
+                <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.STATUTORY_HEALTH} error={partnerError} />
                 <BusinessDetailsFields value={business} onChange={setBusiness} errors={businessErrors} />
                 <Button type="submit" className="w-full">
                   Continue to Assessment <ArrowRight className="w-4 h-4 ml-2" />

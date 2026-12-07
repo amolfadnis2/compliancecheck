@@ -15,6 +15,7 @@ import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicabi
 import { analytics } from '@/lib/analytics/tracking'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
+import { validatePartnerFirm } from '@/lib/partner/partner-store'
 
 import type { Responses, LabourRegime } from '@/types/auto-dealer'
 import { getAcquisition } from '@/lib/analytics/entry-source'
@@ -33,6 +34,8 @@ export default function AutoDealerLandingPage() {
 
   // Assessment state
   const [phase, setPhase] = useState<'details' | 'applicability' | 'processing'>('details')
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
   const [assessmentId, setAssessmentId] = useState<string | null>(null)
   const [responses, setResponses] = useState<Responses>({})
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -64,10 +67,13 @@ export default function AutoDealerLandingPage() {
   // Handlers
   // --------------------------------------------------------------------------
 
-  // Contact details (and partner validation) come after phase 6, on the
-  // results page's contact step — Step 0 only creates the row.
+  // Contact details (and the full partner check) come after phase 6, on the
+  // results page's contact step — Step 0 checks the partner firm block and creates the row.
   const onStart = async (e: React.FormEvent) => {
     e.preventDefault()
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
+    if (partnerErr) return
     setIsSubmitting(true)
     setError(null)
     try {
@@ -273,7 +279,7 @@ export default function AutoDealerLandingPage() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={onStart} className="space-y-4">
-                  <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.AUTO_DEALER} />
+                  <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.AUTO_DEALER} error={partnerError} />
                   <Button type="submit" className="w-full bg-blue-700 hover:bg-blue-800 h-12" disabled={isSubmitting}>
                     {isSubmitting
                       ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />Starting…</>

@@ -57,7 +57,7 @@ import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, isPaymentLive } from '@/lib/consta
 import { analytics } from '@/lib/analytics/tracking'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
 import { PartnerBrandBar } from '@/components/results/partner-brand-bar'
-import { getPreparedBy } from '@/lib/partner/partner-store'
+import { getPreparedBy, validatePartnerFirm } from '@/lib/partner/partner-store'
 import { withReportLogo } from '@/lib/partner/logo'
 import {
   POSH_EMPLOYEE_COUNT_LABELS,
@@ -281,6 +281,8 @@ export default function POSHAssessmentPage() {
   
   // Phase tracking: details (partner section) → applicability → compliance → contact → results
   const [phase, setPhase] = useState<Phase>('details')
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
   
   // Contact details (collected on the contact step, after the questions)
   const [companyDetails, setCompanyDetails] = useState<CompanyDetails | null>(null)
@@ -546,9 +548,12 @@ export default function POSHAssessmentPage() {
   // HANDLERS
   // -------------------------------------------------------------------------
   
-  // Start: the details step has nothing to validate (partner firm details are
-  // checked with the contact on the contact step)
+  // Start: the details step validates only the partner firm block (the
+  // partner's contact is checked on the contact step)
   const handleStart = () => {
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
+    if (partnerErr) return
     setError(null)
     setPhase('applicability')
     setPhaseStartTime(Date.now())
@@ -1169,7 +1174,7 @@ export default function POSHAssessmentPage() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.POSH} />
+        <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.POSH} error={partnerError} />
 
         <Button type="button" onClick={handleStart} className="w-full bg-blue-700 hover:bg-blue-800">
           Start Assessment

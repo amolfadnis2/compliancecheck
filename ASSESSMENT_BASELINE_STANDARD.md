@@ -60,7 +60,7 @@ Shown after the last question, before any result. The assessment is saved to the
 - Heading **"Your results are ready"**, sub-line **"Where should we save your report?"**. No score teaser before the form.
 - Fields, in order: `fullName → email → phone → companyName`, then consent.
 - Validation (`validateContactDetails`, `@/lib/assessments/contact-details`): name ≥ 2 characters, valid email, phone `/^[6-9]\d{9}$/` (required; UI shows +91), company ≥ 2 characters.
-- Partner mode labels: "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is delivered to them), "Client company name". `validatePartnerStep` runs on submit.
+- Partner mode labels: "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is delivered to them), "Client company name". `validatePartnerStep` runs on submit; the firm block itself is already checked when leaving Step 0 (`validatePartnerFirm()`, message shown via `<PreparedForClientSection error>`).
 - Consent (`<ConsentFields>`, `@/components/identity/ConsentCheckboxes`):
   - Required box: "I agree to the Terms and Privacy Policy and to ComplianceCheck storing these details to prepare and deliver my report" (links to `/terms`, `/privacy`; text from `ASSESSMENT_CONSENT`, `@/lib/constants/consent`).
   - Optional boxes: compliance deadline reminders, product updates.

@@ -23,6 +23,7 @@ import {
 import { ASSESSMENT_TYPES, ASSESSMENT_PRICES } from '@/lib/constants/assessment-types'
 import { useAssessmentTracking, analytics } from '@/lib/analytics'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
+import { validatePartnerFirm } from '@/lib/partner/partner-store'
 import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft'
 import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit'
 import type { DraftStage } from '@/lib/assessments/draft'
@@ -190,6 +191,8 @@ function validateBusiness(b: BusinessDetailsValue) {
 export default function FoodBusinessAssessmentPage() {
   // Step management
   const [currentStep, setCurrentStep] = useState<Step>('details')
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
 
   // Business details (Step 0)
   const [business, setBusiness] = useState<BusinessDetailsValue>(EMPTY_BUSINESS)
@@ -394,7 +397,9 @@ export default function FoodBusinessAssessmentPage() {
     e.preventDefault()
     const errs = validateBusiness(business)
     setBusinessErrors(errs)
-    if (Object.keys(errs).length > 0) return
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
+    if (Object.keys(errs).length > 0 || partnerErr) return
 
     // Pre-populate state (and size when unambiguous) so applicability skips those questions
     setApplicabilityResponses(prev => ({ ...prev, ...prefillFromBusiness(business) }))
@@ -511,7 +516,7 @@ export default function FoodBusinessAssessmentPage() {
       </CardHeader>
       <CardContent>
         <form onSubmit={onBusinessSubmit} className="space-y-4" noValidate>
-          <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.FOOD_BUSINESS} />
+          <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.FOOD_BUSINESS} error={partnerError} />
           <BusinessDetailsFields value={business} onChange={setBusiness} errors={businessErrors} />
 
           <div className="bg-blue-50 p-4 rounded-lg mt-6">
