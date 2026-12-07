@@ -10,6 +10,8 @@ import { trackGoogleAdsPurchase } from '@/lib/analytics/google-ads'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { getSampleReportPath } from '@/lib/pdf/sample-report-paths'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
+import { ConsentFields, type ConsentFieldsValue } from '@/components/identity/ConsentCheckboxes'
+import { toConsentPayload } from '@/lib/assessments/contact-details'
 
 // Minimal type for the client-side Razorpay Checkout widget
 interface RazorpayOptions {
@@ -86,6 +88,12 @@ export function PaymentGate({
   const [showPromo, setShowPromo] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // New-flow rows always pass defaultEmail (consent was taken on the contact
+  // step). Without one — rows saved before that step existed — take consent here.
+  const needsConsent = !defaultEmail
+  const [consent, setConsent] = useState<ConsentFieldsValue>({ required: false, deadlineReminders: false, marketing: false })
+  const [consentError, setConsentError] = useState<string | undefined>(undefined)
+  const consentBody = needsConsent ? { consent: toConsentPayload(consent) ?? undefined } : {}
 
   const isLiveMode = !!assessmentId && !!assessmentType
   // "See what you get before you pay" — the report is the product, so a buyer
@@ -119,6 +127,11 @@ export function PaymentGate({
       setError('Please enter a valid 10-digit Indian mobile number, or leave it blank')
       return false
     }
+    if (needsConsent && !consent.required) {
+      setError(null)
+      setConsentError('Please agree to the Terms and Privacy Policy to continue')
+      return false
+    }
     return true
   }
 
@@ -145,7 +158,7 @@ export function PaymentGate({
       const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assessmentId, assessmentType, email, phone: normalizedPhone ?? undefined }),
+        body: JSON.stringify({ assessmentId, assessmentType, email, phone: normalizedPhone ?? undefined, ...consentBody }),
       })
       const orderData = await orderRes.json()
 
@@ -231,7 +244,7 @@ export function PaymentGate({
       const res = await fetch('/api/payment/redeem-waiver', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assessmentId, assessmentType, code: promoCode, email, phone: normalizedPhone ?? undefined }),
+        body: JSON.stringify({ assessmentId, assessmentType, code: promoCode, email, phone: normalizedPhone ?? undefined, ...consentBody }),
       })
       const data = await res.json()
 
@@ -303,6 +316,16 @@ export function PaymentGate({
             <p className="text-xs text-gray-500">
               Your detailed report is emailed to you. Add a WhatsApp number to send it there in one tap.
             </p>
+            {needsConsent && (
+              <ConsentFields
+                value={consent}
+                onChange={(v) => {
+                  setConsent(v)
+                  if (v.required) setConsentError(undefined)
+                }}
+                error={consentError}
+              />
+            )}
           </div>
         )}
 
