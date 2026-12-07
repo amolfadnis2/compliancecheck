@@ -222,7 +222,7 @@ export function PreparedForClientSection({ assessmentType }: { assessmentType: A
           </label>
 
           <p className="text-xs text-muted-foreground">
-            Below, your name, email and phone are yours (the report is sent to you); company, state, size and industry are your client’s.
+            Answer the questions for your client’s business. On the last step, “Your results are ready”, the name, email and WhatsApp number are yours (the report is sent to you) and the company name is your client’s.
           </p>
         </div>
       )}

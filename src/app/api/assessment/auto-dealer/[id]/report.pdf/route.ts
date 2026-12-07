@@ -116,7 +116,6 @@ export async function GET(
         ptSlabs,
         sandE,
         gstRates,
-        emailVerified: a.email_verified,
         paymentStatus: autoDealerPaid ? 'paid' : a.payment_status,
         priceTier: tier,
         totalQuestions,

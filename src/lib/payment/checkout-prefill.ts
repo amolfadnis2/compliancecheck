@@ -4,7 +4,7 @@ type Details = Record<string, unknown> | null | undefined
 
 export type CheckoutPrefillRow = {
   user_details?: Details
-  responses?: { userDetails?: Details } | null
+  responses?: ({ userDetails?: Details } & Record<string, unknown>) | null
   company_details?: Details
 }
 

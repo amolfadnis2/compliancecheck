@@ -30,7 +30,15 @@ const TEST_COMPANY = {
   companyName: 'Test Tech Solutions Pvt Ltd',
 };
 
-const RESULTS_HEADING = 'POSH Compliance Assessment Results';
+// Payment is live for POSH, so saving the contact step shows the shared
+// pre-payment summary (<AssessmentSummary>), not the full in-page results.
+const SUMMARY_HEADING = /your compliance summary/i;
+
+/** The big overall score on the summary (`NN%`). */
+async function summaryScore(page: Page): Promise<number> {
+  const text = await page.locator('.text-6xl').first().textContent();
+  return parseInt(text?.match(/\d+/)?.[0] || '-1');
+}
 
 /**
  * Navigate to the POSH assessment page.
@@ -225,13 +233,12 @@ test.describe('POSH Assessment', () => {
     const questionCount = await completeAssessment(page, 'all_yes');
     console.log(`Answered ${questionCount} compliance questions`);
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
 
-    const scoreText = await page.locator('text=/\\d+%/').first().textContent();
-    const score = parseInt(scoreText?.match(/\d+/)?.[0] || '0');
-    expect(score).toBeGreaterThan(80);
+    expect(await summaryScore(page)).toBeGreaterThan(80);
 
-    await expect(page.getByRole('button', { name: /download full report/i })).toBeVisible();
+    // Checkout for the detailed report
+    await expect(page.getByText('Get your detailed report', { exact: true })).toBeVisible();
   });
 
   // --------------------------------------------------------------------------
@@ -258,35 +265,32 @@ test.describe('POSH Assessment', () => {
     const questionCount = await completeAssessment(page, 'all_no');
     console.log(`Answered ${questionCount} compliance questions`);
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
 
-    const scoreText = await page.locator('text=/\\d+%/').first().textContent();
-    const score = parseInt(scoreText?.match(/\d+/)?.[0] || '0');
+    const score = await summaryScore(page);
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(100);
 
-    await expect(page.getByText('Category Breakdown')).toBeVisible();
+    await expect(page.getByText('Category Scores', { exact: true })).toBeVisible();
   });
 
   // --------------------------------------------------------------------------
-  // Test 6: PDF Report Generation
+  // Test 6: PDF Report is behind checkout
   // --------------------------------------------------------------------------
+  //
+  // The PDF is the paid deliverable: before payment the summary shows the
+  // checkout, not the download button (paying needs Razorpay, out of scope).
 
-  test('generates PDF report successfully', async ({ page }) => {
+  test('shows checkout instead of the PDF download before payment', async ({ page }) => {
     test.setTimeout(120000);
 
     await navigateToPOSHAssessment(page);
     await startAssessment(page);
     await completeAssessment(page, 'mixed');
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
-
-    const downloadButton = page.getByRole('button', { name: /download full report/i });
-    await downloadButton.click();
-    await page.waitForTimeout(3000);
-
-    const errorMessage = await page.locator('text=/failed to generate report/i').count();
-    expect(errorMessage).toBe(0);
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Get your detailed report', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /download full report/i })).toHaveCount(0);
   });
 
   // --------------------------------------------------------------------------
@@ -305,7 +309,7 @@ test.describe('POSH Assessment', () => {
     await startAssessment(page);
     await completeAssessment(page, 'all_yes');
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
 
     const localStorageKeys = await page.evaluate(() => Object.keys(window.localStorage));
     expect(localStorageKeys.some(key => key.startsWith('posh_assessment_'))).toBe(true);
