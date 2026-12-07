@@ -8,6 +8,11 @@ import { captureServerException } from '@/lib/analytics/server';
 import { resolveContactAndOrg } from '@/lib/persistence/identity';
 import { submissionMeta } from '@/lib/persistence/acquisition';
 import { recordFromRow } from '@/lib/persistence/answers-findings';
+import {
+  consentRequiredResponse,
+  parseConsentPayload,
+  recordAssessmentConsent,
+} from '@/lib/consent/assessment-consent';
 
 const ROUTE = 'assessment/state-wise-submit';
 
@@ -30,6 +35,10 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { userDetails, phase1Responses, phase2Responses, applicabilityResults, applicabilitySummary, scoreResult } = body;
+
+    // Required consent box must be ticked — checked before any DB write
+    const consent = parseConsentPayload(body);
+    if (!consent) return consentRequiredResponse();
     
     if (!userDetails?.email || !userDetails?.companyName) {
       return NextResponse.json({ success: false, error: 'Missing required user details' }, { status: 400 });
@@ -101,6 +110,11 @@ export async function POST(request: NextRequest) {
     sendReportEmail(userDetails, scoreResult, applicabilitySummary, assessment.id).catch(err => console.error('Email send error:', err));
     
     await recordFromRow(supabase, assessment, { table: 'assessments', type: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, route: ROUTE });
+    await recordAssessmentConsent(
+      supabase,
+      { email: userDetails.email, consent, source: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, ip: ip === 'unknown' ? null : ip },
+      ROUTE
+    );
 
     return NextResponse.json({
       success: true, assessmentId: assessment.id, preparerId: partner.preparerId, overallScore: scoreResult?.overallScore ?? 0,

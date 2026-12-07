@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { selectFromDropdown } from './utils/form-helpers';
 
 /**
@@ -7,90 +7,86 @@ import { selectFromDropdown } from './utils/form-helpers';
  * Tests for input validation, XSS prevention, and security headers.
  * Ensures the application properly handles malicious input.
  *
- * NOTE on scope: every assessment's /results/[id] page is wrapped in
- * <GatedResults>, which requires real email OTP verification (a Next.js
- * Server Action calling Supabase Auth's signInWithOtp/verifyOtp directly —
- * not a mockable REST call) before any results content renders. Tests here
- * that would otherwise need to reach a real results page are scoped to stop
- * at the last point reachable without a real Supabase project + email
- * inbox, and document that boundary rather than silently pass on unverified
- * assumptions.
+ * Flow (details-last, 2026-12): Statutory Health's Step 0 asks only business
+ * details; name / email / WhatsApp / company + consent are asked on the
+ * "Your results are ready" step after the 12 questions. Validation and XSS
+ * checks therefore run on that contact step.
  */
+
+/** Step 0 business details, then all 12 questions, stopping on the contact step. */
+async function reachContactStep(page: Page) {
+  await page.goto('/assessment/statutory-health');
+  await selectFromDropdown(page, /state|select.*state/i, 'Maharashtra');
+  await selectFromDropdown(page, /employee|select.*range/i, '10-19');
+  await selectFromDropdown(page, /industry|select.*industry/i, 'Information Technology');
+  await page.getByRole('button', { name: /continue to assessment/i }).click();
+  // 12 questions, each auto-advances 800ms after the answer
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(800);
+    await page.getByRole('button', { name: /^yes$/i }).first().click();
+    await page.waitForTimeout(800);
+  }
+  await expect(page.getByRole('heading', { name: /your results are ready/i })).toBeVisible();
+}
+
+async function fillContact(
+  page: Page,
+  contact: { fullName: string; email: string; phone: string; companyName: string },
+  opts: { consent?: boolean } = {}
+) {
+  await page.locator('#contact-fullName').fill(contact.fullName);
+  await page.locator('#contact-email').fill(contact.email);
+  await page.locator('#contact-phone').fill(contact.phone);
+  await page.locator('#contact-companyName').fill(contact.companyName);
+  if (opts.consent ?? true) await page.locator('#consent-required').check();
+}
+
+const seeMyResults = (page: Page) => page.getByRole('button', { name: /see my results/i });
 
 test.describe('Security - Input Validation', () => {
 
   test('should reject invalid email format', async ({ page }) => {
-    await page.goto('/assessment/statutory-health');
+    await reachContactStep(page);
+    await fillContact(page, { fullName: 'Test User', email: 'invalid-email', phone: '9876543210', companyName: 'Test Co' });
+    await seeMyResults(page).click();
 
-    await page.getByLabel(/full name/i).fill('Test User');
-    await page.getByLabel(/email/i).fill('invalid-email');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill('Test Co');
-    await selectFromDropdown(page, /state/i, 'Maharashtra');
-    await selectFromDropdown(page, /employee/i, '10-19');
-    await selectFromDropdown(page, /industry/i, 'Information Technology');
-
-    await page.getByRole('button', { name: /continue to assessment/i }).click();
-    await page.waitForTimeout(1000);
-
-    // The "Invalid email address" error text itself renders inconsistently
-    // here (reproduced by hand outside this test too — a form re-render
-    // timing quirk in CompanyDetailsForm's watch()-driven onValuesChange,
-    // not a selector issue). What's reliably true regardless: validation
-    // must have blocked the submit, so the form should never advance past
-    // the company-details step (no navigation to Question 1).
-    await expect(page.getByRole('button', { name: /continue to assessment/i })).toBeVisible();
-    await expect(page.getByText(/question 1 of/i)).not.toBeVisible();
+    // Validation blocks the submit: still on the contact step, nothing saved
+    await expect(page.locator('#contact-email-error')).toContainText(/invalid email/i);
+    await expect(page.getByRole('heading', { name: /your results are ready/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/assessment\/statutory-health/);
   });
 
   test('should reject empty required fields', async ({ page }) => {
-    await page.goto('/assessment/statutory-health');
-
-    await page.getByRole('button', { name: /continue to assessment/i }).click();
+    await reachContactStep(page);
+    await seeMyResults(page).click();
 
     const errorMessage = page.getByText(/required|must be at least/i);
     await expect(errorMessage.first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('#consent-required-error')).toBeVisible();
   });
 
   test('should reject invalid phone number', async ({ page }) => {
-    await page.goto('/assessment/statutory-health');
-
-    await page.getByLabel(/full name/i).fill('Test User');
-    await page.getByLabel(/email/i).fill('test@example.com');
-    await page.getByLabel(/phone/i).fill('123'); // Too short
-    await page.getByLabel(/company name/i).fill('Test Co');
-    await selectFromDropdown(page, /state/i, 'Maharashtra');
-    await selectFromDropdown(page, /employee/i, '10-19');
-    await selectFromDropdown(page, /industry/i, 'Information Technology');
-
-    await page.getByRole('button', { name: /continue to assessment/i }).click();
+    await reachContactStep(page);
+    await fillContact(page, { fullName: 'Test User', email: 'test@example.com', phone: '123', companyName: 'Test Co' });
+    await seeMyResults(page).click();
 
     await expect(page.getByText(/invalid indian mobile number/i)).toBeVisible({ timeout: 5000 });
   });
 
   test('should sanitize company name input', async ({ page }) => {
-    await page.goto('/assessment/statutory-health');
-
-    const maliciousName = '<script>alert("xss")</script>';
-
-    await page.getByLabel(/full name/i).fill('Test User');
-    await page.getByLabel(/email/i).fill('test@example.com');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill(maliciousName);
-    await selectFromDropdown(page, /state/i, 'Maharashtra');
-    await selectFromDropdown(page, /employee/i, '10-19');
-    await selectFromDropdown(page, /industry/i, 'Information Technology');
-
     const consoleErrors: string[] = [];
     page.on('console', msg => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
-    await page.getByRole('button', { name: /continue to assessment/i }).click();
-    await page.waitForTimeout(1000);
+    await reachContactStep(page);
+    await fillContact(page, { fullName: 'Test User', email: 'test@example.com', phone: '9876543210', companyName: '<script>alert("xss")</script>' });
+    await seeMyResults(page).click();
+    await page.waitForTimeout(2000);
 
     // React escapes text content by default — no script execution, and the
-    // raw tag should never appear as a live DOM element.
+    // raw tag should never appear as a live DOM element (on the contact step
+    // or the summary / save-failed page that follows).
     expect(await page.locator('script:has-text("alert(\\"xss\\")")').count()).toBe(0);
     expect(consoleErrors.filter(e => e.includes('xss'))).toHaveLength(0);
   });
@@ -99,25 +95,13 @@ test.describe('Security - Input Validation', () => {
 test.describe('Security - XSS Prevention', () => {
 
   test('should escape HTML in displayed company name', async ({ page }) => {
-    await page.goto('/assessment/statutory-health');
+    await reachContactStep(page);
+    await fillContact(page, { fullName: 'XSS Test', email: 'xss@test.com', phone: '9876543210', companyName: '<img src=x onerror=alert(1)>' });
+    await seeMyResults(page).click();
+    await page.waitForTimeout(2000);
 
-    const xssPayload = '<img src=x onerror=alert(1)>';
-
-    await page.getByLabel(/full name/i).fill('XSS Test');
-    await page.getByLabel(/email/i).fill('xss@test.com');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill(xssPayload);
-    await selectFromDropdown(page, /state/i, 'Maharashtra');
-    await selectFromDropdown(page, /employee/i, '10-19');
-    await selectFromDropdown(page, /industry/i, 'Information Technology');
-
-    await page.getByRole('button', { name: /continue to assessment/i }).click();
-    await page.waitForTimeout(1000);
-
-    // Reachable without OTP: applicability/compliance questions render the
-    // company name nowhere before /results/, but React's default escaping
-    // means no live onerror-bearing <img> should exist on the page at any
-    // point regardless.
+    // The summary shows the company name; React's default escaping means no
+    // live onerror-bearing <img> should exist on the page at any point.
     expect(await page.locator('img[onerror]').count()).toBe(0);
   });
 
@@ -128,17 +112,9 @@ test.describe('Security - XSS Prevention', () => {
       await dialog.dismiss();
     });
 
-    await page.goto('/assessment/statutory-health');
-
-    await page.getByLabel(/full name/i).fill('<script>alert("test")</script>');
-    await page.getByLabel(/email/i).fill('test@example.com');
-    await page.getByLabel(/phone/i).fill('9876543210');
-    await page.getByLabel(/company name/i).fill('Safe Company Name');
-    await selectFromDropdown(page, /state/i, 'Maharashtra');
-    await selectFromDropdown(page, /employee/i, '10-19');
-    await selectFromDropdown(page, /industry/i, 'Information Technology');
-
-    await page.getByRole('button', { name: /continue to assessment/i }).click();
+    await reachContactStep(page);
+    await fillContact(page, { fullName: '<script>alert("test")</script>', email: 'test@example.com', phone: '9876543210', companyName: 'Safe Company Name' });
+    await seeMyResults(page).click();
     await page.waitForTimeout(2000);
 
     expect(alertTriggered).toBe(false);
@@ -187,7 +163,9 @@ test.describe('Security - API Validation', () => {
         },
         responses: {
           pf_1: 'yes'
-        }
+        },
+        // Required consent, so the request reaches the insert path
+        consent: { version: 'assessment-v1-2026-12-06', required: true }
       }
     });
 

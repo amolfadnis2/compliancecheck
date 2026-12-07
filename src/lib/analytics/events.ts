@@ -195,7 +195,7 @@ export interface PromoRedeemedProps extends PaymentFunnelProps {
 
 export interface NewsletterSignupRequestedProps {
   /** Where the opt-in was given: home page form, checkout checkbox, or email-gate checkbox. */
-  source: 'home' | 'checkout' | 'email_gate';
+  source: 'home' | 'checkout' | 'email_gate' | 'contact_step' | 'penalty_calculator';
   succeeded: boolean;
 }
 
@@ -276,6 +276,12 @@ export interface SuggestionSubmittedProps {
 // =============================================================================
 
 export type PartnerSubmissionMode = 'self' | 'partner_on_behalf' | 'client_via_partner_link';
+
+export interface ContactStepProps {
+  assessment_type: AssessmentType;
+  is_partner: boolean;
+  questions_answered: number;
+}
 
 export interface PartnerModeToggledProps {
   on: boolean;
@@ -361,6 +367,17 @@ export const ANALYTICS_EVENTS = {
   PARTNER_DETAILS_SUBMITTED: 'partner_details_submitted',
   BRANDED_REPORT_GENERATED: 'branded_report_generated',
   BRANDED_REPORT_EMAILED: 'branded_report_emailed',
+
+  // Contact step (end of the 7 paid assessments)
+  CONTACT_STEP_VIEWED: 'contact_step_viewed',
+  CONTACT_STEP_SUBMITTED: 'contact_step_submitted',
+  CONTACT_STEP_ABANDONED: 'contact_step_abandoned',
+
+  // Compliance Penalty calculator
+  PENALTY_CALCULATOR_VIEWED: 'penalty_calculator_viewed',
+  PENALTY_CALCULATOR_COMPLETED: 'penalty_calculator_completed',
+  PENALTY_PDF_REQUESTED: 'penalty_pdf_requested',
+  PENALTY_ASSESSMENT_CTA_CLICKED: 'penalty_assessment_cta_clicked',
 
   // Newsletter
   NEWSLETTER_SIGNUP_REQUESTED: 'newsletter_signup_requested',

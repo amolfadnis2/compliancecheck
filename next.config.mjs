@@ -18,6 +18,8 @@ const nextConfig = {
   },
   // PostHog reverse proxy: the browser sends analytics to our own domain
   // (/ingest) so ad-blockers that block *.posthog.com don't drop events.
+  // In production the proxy is the [[redirects]] in netlify.toml (these
+  // rewrites broke event batches on Netlify); these serve `npm run dev`.
   // PostHog's API uses trailing slashes (/e/, /decide/), so Next must not
   // redirect them away.
   skipTrailingSlashRedirect: true,

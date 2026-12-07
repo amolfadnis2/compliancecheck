@@ -20,10 +20,13 @@ import {
   GRATUITY_RULES_LAST_REVIEWED,
   calculateGratuity,
   formatCurrency,
+  type EmploymentType,
   type GratuityInput,
   type GratuityResult,
 } from '@/lib/calculators/gratuity-calculator'
 import { getAcquisition } from '@/lib/analytics/entry-source'
+import { AssessmentCTA } from '@/components/site/AssessmentCTA'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 
 // Local storage key
 const STORAGE_KEY = 'gratuity_calculator_progress'
@@ -39,7 +42,7 @@ export default function GratuityCalculatorPage() {
   const [hasRestoredProgress, setHasRestoredProgress] = useState(false)
 
   // Calculator input states
-  const [employmentType, setEmploymentType] = useState<'regular' | 'fixed_term' | 'journalist' | null>(null)
+  const [employmentType, setEmploymentType] = useState<EmploymentType | null>(null)
   const [basicDA, setBasicDA] = useState<string>('')
   const [totalPay, setTotalPay] = useState<string>('')
   const [dateOfJoining, setDateOfJoining] = useState<string>('')
@@ -157,7 +160,7 @@ export default function GratuityCalculatorPage() {
   const today = new Date().toISOString().split('T')[0]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-slate-50">
+    <div className="min-h-screen bg-gradient-to-b from-white to-slate-50 dark:from-gray-950 dark:to-gray-900">
       <AssessmentHeader 
         title="ComplianceCheck"
         subtitle="Gratuity Calculator"
@@ -166,7 +169,9 @@ export default function GratuityCalculatorPage() {
       />
 
       <div className="max-w-2xl mx-auto py-8 px-4">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Gratuity Calculator India (2026 Labour Code)</h1>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Gratuity Calculator as per New Labour Code 2025 (India)</h1>
+        <p className="-mt-3 mb-6 text-gray-600 dark:text-gray-300">Enter your date of joining, exit date and last drawn Basic + DA. Works for permanent, fixed-term (1-year rule) and contract employees. Formula: 15/26 × last wages × years of service, capped at {formatCurrency(GRATUITY_CONSTANTS.MAX_CEILING)}.</p>
+        <AssessmentCTA assessment={ASSESSMENT_TYPES.LABOUR_CODE} variant="top" postSlug="calculator-gratuity" />
 
         {/* Progress Bar */}
         <div className="mb-8">
@@ -543,6 +548,8 @@ export default function GratuityCalculatorPage() {
                 )}
               </CardContent>
             </Card>
+
+            <AssessmentCTA assessment={ASSESSMENT_TYPES.LABOUR_CODE} variant="inline" postSlug="calculator-gratuity" />
 
             {/* Actions - No Save Button */}
             <div className="space-y-3">

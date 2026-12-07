@@ -5,10 +5,13 @@ import { Mail, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { trackEvent } from '@/lib/analytics'
+import { analytics } from '@/lib/analytics'
+import { ConsentFields, type ConsentFieldsValue } from '@/components/identity/ConsentCheckboxes'
+import { toConsentPayload } from '@/lib/assessments/contact-details'
 import type { BusinessInput, PenaltyExposureResult } from '@/lib/calculators/penalty-exposure/types'
 import { generatePenaltyPDF } from '@/lib/calculators/penalty-exposure/pdf-generator'
 import { getAcquisition } from '@/lib/analytics/entry-source'
+import { requestNewsletterSignup } from '@/lib/newsletter/client'
 
 interface Props {
   input: BusinessInput
@@ -21,6 +24,8 @@ export function EmailGate({ input, result }: Props) {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [errorMsg, setErrorMsg] = useState('')
+  const [consent, setConsent] = useState<ConsentFieldsValue>({ required: false, deadlineReminders: false, marketing: false })
+  const [consentError, setConsentError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,11 +34,20 @@ export function EmailGate({ input, result }: Props) {
       return
     }
 
+    const consentPayload = toConsentPayload(consent)
+    if (!consentPayload) {
+      setConsentError('Please accept the Terms and Privacy Policy to receive your report.')
+      return
+    }
+    setConsentError('')
+    // The marketing box is the newsletter opt-in (double opt-in by email).
+    if (consent.marketing) void requestNewsletterSignup(email.trim(), 'penalty_calculator')
+
     setStatus('loading')
     setErrorMsg('')
 
     try {
-      trackEvent('penalty_pdf_requested', { email_domain: email.split('@')[1] })
+      analytics.penaltyPdfRequested()
 
       const pdfDataUri = generatePenaltyPDF(input, result)
       // Strip the data URI prefix to get pure base64
@@ -45,6 +59,7 @@ export function EmailGate({ input, result }: Props) {
         body: JSON.stringify({
           acquisition: getAcquisition(),
           email,
+          consent: consentPayload,
           pdfBase64: base64,
           input,
           summary: {
@@ -92,8 +107,8 @@ export function EmailGate({ input, result }: Props) {
         Includes per-law breakdown, remediation steps, government portal links, and methodology.
         Delivered as a PDF — no account required.
       </p>
-      <form onSubmit={handleSubmit} className="flex gap-2">
-        <div className="flex-1">
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div>
           <Label htmlFor="report-email" className="sr-only">Email address</Label>
           <Input
             id="report-email"
@@ -105,10 +120,19 @@ export function EmailGate({ input, result }: Props) {
             className="bg-white dark:bg-gray-900"
           />
         </div>
+        {/* Consent sits above the button, so it is read before sending */}
+        <ConsentFields
+          value={consent}
+          onChange={(v) => {
+            setConsent(v)
+            if (v.required) setConsentError('')
+          }}
+          error={consentError}
+        />
         <Button
           type="submit"
           disabled={status === 'loading'}
-          className="bg-blue-700 hover:bg-blue-800 text-white flex-shrink-0"
+          className="bg-blue-700 hover:bg-blue-800 text-white"
         >
           {status === 'loading' ? (
             <>

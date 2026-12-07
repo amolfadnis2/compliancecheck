@@ -6,10 +6,10 @@
  * A tick box — "I'm a CA / CS / lawyer / consultant filling this in for a
  * client" — that reveals the partner's details to show on the report (firm,
  * designation, logo, colour...). State lives in `@/lib/partner/partner-store`
- * so the host page only validates (`validatePartnerStep`) and submits
- * (`partnerSubmitFields`). When the host form already collects name / email /
- * phone those become the partner's own (relabelled via `usePartnerMode`);
- * pass `includeContact` when it does not (DPDP).
+ * so the host page only validates (`validatePartnerFirm` on Step 0, passing
+ * the message back as `error`; `validatePartnerStep` on the contact step) and
+ * submits (`partnerSubmitFields`). The host form's name / email / phone become the
+ * partner's own (relabelled via `usePartnerMode`).
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -34,13 +34,19 @@ const SWATCHES = ['#1E40AF', '#0F766E', '#15803D', '#B91C1C', '#7C3AED', '#C2410
 
 export function PreparedForClientSection({
   assessmentType,
-  includeContact = false,
+  error,
 }: {
   assessmentType: AssessmentType
-  /** Ask for the partner's name / email / phone here (host form lacks them). */
-  includeContact?: boolean
+  /** Step 0's `validatePartnerFirm()` message, shown at the end of the block. */
+  error?: string | null
 }) {
   const { enabled, attested, details, prefilled } = usePartnerState()
+  const errorRef = useRef<HTMLParagraphElement>(null)
+
+  // The Continue button is below the block: bring the message into view
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [error])
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -127,23 +133,6 @@ export function PreparedForClientSection({
       {enabled && (
         <div className="space-y-4 border-t border-border pt-4">
           <p className="text-sm font-semibold text-foreground">Your details (shown on the report)</p>
-
-          {includeContact && (
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="pb-name">Your name *</Label>
-                <Input id="pb-name" placeholder="Asha Rao" {...field('preparerName')} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="pb-email">Your email * (report is sent here)</Label>
-                <Input id="pb-email" type="email" placeholder="asha@raoassociates.in" {...field('email')} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="pb-phone">Your phone</Label>
-                <Input id="pb-phone" placeholder="98765 43210" {...field('phone')} />
-              </div>
-            </div>
-          )}
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -247,10 +236,14 @@ export function PreparedForClientSection({
           </label>
 
           <p className="text-xs text-muted-foreground">
-            {includeContact
-              ? 'The rest of this form is about your client.'
-              : 'Below, your name, email and phone are yours (the report is sent to you); company, state, size and industry are your client’s.'}
+            Answer the questions for your client’s business. On the last step, “Your results are ready”, the name, email and WhatsApp number are yours (the report is sent to you) and the company name is your client’s.
           </p>
+
+          {error && (
+            <p ref={errorRef} role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
         </div>
       )}
     </div>

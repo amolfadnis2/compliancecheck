@@ -16,17 +16,9 @@ const ASSESSMENT_URL = `${BASE_URL}/assessment/auto-dealer`
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-async function fillDetailsForm(page: Page, data: {
-  fullName: string
-  email: string
-  phone: string
-  companyName: string
-}) {
-  await page.fill('input[id="fullName"]', data.fullName)
-  await page.fill('input[id="email"]', data.email)
-  await page.fill('input[id="phone"]', data.phone)
-  await page.fill('input[id="companyName"]', data.companyName)
-  await page.click('button[type="submit"]')
+// Step 0 asks no contact details: they come after phase 6, on the results page.
+async function startAssessment(page: Page) {
+  await page.getByRole('button', { name: /Start Applicability Check/ }).click()
 }
 
 async function answerApplicabilityQuestion(page: Page, answerValue: string) {
@@ -55,13 +47,13 @@ test.describe('Persona 1: Solo 2-Wheeler dealer', () => {
     await expect(page.getByText('PDF report')).toBeVisible()
   })
 
-  test('validates details form — required fields', async ({ page }) => {
+  test('Step 0 asks for no contact details', async ({ page }) => {
     await page.goto(ASSESSMENT_URL)
-    await page.click('button[type="submit"]')
-    await expect(page.locator('text=Name must be at least 2 characters')).toBeVisible()
-    await expect(page.locator('text=Invalid email address')).toBeVisible()
-    await expect(page.locator('text=Enter a valid 10-digit Indian mobile number')).toBeVisible()
-    await expect(page.locator('text=Dealership name is required')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Start Applicability Check/ })).toBeVisible()
+    await expect(page.locator('input[id="fullName"]')).toHaveCount(0)
+    await expect(page.locator('input[id="email"]')).toHaveCount(0)
+    await expect(page.locator('input[id="phone"]')).toHaveCount(0)
+    await expect(page.locator('input[id="companyName"]')).toHaveCount(0)
   })
 
   test('labour regime toggle switches between New and Legacy', async ({ page }) => {
@@ -73,14 +65,9 @@ test.describe('Persona 1: Solo 2-Wheeler dealer', () => {
     await expect(page.getByText('New Labour Codes (default)')).toBeVisible()
   })
 
-  test('details form accepts valid input and shows applicability phase', async ({ page }) => {
+  test('starting shows the applicability phase', async ({ page }) => {
     await page.goto(ASSESSMENT_URL)
-    await fillDetailsForm(page, {
-      fullName: 'Ramesh Yadav',
-      email: 'ramesh@yamahatest.co.in',
-      phone: '9123456780',
-      companyName: 'Ramesh Motors',
-    })
+    await startAssessment(page)
     await expect(page.locator('[aria-label*="progress"], [class*="Progress"]').first()).toBeVisible({ timeout: 10000 })
   })
 })
@@ -95,19 +82,14 @@ test.describe('Persona 2: Mid-size 4W dealer with workshop', () => {
     await expect(page.locator('text=IRDAI MISP')).toBeVisible()
   })
 
-  test('back-navigation from first applicability question returns to details form', async ({ page }) => {
+  test('back-navigation from first applicability question returns to Step 0', async ({ page }) => {
     await page.goto(ASSESSMENT_URL)
-    await fillDetailsForm(page, {
-      fullName: 'Sunita Patel',
-      email: 'sunita@mahindratest.co.in',
-      phone: '9876543210',
-      companyName: 'Patel Auto Sales Pvt Ltd',
-    })
+    await startAssessment(page)
     // Wait for applicability phase
     await expect(page.locator('button[aria-label*="Back"]')).toBeVisible({ timeout: 10000 })
     await page.locator('button[aria-label*="Back"]').click()
-    // Should be back on details form
-    await expect(page.locator('input[id="fullName"]')).toBeVisible()
+    // Should be back on Step 0
+    await expect(page.getByRole('button', { name: /Start Applicability Check/ })).toBeVisible()
   })
 })
 
@@ -184,7 +166,7 @@ test.describe('Results page', () => {
     await expect(page).toHaveURL(/auto-dealer/)
   })
 
-  test('results page shows email gate when localStorage has valid profile', async ({ page }) => {
+  test('results page renders from localStorage when the row is not on the server', async ({ page }) => {
     const fakeId = 'fake-results-test-456'
     await page.goto(ASSESSMENT_URL)
     await page.evaluate((id) => {
@@ -202,8 +184,51 @@ test.describe('Results page', () => {
       }))
     }, fakeId)
     await page.goto(`${BASE_URL}/assessment/auto-dealer/results/${fakeId}`)
-    // Should show either email gate, payment gate, or loading state
+    // Summary / payment gate or loading state — no email code step any more
     await expect(page.locator('main')).toBeVisible({ timeout: 5000 })
+    await expect(page.getByText('Verify your email to view results')).toHaveCount(0)
+  })
+
+  test('after phase 6 the results page asks for contact details, then saves them with consent', async ({ page }) => {
+    const id = '11111111-2222-3333-4444-555555555555'
+    await page.goto(ASSESSMENT_URL)
+    await page.evaluate((aid) => {
+      localStorage.setItem(`auto_dealer_profile_${aid}`, JSON.stringify({
+        AD_APP_001: 'pvt_ltd',
+        AD_APP_003: '20_49',
+        AD_APP_008: '4w_only',
+        AD_APP_011: 'yes',
+        AD_APP_labour_regime: 'new',
+      }))
+    }, id)
+
+    // The row has no contact yet: the report route answers contact_required
+    await page.route(`**/api/assessment/auto-dealer/${id}/report.pdf`, (route) =>
+      route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'contact_required' }) })
+    )
+    let contactBody: Record<string, unknown> | null = null
+    await page.route('**/api/assessment/auto-dealer/contact', async (route) => {
+      contactBody = route.request().postDataJSON() as Record<string, unknown>
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true }) })
+    })
+
+    await page.goto(`${BASE_URL}/assessment/auto-dealer/results/${id}`)
+    await expect(page.getByText('Your results are ready')).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText('Verify your email to view results')).toHaveCount(0)
+
+    await page.fill('#contact-fullName', 'Ramesh Yadav')
+    await page.fill('#contact-email', 'ramesh@yamahatest.co.in')
+    await page.fill('#contact-phone', '9123456780')
+    await page.fill('#contact-companyName', 'Ramesh Motors')
+    await page.locator('#consent-required').click()
+    await page.getByRole('button', { name: /See my results/ }).click()
+
+    await expect.poll(() => contactBody).not.toBeNull()
+    expect(contactBody).toMatchObject({
+      assessmentId: id,
+      contact: { fullName: 'Ramesh Yadav', email: 'ramesh@yamahatest.co.in', phone: '9123456780', companyName: 'Ramesh Motors' },
+      consent: { required: true },
+    })
   })
 })
 

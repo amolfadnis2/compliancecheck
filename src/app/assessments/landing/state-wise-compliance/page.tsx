@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 import Link from 'next/link'
+import { LandingRelatedLinks } from '@/components/site/LandingRelatedLinks'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
@@ -8,8 +9,8 @@ import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandi
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
-  title: 'State-Wise Compliance Check | Professional Tax, LWF, S&E Act | ComplianceCheck',
-  description: 'Find out which compliance rules apply in your state: Professional Tax, Labour Welfare Fund, Shops & Establishments and more. Free summary; full report ₹499.',
+  title: 'State-wise Compliance Check: Professional Tax, LWF, S&E',
+  description: 'Find out which compliance rules apply in your state: Professional Tax, Labour Welfare Fund, Shops & Establishments. Free summary; full report ₹499.',
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/state-wise-compliance',
   },
@@ -191,6 +192,8 @@ export default function StateWiseCompliancePage() {
           <Link href="/assessment/state-wise-compliance" className={styles.btnWhite}>Check My State →</Link>
         </div>
       </section>
+
+      <LandingRelatedLinks type={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} containerClassName={styles.container} />
 
       <footer className={styles.footer}>
         <div className={styles.container}>

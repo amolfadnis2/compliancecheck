@@ -5,15 +5,14 @@ import { CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
 import { analytics } from '@/lib/analytics/tracking'
 import { trackGoogleAdsPurchase } from '@/lib/analytics/google-ads'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { getSampleReportPath } from '@/lib/pdf/sample-report-paths'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
-import { NEWSLETTER_CONSENT_TEXT } from '@/lib/newsletter/consent'
 import { requestNewsletterSignup } from '@/lib/newsletter/client'
+import { ConsentFields, type ConsentFieldsValue } from '@/components/identity/ConsentCheckboxes'
+import { toConsentPayload } from '@/lib/assessments/contact-details'
 
 // Minimal type for the client-side Razorpay Checkout widget
 interface RazorpayOptions {
@@ -87,10 +86,18 @@ export function PaymentGate({
   // Optional: where the detailed report is sent on WhatsApp.
   const [phone, setPhone] = useState(defaultPhone ?? '')
   const [promoCode, setPromoCode] = useState('')
-  const [newsletterOptIn, setNewsletterOptIn] = useState(false)
   const [showPromo, setShowPromo] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // New-flow rows always pass defaultEmail (consent was taken on the contact
+  // step). Without one — rows saved before that step existed — or when the
+  // buyer changes it to another address, take consent here for the new one.
+  // (Inline trim + lower-case: normaliseEmail lives in a server-only module.)
+  const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const needsConsent = !defaultEmail || !sameEmail(email, defaultEmail)
+  const [consent, setConsent] = useState<ConsentFieldsValue>({ required: false, deadlineReminders: false, marketing: false })
+  const [consentError, setConsentError] = useState<string | undefined>(undefined)
+  const consentBody = needsConsent ? { consent: toConsentPayload(consent) ?? undefined } : {}
 
   const isLiveMode = !!assessmentId && !!assessmentType
   // "See what you get before you pay" — the report is the product, so a buyer
@@ -124,9 +131,14 @@ export function PaymentGate({
       setError('Please enter a valid 10-digit Indian mobile number, or leave it blank')
       return false
     }
-    // Opt-in is independent of the payment outcome; the server emails a
-    // confirmation link (double opt-in) and ignores repeats.
-    if (newsletterOptIn) void requestNewsletterSignup(email.trim(), 'checkout')
+    if (needsConsent && !consent.required) {
+      setError(null)
+      setConsentError('Please agree to the Terms and Privacy Policy to continue')
+      return false
+    }
+    // The marketing box is the newsletter opt-in. Independent of the payment
+    // outcome; the server emails a confirmation link and ignores repeats.
+    if (needsConsent && consent.marketing) void requestNewsletterSignup(email.trim(), 'checkout')
     return true
   }
 
@@ -153,7 +165,7 @@ export function PaymentGate({
       const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assessmentId, assessmentType, email, phone: normalizedPhone ?? undefined }),
+        body: JSON.stringify({ assessmentId, assessmentType, email, phone: normalizedPhone ?? undefined, ...consentBody }),
       })
       const orderData = await orderRes.json()
 
@@ -239,7 +251,7 @@ export function PaymentGate({
       const res = await fetch('/api/payment/redeem-waiver', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assessmentId, assessmentType, code: promoCode, email, phone: normalizedPhone ?? undefined }),
+        body: JSON.stringify({ assessmentId, assessmentType, code: promoCode, email, phone: normalizedPhone ?? undefined, ...consentBody }),
       })
       const data = await res.json()
 
@@ -311,17 +323,16 @@ export function PaymentGate({
             <p className="text-xs text-gray-500">
               Your detailed report is emailed to you. Add a WhatsApp number to send it there in one tap.
             </p>
-            <div className="flex items-start gap-2.5 pt-1">
-              <Checkbox
-                id="newsletter-opt-in"
-                checked={newsletterOptIn}
-                onCheckedChange={(v) => setNewsletterOptIn(v === true)}
-                disabled={loading}
+            {needsConsent && (
+              <ConsentFields
+                value={consent}
+                onChange={(v) => {
+                  setConsent(v)
+                  if (v.required) setConsentError(undefined)
+                }}
+                error={consentError}
               />
-              <Label htmlFor="newsletter-opt-in" className="text-xs font-normal leading-snug text-gray-600 cursor-pointer">
-                {NEWSLETTER_CONSENT_TEXT}
-              </Label>
-            </div>
+            )}
           </div>
         )}
 

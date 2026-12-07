@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 import Link from 'next/link'
+import { LandingRelatedLinks } from '@/components/site/LandingRelatedLinks'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
@@ -8,7 +9,7 @@ import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandi
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
-  title: 'Statutory Health Check | PF, ESI, PT, Gratuity & Bonus Compliance | ComplianceCheck',
+  title: 'Statutory Compliance Check: PF, ESI, PT, Gratuity, Bonus',
   description: 'Quick 10-minute assessment for PF, ESI, Professional Tax, Gratuity & Bonus compliance. Get instant compliance score and action items. Full report ₹499.',
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/statutory-health-check',
@@ -239,6 +240,8 @@ export default function StatutoryHealthCheckPage() {
       </section>
 
       {/* Footer */}
+      <LandingRelatedLinks type={ASSESSMENT_TYPES.STATUTORY_HEALTH} containerClassName={styles.container} />
+
       <footer className={styles.footer}>
         <div className={styles.container}>
           <div className={styles.footerContent}>

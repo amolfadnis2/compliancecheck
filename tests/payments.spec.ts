@@ -1,5 +1,6 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, type AssessmentType } from '../src/lib/constants/assessment-types'
+import { ASSESSMENT_CONSENT } from '../src/lib/constants/consent'
 
 /**
  * Paywall end-to-end.
@@ -106,25 +107,35 @@ const person = () => {
 async function submit(request: APIRequestContext, type: AssessmentType, p: ReturnType<typeof person>): Promise<string> {
   const d = p.details
   const routes: Record<string, [string, unknown]> = {
-    [ASSESSMENT_TYPES.STATUTORY_HEALTH]: ['statutory-health-submit', { userDetails: d, responses: { pf_1: 'yes', pf_2: 'no', esi_1: 'no', pt_2: 'no', bonus_1: 'yes' } }],
+    [ASSESSMENT_TYPES.STATUTORY_HEALTH]: ['statutory-health-submit', {
+      userDetails: d,
+      responses: { pf_1: 'yes', pf_2: 'no', esi_1: 'no', pt_2: 'no', bonus_1: 'yes' },
+      // Required since the details-last change (400 consent_required without it)
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
+    }],
     [ASSESSMENT_TYPES.LABOUR_CODE]: ['labour-code-submit', {
       userDetails: { ...d, contactName: d.fullName, contactEmail: d.email },
       responses: { wages_1: 'yes', wages_2: 'no', wages_4: 'no', ss_1: 'yes', ss_2: 'no' },
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
     [ASSESSMENT_TYPES.DPDP]: ['dpdp-submit', {
-      organizationProfile: { processesChildrenData: 'no', processesHealthData: 'no', processesSensitiveData: 'no', crossBorderTransfers: 'no', state: 'Maharashtra', employeeCount: '20-49', industry: 'Manufacturing' },
+      // Contact details from the contact step travel inside organizationProfile
+      organizationProfile: { ...d, revenue: 'Below ₹5 crore', processesChildrenData: 'no', processesHealthData: 'no', processesSensitiveData: 'no', crossBorderTransfers: 'no' },
       responses: { consent_4: 'yes', consent_5: 'no', security_3: 'no', gov_3: 'no' },
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
     [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: ['state-wise-submit', {
       userDetails: d,
       phase1Responses: { APP_02: 'maharashtra', APP_06: '20-49' },
       phase2Responses: { EPF_01: 'yes', EPF_02: 'no', ESI_01: 'no' },
       scoreResult: { overallScore: 33, categoryScores: {}, status: 'Non-Compliant', gaps: [], compliantItems: [] },
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
     [ASSESSMENT_TYPES.FOOD_BUSINESS]: ['food-business-submit', {
       userDetails: d,
       responses: { fssai_license_obtained: 'yes', fssai_displayed: 'no', fire_noc_obtained: 'no' },
       score: 33,
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
   }
   const [route, body] = routes[type]
@@ -138,6 +149,13 @@ async function submit(request: APIRequestContext, type: AssessmentType, p: Retur
 test.describe('paywall — paid flow (promo code)', () => {
   test.skip(!PROMO, 'Set E2E_PROMO_CODE (and BASE_URL with Supabase) to run')
 
+  test('auto_dealer: an id with no saved row shows the save-failed page, not a summary', async ({ page }) => {
+    // /start hands back a random UUID when its insert fails; report.pdf then answers 404
+    await page.goto('/assessment/auto-dealer/results/00000000-0000-4000-8000-000000000000')
+    await expect(page.getByText(/couldn.t save your assessment/i)).toBeVisible()
+    await expect(page.getByText(/your compliance summary/i)).toHaveCount(0)
+  })
+
   for (const type of [
     ASSESSMENT_TYPES.STATUTORY_HEALTH,
     ASSESSMENT_TYPES.LABOUR_CODE,
@@ -150,11 +168,7 @@ test.describe('paywall — paid flow (promo code)', () => {
       const id = await submit(request, type, p)
       const pdfUrl = `/api/report/${id}/pdf?email=${encodeURIComponent(p.email)}`
 
-      // DPDP collects no contact details at submit, so its PDF ownership check
-      // is by entitlement email only; the others must refuse with 402.
-      if (type !== ASSESSMENT_TYPES.DPDP) {
-        expect((await request.get(pdfUrl)).status()).toBe(402)
-      }
+      expect((await request.get(pdfUrl)).status()).toBe(402)
 
       await page.goto(`/results/${id}?type=${type}`)
       await expect(page.getByText('Unlock your full compliance report')).toBeVisible()
@@ -167,11 +181,9 @@ test.describe('paywall — paid flow (promo code)', () => {
 
       await expect(page.getByText('Unlock your full compliance report')).toHaveCount(0, { timeout: 15_000 })
 
-      if (type !== ASSESSMENT_TYPES.DPDP) {
-        const res = await request.get(pdfUrl)
-        expect(res.status()).toBe(200)
-        expect(res.headers()['content-type']).toContain('application/pdf')
-      }
+      const res = await request.get(pdfUrl)
+      expect(res.status()).toBe(200)
+      expect(res.headers()['content-type']).toContain('application/pdf')
     })
   }
 

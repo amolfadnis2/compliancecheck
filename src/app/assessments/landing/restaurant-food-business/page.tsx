@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 import Link from 'next/link'
+import { LandingRelatedLinks } from '@/components/site/LandingRelatedLinks'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
@@ -8,7 +9,7 @@ import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandi
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
-  title: 'Restaurant & Food Business Compliance | FSSAI, Fire NOC, Liquor License | ComplianceCheck',
+  title: 'Restaurant Compliance Check: FSSAI, Fire NOC, Licences',
   description: 'Compliance check for restaurants, cloud kitchens and food businesses: FSSAI, Fire NOC, liquor licence, GST and labour. Free summary; full report ₹999.',
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/restaurant-food-business',
@@ -203,6 +204,8 @@ export default function RestaurantFoodBusinessPage() {
           <Link href="/assessment/food-business" className={styles.btnWhite}>Start — Free Summary →</Link>
         </div>
       </section>
+
+      <LandingRelatedLinks type={ASSESSMENT_TYPES.FOOD_BUSINESS} containerClassName={styles.container} />
 
       <footer className={styles.footer}>
         <div className={styles.container}>

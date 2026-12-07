@@ -4,7 +4,7 @@
  * same string, so the consent record matches what was on screen.
  */
 
-export const NEWSLETTER_SOURCES = ['home', 'checkout', 'email_gate'] as const
+export const NEWSLETTER_SOURCES = ['home', 'checkout', 'email_gate', 'contact_step', 'penalty_calculator'] as const
 export type NewsletterSource = (typeof NEWSLETTER_SOURCES)[number]
 
 export const NEWSLETTER_CONSENT_TEXT =

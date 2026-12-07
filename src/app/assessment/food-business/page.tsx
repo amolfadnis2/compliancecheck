@@ -1,34 +1,34 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
 import {
+  ArrowLeft,
   ArrowRight,
-  CheckCircle,
-  XCircle,
   Loader2,
   Utensils,
   AlertTriangle,
   Info,
   Shield
 } from 'lucide-react'
-import { Controller } from 'react-hook-form'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AssessmentHeader } from '@/components/assessment/assessment-header'
-import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, getLocalStorageKey } from '@/lib/constants/assessment-types'
-import { useAssessmentProgress } from '@/lib/hooks/useAssessmentProgress'
+import { AssessmentProgress } from '@/components/assessment/assessment-progress'
+import { YesNoButtons } from '@/components/assessment/yes-no-buttons'
+import { ContactDetailsStep } from '@/components/assessment/contact-details-step'
+import {
+  BusinessDetailsFields,
+  type BusinessDetailsValue,
+} from '@/components/assessment/business-details-fields'
+import { ASSESSMENT_TYPES, ASSESSMENT_PRICES } from '@/lib/constants/assessment-types'
 import { useAssessmentTracking, analytics } from '@/lib/analytics'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
-import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields, usePartnerMode, validatePartnerStep } from '@/lib/partner/partner-store'
-import { INDIAN_STATES, EMPLOYEE_COUNT_OPTIONS } from '@/lib/constants/india'
+import { validatePartnerFirm } from '@/lib/partner/partner-store'
+import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft'
+import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit'
+import type { DraftStage } from '@/lib/assessments/draft'
+import type { ContactDetails } from '@/lib/assessments/contact-details'
+import type { ConsentPayload } from '@/lib/consent/assessment-consent'
 
 // Import questions and applicability
 import {
@@ -46,93 +46,295 @@ import {
   calculateFoodBusinessScore,
   FOOD_BUSINESS_CATEGORIES,
 } from '@/lib/assessments/food-business-questions'
-import { getAcquisition } from '@/lib/analytics/entry-source'
 
 const fullReportPrice = `Rs. ${Math.round(ASSESSMENT_PRICES[ASSESSMENT_TYPES.FOOD_BUSINESS].amountPaise / 100).toLocaleString('en-IN')}`
 
 // ============================================================================
-// SCHEMAS & TYPES
+// TYPES & HELPERS
 // ============================================================================
 
-const userDetailsSchema = z.object({
-  fullName: z.string().min(2, 'Name must be at least 2 characters').max(100),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().regex(/^[6-9]\d{9}$/, 'Invalid Indian mobile number'),
-  companyName: z.string().min(2, 'Business name is required').max(200),
-  state: z.string().min(1, 'Please select your state'),
-  employeeCount: z.string().min(1, 'Please select employee count'),
-})
+// details (business) → applicability → summary → questions → contact (name, email, phone, company + consent)
+type Step = 'details' | 'applicability' | 'summary' | 'questions' | 'contact'
+type QuestionStep = 'applicability' | 'summary' | 'questions'
 
-type UserDetails = z.infer<typeof userDetailsSchema>
-
-type Step = 'details' | 'applicability' | 'summary' | 'questions'
-
+// Existing key, so drafts saved before the details-last change are still found
 const FOOD_BUSINESS_STORAGE_KEY = 'assessment_progress_food_business'
+const SUBMIT_ENDPOINT = '/api/assessment/food-business-submit'
+
+// Every food business is in hospitality; pre-selected so Step 0 is state + size only
+const EMPTY_BUSINESS: BusinessDetailsValue = { state: '', employeeCount: '', industry: 'Hospitality' }
+
+/** Body userDetails the food-business-submit route reads. */
+interface SubmitUserDetails {
+  fullName: string
+  email: string
+  phone: string
+  companyName: string
+  state: string
+  employeeCount: string
+  industry: string
+}
+
+/** Shape the old useAssessmentProgress hook stored under `data`. */
+interface LegacyProgress {
+  currentStep?: string
+  userDetails?: Partial<{
+    fullName: string
+    email: string
+    phone: string
+    companyName: string
+    state: string
+    employeeCount: string
+  }> | null
+  applicabilityResponses?: Record<string, string>
+  responses?: Record<string, string>
+}
+
+interface DraftData {
+  business?: BusinessDetailsValue
+  phase?: QuestionStep
+  applicabilityResponses?: Record<string, string>
+  applicabilityIndex?: number
+  responses?: Record<string, string>
+  currentQuestionIndex?: number
+  /** Legacy (pre-v2) drafts: `{ data: LegacyProgress, savedAt }` */
+  data?: LegacyProgress
+}
+
+// Legacy drafts: details (or none) = Step 0; anything later = questions
+function legacyStage(raw: { data?: LegacyProgress }): DraftStage {
+  const step = raw?.data?.currentStep
+  return !step || step === 'details' ? 'step0' : 'questions'
+}
+
+function legacyContact(legacy: LegacyProgress | undefined): Partial<ContactDetails> | undefined {
+  const u = legacy?.userDetails
+  if (!u) return undefined
+  const contact: Partial<ContactDetails> = {}
+  if (u.fullName) contact.fullName = u.fullName
+  if (u.email) contact.email = u.email
+  if (u.phone) contact.phone = u.phone
+  if (u.companyName) contact.companyName = u.companyName
+  return Object.keys(contact).length ? contact : undefined
+}
+
+/**
+ * Step 0 employee count (EMPLOYEE_COUNT_OPTIONS) → the applicability question's own
+ * buckets, which drive the 5 / 10 / 20 employee thresholds. '1-9' straddles the
+ * 5-employee threshold, so it maps to nothing and the question is still asked.
+ */
+const EMPLOYEE_BUCKETS: Record<string, string> = {
+  '10-19': '10_19',
+  '20-49': '20_49',
+  '50-99': '50_99',
+  '100-299': '100_plus',
+  '300-499': '100_plus',
+  '500+': '100_plus',
+}
+
+const EMPLOYEE_COUNT_VALUES: string[] =
+  FOOD_BUSINESS_APPLICABILITY_QUESTIONS.find(q => q.id === 'employee_count')?.options?.map(o => o.value) ?? []
+
+/** Applicability answers already given at Step 0 (state, and size when unambiguous). */
+function prefillFromBusiness(b: BusinessDetailsValue): Record<string, string> {
+  const prefill: Record<string, string> = {}
+  if (b.state) prefill.primary_state = b.state
+  const bucket = EMPLOYEE_BUCKETS[b.employeeCount]
+  if (bucket) prefill.employee_count = bucket
+  return prefill
+}
+
+/**
+ * Drop applicability answers older drafts stored wrongly (`not_applicable` for the
+ * pre-filled state / size, or a Step 0 range such as '10-19' as employee_count),
+ * then apply the Step 0 pre-fill.
+ */
+function repairApplicability(responses: Record<string, string>, b: BusinessDetailsValue): Record<string, string> {
+  const repaired = { ...responses }
+  if (repaired.primary_state === 'not_applicable') delete repaired.primary_state
+  if (repaired.employee_count && !EMPLOYEE_COUNT_VALUES.includes(repaired.employee_count)) {
+    delete repaired.employee_count
+  }
+  return { ...repaired, ...prefillFromBusiness(b) }
+}
+
+/** Index of the first applicability question still to be shown, or -1 when all are done. */
+function firstOpenApplicabilityIndex(responses: Record<string, string>): number {
+  return FOOD_BUSINESS_APPLICABILITY_QUESTIONS.findIndex(q => {
+    if (responses[q.id]) return false
+    if (q.id === 'alcohol_type' || q.id === 'alcohol_timing') return responses.serves_alcohol === 'yes'
+    if (q.id === 'women_count') return responses.employs_women === 'yes'
+    return true
+  })
+}
+
+function questionsFor(results: ApplicabilityResult[]): Question[] {
+  return filterQuestionsByApplicability(results.filter(r => r.applies).map(r => r.code))
+}
+
+function clamp(i: number, length: number) {
+  return Math.min(Math.max(i, 0), Math.max(length - 1, 0))
+}
+
+function validateBusiness(b: BusinessDetailsValue) {
+  const errors: Partial<Record<keyof BusinessDetailsValue, string>> = {}
+  if (!b.state) errors.state = 'Please select your state'
+  if (!b.employeeCount) errors.employeeCount = 'Please select employee count'
+  if (!b.industry) errors.industry = 'Please select your industry'
+  return errors
+}
 
 // ============================================================================
 // COMPONENT
 // ============================================================================
 
 export default function FoodBusinessAssessmentPage() {
-  const router = useRouter()
-  
   // Step management
   const [currentStep, setCurrentStep] = useState<Step>('details')
-  
-  // User details
-  const [userDetails, setUserDetails] = useState<UserDetails | null>(null)
-  
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
+
+  // Business details (Step 0)
+  const [business, setBusiness] = useState<BusinessDetailsValue>(EMPTY_BUSINESS)
+  const [businessErrors, setBusinessErrors] = useState<Partial<Record<keyof BusinessDetailsValue, string>>>({})
+
   // Applicability
   const [applicabilityIndex, setApplicabilityIndex] = useState(0)
   const [applicabilityResponses, setApplicabilityResponses] = useState<Record<string, string>>({})
   const [applicabilityResults, setApplicabilityResults] = useState<ApplicabilityResult[]>([])
-  
+
   // Main questions
   const [filteredQuestions, setFilteredQuestions] = useState<Question[]>([])
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [responses, setResponses] = useState<Record<string, string>>({})
-  
-  // UI state
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const isPartner = usePartnerMode()
-  const [partnerError, setPartnerError] = useState<string | null>(null)
-  
-  // Form
-  const { register, handleSubmit, control, formState: { errors } } = useForm<UserDetails>({
-    resolver: zodResolver(userDetailsSchema),
-  })
 
-  // Progress save/restore
-  const savedProgress = useAssessmentProgress(
-    FOOD_BUSINESS_STORAGE_KEY,
-    { currentStep, userDetails, applicabilityResponses, responses },
-    Object.keys(applicabilityResponses).length > 0 || Object.keys(responses).length > 0
+  const [hasRestoredProgress, setHasRestoredProgress] = useState(false)
+  // Contact lifted from a restored draft, copied once so auto-save never depends on `draft`
+  const [restoredContact, setRestoredContact] = useState<Partial<ContactDetails> | undefined>(undefined)
+
+  // The body last sent, so a local_ result is stored in today's shape
+  const submittedBody = useRef<Record<string, unknown> | null>(null)
+
+  const { draft, loaded, save, clear, discard } = useAssessmentDraft<DraftData>(FOOD_BUSINESS_STORAGE_KEY, legacyStage)
+  const { submit, submitting, error: submitError } = useAssessmentSubmit(
+    ASSESSMENT_TYPES.FOOD_BUSINESS,
+    SUBMIT_ENDPOINT,
+    {
+      clearDraft: clear,
+      localRecord: () =>
+        submittedBody.current
+          ? { ...submittedBody.current, completedAt: new Date().toISOString() }
+          : undefined,
+    }
   )
 
+  // Restore a saved draft once it has been read
+  const restored = useRef(false)
   useEffect(() => {
-    if (savedProgress.savedState && savedProgress.hasSaved) {
-      const s = savedProgress.savedState
-      if (s.userDetails) setUserDetails(s.userDetails)
-      if (s.applicabilityResponses && Object.keys(s.applicabilityResponses).length > 0) {
-        setApplicabilityResponses(s.applicabilityResponses)
-      }
-      if (s.responses && Object.keys(s.responses).length > 0) {
-        setResponses(s.responses)
-      }
-      if (s.currentStep && s.currentStep !== 'details') setCurrentStep(s.currentStep)
+    if (!loaded || restored.current) return
+    restored.current = true
+    if (!draft) return
+    const d = draft.data
+    const legacy = d.data
+    const b: BusinessDetailsValue = d.business ?? {
+      state: legacy?.userDetails?.state ?? '',
+      employeeCount: legacy?.userDetails?.employeeCount ?? '',
+      industry: EMPTY_BUSINESS.industry,
     }
-  // Only run once on mount
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const appResponses = repairApplicability(d.applicabilityResponses ?? legacy?.applicabilityResponses ?? {}, b)
+    const answers = d.responses ?? legacy?.responses ?? {}
+    setBusiness(b)
+    setApplicabilityResponses(appResponses)
+    setResponses(answers)
+    setRestoredContact(draft.contact ?? legacyContact(legacy))
+    setHasRestoredProgress(true)
+
+    if (draft.stage === 'step0') return
+    const legacyStep = legacy?.currentStep
+    let phase: QuestionStep =
+      d.phase ??
+      (legacyStep === 'summary' || legacyStep === 'questions' ? legacyStep : 'applicability')
+
+    if (draft.stage === 'questions' && phase === 'applicability') {
+      const open = firstOpenApplicabilityIndex(appResponses)
+      if (open !== -1) {
+        const idx = d.applicabilityIndex ?? open
+        setApplicabilityIndex(clamp(idx, FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length))
+        setCurrentStep('applicability')
+        return
+      }
+      phase = 'summary' // every applicability question is answered
+    }
+
+    // Applicability is complete: rebuild the results and the question list from its answers
+    const results = calculateApplicability(appResponses)
+    setApplicabilityResults(results)
+    setApplicabilityIndex(FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length - 1)
+    if (draft.stage === 'questions' && phase === 'summary') {
+      setCurrentStep('summary')
+      return
+    }
+    const questions = questionsFor(results)
+    setFilteredQuestions(questions)
+    const firstUnanswered = questions.findIndex(q => !answers[q.id])
+    const idx = d.currentQuestionIndex ?? (firstUnanswered === -1 ? questions.length - 1 : firstUnanswered)
+    setCurrentQuestionIndex(clamp(idx, questions.length))
+    setCurrentStep(draft.stage === 'contact' ? 'contact' : 'questions')
+  }, [loaded, draft])
+
+  // Auto-save once the user is past Step 0
+  useEffect(() => {
+    if (!restored.current || currentStep === 'details') return
+    save({
+      stage: currentStep === 'contact' ? 'contact' : 'questions',
+      data: {
+        business,
+        phase: currentStep === 'contact' ? 'questions' : currentStep,
+        applicabilityResponses,
+        applicabilityIndex,
+        responses,
+        currentQuestionIndex,
+      },
+      contact: restoredContact,
+    })
+  }, [currentStep, business, applicabilityResponses, applicabilityIndex, responses, currentQuestionIndex, save, restoredContact])
+
+  // Pending 800 ms auto-advance; cancelled by Start Fresh so the old timer
+  // cannot move the user forward again
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancelAdvance = () => {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current)
+    advanceTimer.current = null
+  }
+  useEffect(() => cancelAdvance, [])
+
+  const startFresh = () => {
+    cancelAdvance()
+    discard()
+    setHasRestoredProgress(false)
+    setCurrentStep('details')
+    setBusiness(EMPTY_BUSINESS)
+    setBusinessErrors({})
+    setApplicabilityIndex(0)
+    setApplicabilityResponses({})
+    setApplicabilityResults([])
+    setFilteredQuestions([])
+    setCurrentQuestionIndex(0)
+    setResponses({})
+    setRestoredContact(undefined)
+  }
+
+  // Applicability answers already given at Step 0 — those questions are skipped
+  const prefilled = prefillFromBusiness(business)
 
   // Current applicability question
   const currentApplicabilityQuestion = FOOD_BUSINESS_APPLICABILITY_QUESTIONS[applicabilityIndex]
-  
+
   // Current main question
   const currentQuestion = filteredQuestions[currentQuestionIndex]
 
   // Overall progress calculation (for two-tier progress system)
-  // Details: 0%, Applicability: 5-25%, Summary: 30%, Questions: 35-95%, Results: 100%
+  // Details: 0%, Applicability: 5-25%, Summary: 30%, Questions: 35-95%, Contact: 100%
   const overallProgress = (() => {
     if (currentStep === 'details') return 0
     if (currentStep === 'applicability') {
@@ -141,17 +343,17 @@ export default function FoodBusinessAssessmentPage() {
     }
     if (currentStep === 'summary') return 30
     if (currentStep === 'questions') {
-      const questionsPercent = filteredQuestions.length > 0 
-        ? (currentQuestionIndex / filteredQuestions.length) * 100 
+      const questionsPercent = filteredQuestions.length > 0
+        ? (currentQuestionIndex / filteredQuestions.length) * 100
         : 0
       return Math.round(35 + (questionsPercent * 0.60))
     }
-    return 100 // results
+    return 100 // contact
   })()
-  
+
   // Estimated question count based on current applicability responses
   const [estimatedQuestionCount, setEstimatedQuestionCount] = useState(TOTAL_POSSIBLE_QUESTIONS)
-  
+
   // Initialize assessment tracking
   const assessmentTracking = useAssessmentTracking({
     assessmentType: ASSESSMENT_TYPES.FOOD_BUSINESS,
@@ -159,7 +361,7 @@ export default function FoodBusinessAssessmentPage() {
     questionCount: filteredQuestions.length || estimatedQuestionCount,
     enableAutoAbandon: true,
   })
-  
+
   // Update estimated question count when applicability responses change
   useEffect(() => {
     if (Object.keys(applicabilityResponses).length > 0) {
@@ -170,73 +372,62 @@ export default function FoodBusinessAssessmentPage() {
     }
   }, [applicabilityResponses])
 
-  // Auto-skip conditional applicability questions
+  // Questions that are not shown: conditional ones that do not apply, and ones answered at Step 0
+  const isConditionalSkip = (id: string) => {
+    if (id === 'alcohol_type' || id === 'alcohol_timing') return applicabilityResponses.serves_alcohol !== 'yes'
+    if (id === 'women_count') return applicabilityResponses.employs_women !== 'yes'
+    return false
+  }
+  const isPrefilledSkip = (id: string) => id in prefilled
+
+  // Auto-skip conditional and pre-filled applicability questions
   useEffect(() => {
     if (currentStep !== 'applicability') return
-    
     const q = currentApplicabilityQuestion
-    let shouldSkip = false
-    
-    if (q.id === 'alcohol_type' || q.id === 'alcohol_timing') {
-      shouldSkip = applicabilityResponses.serves_alcohol !== 'yes'
-    }
-    if (q.id === 'women_count') {
-      shouldSkip = applicabilityResponses.employs_women !== 'yes'
-    }
-    // Skip questions pre-populated from Step 0 (state, employee count)
-    if ((q.id === 'primary_state' || q.id === 'employee_count') && applicabilityResponses[q.id]) {
-      shouldSkip = true
-    }
-    
-    if (shouldSkip) {
-      setApplicabilityResponses(prev => ({ ...prev, [q.id]: 'not_applicable' }))
-      setTimeout(() => {
-        if (applicabilityIndex < FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length - 1) {
-          setApplicabilityIndex(prev => prev + 1)
-        }
-      }, 100)
-    }
-  }, [applicabilityIndex, currentStep, currentApplicabilityQuestion, applicabilityResponses])
+    const conditional = isConditionalSkip(q.id)
+    if (!conditional && !isPrefilledSkip(q.id)) return
+
+    // Conditional skips are recorded as not_applicable; pre-filled answers are kept
+    if (conditional) setApplicabilityResponses(prev => ({ ...prev, [q.id]: 'not_applicable' }))
+    const timer = setTimeout(() => {
+      if (applicabilityIndex < FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length - 1) {
+        setApplicabilityIndex(prev => prev + 1)
+      }
+    }, 100)
+    return () => clearTimeout(timer)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [applicabilityIndex, currentStep, currentApplicabilityQuestion, applicabilityResponses.serves_alcohol, applicabilityResponses.employs_women, prefilled.primary_state, prefilled.employee_count])
 
   // ============================================================================
   // HANDLERS
   // ============================================================================
-  
-  // Step 0: User Details Submit
-  const onUserDetailsSubmit = (data: UserDetails) => {
-    const err = validatePartnerStep(partnerContactOf(data))
-    setPartnerError(err)
-    if (err) return
-    setUserDetails(data)
 
-    // Pre-populate state and employee count so applicability skips those questions
-    setApplicabilityResponses(prev => ({
-      ...prev,
-      primary_state: data.state,
-      employee_count: data.employeeCount,
-    }))
+  // Step 0: Business details (contact details come after the questions)
+  const onBusinessSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const errs = validateBusiness(business)
+    setBusinessErrors(errs)
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
+    if (Object.keys(errs).length > 0 || partnerErr) return
 
-    // Identify user in PostHog now that we have their email
-    analytics.identify(data.email, {
-      name: data.fullName,
-      company_name: data.companyName,
-      state: data.state,
-      employee_count: data.employeeCount,
-    })
+    // Pre-populate state (and size when unambiguous) so applicability skips those questions
+    setApplicabilityResponses(prev => ({ ...prev, ...prefillFromBusiness(business) }))
 
     setCurrentStep('applicability')
 
     // Track assessment start
     assessmentTracking.trackStart()
   }
-  
+
   // Applicability answer handler
   const handleApplicabilityAnswer = (answer: string) => {
     const questionId = currentApplicabilityQuestion.id
     setApplicabilityResponses(prev => ({ ...prev, [questionId]: answer }))
-    
+
     // Auto-advance after 800ms
-    setTimeout(() => {
+    cancelAdvance()
+    advanceTimer.current = setTimeout(() => {
       if (applicabilityIndex < FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length - 1) {
         setApplicabilityIndex(prev => prev + 1)
       } else {
@@ -247,102 +438,83 @@ export default function FoodBusinessAssessmentPage() {
       }
     }, 800)
   }
-  
+
   // Start main assessment from summary
   const handleStartMainAssessment = () => {
-    const applicableCodes = applicabilityResults.filter(r => r.applies).map(r => r.code)
-    const questions = filterQuestionsByApplicability(applicableCodes)
-    setFilteredQuestions(questions)
+    setFilteredQuestions(questionsFor(applicabilityResults))
+    setCurrentQuestionIndex(0)
     setCurrentStep('questions')
   }
-  
-  // Main question answer handler
+
+  // Main question answer handler — after the last question, the contact step
   const handleAnswer = (answer: string) => {
     setResponses(prev => ({ ...prev, [currentQuestion.id]: answer }))
-    
+
     // Track progress
     const answeredCount = Object.keys(responses).length + 1
     assessmentTracking.trackProgress(answeredCount, currentQuestion.category, currentQuestion.id)
-    
+
     // Auto-advance after 800ms
-    setTimeout(() => {
+    cancelAdvance()
+    advanceTimer.current = setTimeout(() => {
       if (currentQuestionIndex < filteredQuestions.length - 1) {
         setCurrentQuestionIndex(prev => prev + 1)
       } else {
-        handleSubmitAssessment()
+        setCurrentStep('contact')
       }
     }, 800)
   }
-  
-  // Submit assessment
-  const handleSubmitAssessment = async () => {
-    setIsSubmitting(true)
-    
-    try {
-      const calculatedResults = calculateFoodBusinessScore(filteredQuestions, responses)
 
-      // Track completion before the API call
-      assessmentTracking.trackComplete(
-        calculatedResults.overallScore,
-        {
-          high: calculatedResults.actionItems.filter(a => a.priority === 'high').length,
-          medium: calculatedResults.actionItems.filter(a => a.priority === 'medium').length,
-          low: calculatedResults.actionItems.filter(a => a.priority === 'low').length,
-        },
-        Object.keys(responses).length,
-        filteredQuestions.length - Object.keys(responses).length
-      )
+  const handleContactSubmit = (contact: ContactDetails, consent: ConsentPayload) => {
+    const calculatedResults = calculateFoodBusinessScore(filteredQuestions, responses)
 
-      const localPayload = {
-        userDetails,
-        applicabilityResponses,
-        applicabilityResults,
-        responses,
-        score: calculatedResults.overallScore,
-        categoryScores: calculatedResults.categoryScores,
-        actionItems: calculatedResults.actionItems,
-        completedAt: new Date().toISOString(),
-        assessmentType: ASSESSMENT_TYPES.FOOD_BUSINESS,
-      }
+    // Track completion before the API call
+    assessmentTracking.trackComplete(
+      calculatedResults.overallScore,
+      {
+        high: calculatedResults.actionItems.filter(a => a.priority === 'high').length,
+        medium: calculatedResults.actionItems.filter(a => a.priority === 'medium').length,
+        low: calculatedResults.actionItems.filter(a => a.priority === 'low').length,
+      },
+      Object.keys(responses).length,
+      filteredQuestions.length - Object.keys(responses).length
+    )
 
-      // Submit to API
-      let assessmentId: string
-      try {
-        const apiResponse = await fetch('/api/assessment/food-business-submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            acquisition: getAcquisition(),
-            ...localPayload,
-            score: calculatedResults.overallScore,
-            ...partnerSubmitFields(partnerContactOf(userDetails)),
-          }),
-        })
-        const apiData = await apiResponse.json()
-        assessmentId = apiData.assessmentId ?? `local_${Date.now()}`
-        onPartnerSubmitted(ASSESSMENT_TYPES.FOOD_BUSINESS, apiData.preparerId ?? undefined, partnerContactOf(userDetails))
-      } catch {
-        assessmentId = `local_${Date.now()}`
-      }
+    // Identify in PostHog now that we have the email (no name / company: §10, §19)
+    analytics.identify(contact.email, {
+      state: business.state,
+      employee_count: business.employeeCount,
+    })
 
-      // Always persist to localStorage so results page can read it
-      localStorage.setItem(getLocalStorageKey(assessmentId), JSON.stringify(localPayload))
-
-      router.push(`/results/${assessmentId}?type=${ASSESSMENT_TYPES.FOOD_BUSINESS}`)
-    } catch {
-      // Hard fallback — still redirect so user sees something
-      const fallbackId = `local_${Date.now()}`
-      router.push(`/results/${fallbackId}?type=${ASSESSMENT_TYPES.FOOD_BUSINESS}`)
-    } finally {
-      setIsSubmitting(false)
+    // `contact` is already normalised by ContactDetailsStep
+    const userDetails: SubmitUserDetails = {
+      fullName: contact.fullName,
+      email: contact.email,
+      phone: contact.phone,
+      companyName: contact.companyName,
+      state: business.state,
+      employeeCount: business.employeeCount,
+      industry: business.industry,
     }
+    const submissionData = {
+      userDetails,
+      applicabilityResponses,
+      applicabilityResults,
+      responses,
+      score: calculatedResults.overallScore,
+      categoryScores: calculatedResults.categoryScores,
+      actionItems: calculatedResults.actionItems,
+      assessmentType: ASSESSMENT_TYPES.FOOD_BUSINESS,
+    }
+    submittedBody.current = submissionData
+    void submit(submissionData, contact, consent)
   }
 
   // ============================================================================
   // RENDER FUNCTIONS
   // ============================================================================
-  
-  // Step 0: User Details Form
+
+  // Step 0: Business details
   const renderDetailsForm = () => (
     <Card className="max-w-2xl mx-auto">
       <CardHeader className="text-center">
@@ -355,80 +527,9 @@ export default function FoodBusinessAssessmentPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onUserDetailsSubmit)} className="space-y-4">
-          <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.FOOD_BUSINESS} />
-          <div className="space-y-2">
-            <Label htmlFor="fullName">Your Full Name *</Label>
-            <Input id="fullName" {...register('fullName')} placeholder="John Doe" />
-            {errors.fullName && <p className="text-sm text-red-500">{errors.fullName.message}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="email">{isPartner ? "Your Email * (report is sent here)" : "Email *"}</Label>
-            <Input id="email" type="email" {...register('email')} placeholder="john@restaurant.com" />
-            {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="phone">{isPartner ? "Your Mobile Number *" : "Mobile Number *"}</Label>
-            <div className="flex">
-              <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
-                +91
-              </span>
-              <Input id="phone" {...register('phone')} placeholder="9876543210" className="rounded-l-none" />
-            </div>
-            {errors.phone && <p className="text-sm text-red-500">{errors.phone.message}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="companyName">{isPartner ? "Client Restaurant / Business Name *" : "Restaurant / Business Name *"}</Label>
-            <Input id="companyName" {...register('companyName')} placeholder="The Food Hub" />
-            {errors.companyName && <p className="text-sm text-red-500">{errors.companyName.message}</p>}
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="state">{isPartner ? "Client Registered State *" : "Registered State *"}</Label>
-              <Controller
-                name="state"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="state">
-                      <SelectValue placeholder="Select state" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {INDIAN_STATES.map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.state && <p className="text-sm text-red-500">{errors.state.message}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="employeeCount">{isPartner ? "Client Employee Count *" : "Employee Count *"}</Label>
-              <Controller
-                name="employeeCount"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="employeeCount">
-                      <SelectValue placeholder="Select range" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EMPLOYEE_COUNT_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.employeeCount && <p className="text-sm text-red-500">{errors.employeeCount.message}</p>}
-            </div>
-          </div>
+        <form onSubmit={onBusinessSubmit} className="space-y-4" noValidate>
+          <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.FOOD_BUSINESS} error={partnerError} />
+          <BusinessDetailsFields value={business} onChange={setBusiness} errors={businessErrors} />
 
           <div className="bg-blue-50 p-4 rounded-lg mt-6">
             <div className="flex items-start gap-3">
@@ -445,7 +546,6 @@ export default function FoodBusinessAssessmentPage() {
             </div>
           </div>
 
-          {partnerError && <p className="text-sm text-red-600">{partnerError}</p>}
           <Button type="submit" className="w-full bg-orange-600 hover:bg-orange-700 h-12 text-lg">
             Start Assessment (up to {TOTAL_POSSIBLE_QUESTIONS} questions)
           </Button>
@@ -461,31 +561,21 @@ export default function FoodBusinessAssessmentPage() {
       </CardFooter>
     </Card>
   )
-  
+
   // Step 1: Applicability Questions
   const renderApplicabilityQuestion = () => {
     const q = currentApplicabilityQuestion
     const progress = ((applicabilityIndex + 1) / FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length) * 100
-    
-    // Check if this is a conditional question that should be skipped
-    const shouldSkip = () => {
-      if (q.id === 'alcohol_type' || q.id === 'alcohol_timing') {
-        return applicabilityResponses.serves_alcohol !== 'yes'
-      }
-      if (q.id === 'women_count') {
-        return applicabilityResponses.employs_women !== 'yes'
-      }
-      return false
-    }
-    
-    if (shouldSkip()) {
+
+    // Conditional questions that do not apply, and ones answered at Step 0, are skipped
+    if (isConditionalSkip(q.id) || isPrefilledSkip(q.id)) {
       return (
         <div className="flex justify-center py-8 text-sm text-gray-500">
           Skipping — not applicable to your business profile
         </div>
       )
     }
-    
+
     return (
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
@@ -497,7 +587,9 @@ export default function FoodBusinessAssessmentPage() {
               {applicabilityIndex + 1} of {FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length}
             </span>
           </div>
-          <Progress value={progress} aria-label={`Applicability progress: ${Math.round(progress)}% complete`} className="h-3 [&>div]:bg-green-600 mb-4" />
+          <div className="mb-4">
+            <AssessmentProgress value={progress} label={`Applicability progress: ${Math.round(progress)}% complete`} />
+          </div>
           <CardTitle className="text-lg">{q.text}</CardTitle>
           {q.helpText && (
             <CardDescription className="flex items-start gap-2 mt-2">
@@ -508,36 +600,13 @@ export default function FoodBusinessAssessmentPage() {
         </CardHeader>
         <CardContent>
           {q.type === 'yes_no' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                onClick={() => handleApplicabilityAnswer('yes')}
-                variant={applicabilityResponses[q.id] === 'yes' ? 'default' : 'outline'}
-                aria-pressed={applicabilityResponses[q.id] === 'yes'}
-                className={`h-16 text-lg ${
-                  applicabilityResponses[q.id] === 'yes'
-                    ? 'bg-green-700 hover:bg-green-800 text-white'
-                    : ''
-                }`}
-              >
-                <CheckCircle className="mr-2 h-5 w-5" />
-                Yes
-              </Button>
-              <Button
-                onClick={() => handleApplicabilityAnswer('no')}
-                variant={applicabilityResponses[q.id] === 'no' ? 'default' : 'outline'}
-                aria-pressed={applicabilityResponses[q.id] === 'no'}
-                className={`h-16 text-lg ${
-                  applicabilityResponses[q.id] === 'no'
-                    ? 'bg-red-700 hover:bg-red-800 text-white'
-                    : ''
-                }`}
-              >
-                <XCircle className="mr-2 h-5 w-5" />
-                No
-              </Button>
-            </div>
+            <YesNoButtons
+              onYes={() => handleApplicabilityAnswer('yes')}
+              onNo={() => handleApplicabilityAnswer('no')}
+              selectedAnswer={applicabilityResponses[q.id]}
+            />
           )}
-          
+
           {(q.type === 'single_choice' || q.type === 'multiple_choice') && q.options && (
             <div className="space-y-2">
               {q.options.map((opt) => (
@@ -546,8 +615,8 @@ export default function FoodBusinessAssessmentPage() {
                   onClick={() => handleApplicabilityAnswer(opt.value)}
                   variant={applicabilityResponses[q.id] === opt.value ? 'default' : 'outline'}
                   className={`w-full justify-start h-auto py-3 px-4 text-left ${
-                    applicabilityResponses[q.id] === opt.value 
-                      ? 'bg-orange-600 hover:bg-orange-700 text-white' 
+                    applicabilityResponses[q.id] === opt.value
+                      ? 'bg-orange-600 hover:bg-orange-700 text-white'
                       : ''
                   }`}
                 >
@@ -560,7 +629,7 @@ export default function FoodBusinessAssessmentPage() {
       </Card>
     )
   }
-  
+
   // Step 2: Summary Page
   const renderSummary = () => {
     const summary = generateApplicabilitySummary(applicabilityResults)
@@ -677,82 +746,104 @@ export default function FoodBusinessAssessmentPage() {
     const q = currentQuestion
     const progress = ((currentQuestionIndex + 1) / filteredQuestions.length) * 100
     const categoryInfo = FOOD_BUSINESS_CATEGORIES[q.category]
-    
+    const isLastQuestion = currentQuestionIndex === filteredQuestions.length - 1
+
     return (
-      <Card className="max-w-2xl mx-auto">
-        <CardHeader>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded">
-              {categoryInfo?.name || q.category}
-            </span>
-            <span className="text-sm text-gray-500">
-              {currentQuestionIndex + 1} of {filteredQuestions.length}
-            </span>
+      <div className="max-w-2xl mx-auto">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded">
+                {categoryInfo?.name || q.category}
+              </span>
+              <span className="text-sm text-gray-500">
+                {currentQuestionIndex + 1} of {filteredQuestions.length}
+              </span>
+            </div>
+            <div className="mb-4">
+              <AssessmentProgress value={progress} label={`Assessment progress: ${Math.round(progress)}% complete`} />
+            </div>
+            <CardTitle className="text-lg">{q.text}</CardTitle>
+            {q.helpText && (
+              <CardDescription className="flex items-start gap-2 mt-2">
+                <Info className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                {q.helpText}
+              </CardDescription>
+            )}
+          </CardHeader>
+          <CardContent>
+            {q.type === 'yes_no' && (
+              <YesNoButtons
+                onYes={() => handleAnswer('yes')}
+                onNo={() => handleAnswer('no')}
+                selectedAnswer={responses[q.id]}
+              />
+            )}
+
+            {q.type === 'multiple_choice' && q.options && (
+              <div className="space-y-2">
+                {q.options.map((opt) => (
+                  <Button
+                    key={opt}
+                    onClick={() => handleAnswer(opt)}
+                    variant={responses[q.id] === opt ? 'default' : 'outline'}
+                    className={`w-full justify-start h-auto py-3 px-4 text-left ${
+                      responses[q.id] === opt
+                        ? 'bg-orange-600 hover:bg-orange-700 text-white'
+                        : ''
+                    }`}
+                  >
+                    {opt}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Answers auto-advance; Continue only to move on from an already-answered last question */}
+        {isLastQuestion && responses[q.id] && (
+          <div className="flex justify-end mt-6">
+            <Button onClick={() => setCurrentStep('contact')} className="bg-green-700 hover:bg-green-800">
+              Continue
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
           </div>
-          <Progress value={progress} aria-label={`Assessment progress: ${Math.round(progress)}% complete`} className="h-3 [&>div]:bg-green-600 mb-4" />
-          <CardTitle className="text-lg">{q.text}</CardTitle>
-          {q.helpText && (
-            <CardDescription className="flex items-start gap-2 mt-2">
-              <Info className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
-              {q.helpText}
-            </CardDescription>
-          )}
-        </CardHeader>
-        <CardContent>
-          {q.type === 'yes_no' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                onClick={() => handleAnswer('yes')}
-                variant={responses[q.id] === 'yes' ? 'default' : 'outline'}
-                aria-pressed={responses[q.id] === 'yes'}
-                className={`h-16 text-lg ${
-                  responses[q.id] === 'yes'
-                    ? 'bg-green-700 hover:bg-green-800 text-white'
-                    : ''
-                }`}
-              >
-                <CheckCircle className="mr-2 h-5 w-5" />
-                Yes
-              </Button>
-              <Button
-                onClick={() => handleAnswer('no')}
-                variant={responses[q.id] === 'no' ? 'default' : 'outline'}
-                aria-pressed={responses[q.id] === 'no'}
-                className={`h-16 text-lg ${
-                  responses[q.id] === 'no'
-                    ? 'bg-red-700 hover:bg-red-800 text-white'
-                    : ''
-                }`}
-              >
-                <XCircle className="mr-2 h-5 w-5" />
-                No
-              </Button>
-            </div>
-          )}
-          
-          {q.type === 'multiple_choice' && q.options && (
-            <div className="space-y-2">
-              {q.options.map((opt) => (
-                <Button
-                  key={opt}
-                  onClick={() => handleAnswer(opt)}
-                  variant={responses[q.id] === opt ? 'default' : 'outline'}
-                  className={`w-full justify-start h-auto py-3 px-4 text-left ${
-                    responses[q.id] === opt 
-                      ? 'bg-orange-600 hover:bg-orange-700 text-white' 
-                      : ''
-                  }`}
-                >
-                  {opt}
-                </Button>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        )}
+      </div>
     )
   }
-  
+
+  // Step 4: Contact details + consent, then results
+  const renderContact = () => (
+    <div className="max-w-2xl mx-auto space-y-6">
+      <Card>
+        <CardContent className="pt-6">
+          <ContactDetailsStep
+            assessmentType={ASSESSMENT_TYPES.FOOD_BUSINESS}
+            questionsAnswered={Object.keys(responses).length}
+            initial={restoredContact}
+            submitting={submitting}
+            submitError={submitError}
+            onSubmit={handleContactSubmit}
+          />
+        </CardContent>
+      </Card>
+
+      <Button
+        variant="ghost"
+        onClick={() => {
+          setCurrentQuestionIndex(clamp(filteredQuestions.length - 1, filteredQuestions.length))
+          setCurrentStep('questions')
+        }}
+        className="w-full"
+        disabled={submitting}
+      >
+        <ArrowLeft className="w-4 h-4 mr-2" /> Review Answers
+      </Button>
+    </div>
+  )
+
   // ============================================================================
   // MAIN RENDER
   // ============================================================================
@@ -774,19 +865,28 @@ export default function FoodBusinessAssessmentPage() {
                 <span className="font-medium">Overall Progress</span>
                 <span className="font-semibold">{overallProgress}%</span>
               </div>
-              <Progress
+              <AssessmentProgress
                 value={overallProgress}
-                className="h-3 [&>div]:bg-green-600"
-                aria-label={`Overall assessment progress: ${overallProgress}% complete`}
+                label={`Overall assessment progress: ${overallProgress}% complete`}
               />
             </div>
           </div>
         </div>
       )}
-      
+
       {/* Content */}
       <main className="container mx-auto px-4 py-8">
-        {isSubmitting && (
+        {/* Restored Progress Notice */}
+        {hasRestoredProgress && currentStep !== 'contact' && (
+          <div className="max-w-2xl mx-auto mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 flex items-center justify-between">
+            <span>Your previous progress has been restored.</span>
+            <button onClick={startFresh} className="text-blue-600 hover:underline">
+              Start Fresh
+            </button>
+          </div>
+        )}
+
+        {submitting && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <Card className="w-80">
               <CardContent className="pt-6 text-center">
@@ -797,11 +897,12 @@ export default function FoodBusinessAssessmentPage() {
             </Card>
           </div>
         )}
-        
-        {currentStep === 'details' && renderDetailsForm()}
+
+        {loaded && currentStep === 'details' && renderDetailsForm()}
         {currentStep === 'applicability' && renderApplicabilityQuestion()}
         {currentStep === 'summary' && renderSummary()}
-        {currentStep === 'questions' && renderQuestion()}
+        {currentStep === 'questions' && currentQuestion && renderQuestion()}
+        {currentStep === 'contact' && renderContact()}
       </main>
     </div>
   )

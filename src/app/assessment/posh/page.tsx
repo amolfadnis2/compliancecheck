@@ -17,17 +17,11 @@
  */
 
 import { useState, useEffect, useRef } from 'react'
-import { useAssessmentProgress } from '@/lib/hooks/useAssessmentProgress'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { generateUnifiedReportBlob } from '@/lib/pdf/unified-report-generator'
 import { adaptPOSHResult } from '@/lib/pdf/report-data-adapter'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { 
@@ -46,6 +40,10 @@ import {
   HelpCircle
 } from 'lucide-react'
 import { AssessmentHeader } from '@/components/assessment/assessment-header'
+import { AssessmentProgress } from '@/components/assessment/assessment-progress'
+import { YesNoButtons } from '@/components/assessment/yes-no-buttons'
+import { ContactDetailsStep } from '@/components/assessment/contact-details-step'
+import { FeedbackForm } from '@/components/feedback/feedback-form'
 import { POSHProgressSection } from '@/components/assessment/posh-progress-section'
 import { EmailGate } from '@/components/identity/EmailGate'
 import { PaymentGate } from '@/components/results/payment-gate'
@@ -59,13 +57,7 @@ import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, isPaymentLive } from '@/lib/consta
 import { analytics } from '@/lib/analytics/tracking'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
 import { PartnerBrandBar } from '@/components/results/partner-brand-bar'
-import {
-  getPreparedBy,
-  onPartnerSubmitted,
-  partnerSubmitFields,
-  usePartnerMode,
-  validatePartnerStep,
-} from '@/lib/partner/partner-store'
+import { getPreparedBy, validatePartnerFirm } from '@/lib/partner/partner-store'
 import { withReportLogo } from '@/lib/partner/logo'
 import {
   POSH_EMPLOYEE_COUNT_LABELS,
@@ -98,7 +90,11 @@ import {
   calculateProgressData,
   type ProgressData
 } from '@/lib/assessments/posh/posh-progress-helpers'
-import { getAcquisition } from '@/lib/analytics/entry-source'
+import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft'
+import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit'
+import type { DraftStage } from '@/lib/assessments/draft'
+import type { ContactDetails } from '@/lib/assessments/contact-details'
+import type { ConsentPayload } from '@/lib/consent/assessment-consent'
 
 // ============================================================================
 // TYPES
@@ -151,19 +147,6 @@ interface AssessmentResults {
 // ============================================================================
 
 // ============================================================================
-// VALIDATION SCHEMA
-// ============================================================================
-
-const companyDetailsSchema = z.object({
-  fullName: z.string().min(2, 'Name must be at least 2 characters').max(100),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().regex(/^[6-9]\d{9}$/, 'Invalid Indian mobile number'),
-  companyName: z.string().min(2, 'Company name is required').max(200),
-})
-
-type CompanyDetailsForm = z.infer<typeof companyDetailsSchema>
-
-// ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
 
@@ -180,7 +163,110 @@ function getStatusColor(status: 'compliant' | 'needs_attention' | 'non_compliant
 // LABEL MAPS (single source of truth for PDF/email handlers)
 // ============================================================================
 
+// Existing key, so drafts saved before the details-last change are still found
 const POSH_STORAGE_KEY = 'assessment_progress_posh'
+const SUBMIT_ENDPOINT = '/api/assessment/posh-submit'
+
+type Phase = 'details' | 'applicability' | 'compliance' | 'contact' | 'results'
+type QuestionPhase = 'applicability' | 'compliance'
+
+/** Shape the old useAssessmentProgress hook stored under `data`. */
+interface LegacyProgress {
+  phase?: string
+  applicabilityResponses?: Record<string, string>
+  complianceResponses?: Record<string, string>
+  companyDetails?: Partial<CompanyDetails> | null
+}
+
+interface DraftData {
+  phase?: QuestionPhase
+  applicabilityResponses?: Record<string, string>
+  applicabilityIndex?: number
+  complianceResponses?: Record<string, string>
+  complianceIndex?: number
+  /** Legacy (pre-v2) drafts: `{ data: LegacyProgress, savedAt }` */
+  data?: LegacyProgress
+}
+
+// Legacy drafts: mid-question phases resume; 'details' had no answers and
+// 'results' was an already-submitted assessment (the old hook never cleared).
+function legacyStage(raw: { data?: LegacyProgress }): DraftStage {
+  const phase = raw?.data?.phase
+  return phase === 'applicability' || phase === 'compliance' ? 'questions' : 'step0'
+}
+
+// Contact used to be collected on the details step: lift it into the contact step
+function legacyContact(legacy: LegacyProgress | undefined): Partial<ContactDetails> | undefined {
+  const c = legacy?.companyDetails
+  if (!c) return undefined
+  const contact: Partial<ContactDetails> = {}
+  if (c.fullName) contact.fullName = c.fullName
+  if (c.email) contact.email = c.email
+  if (c.phone) contact.phone = c.phone
+  if (c.companyName) contact.companyName = c.companyName
+  return Object.keys(contact).length ? contact : undefined
+}
+
+function visibleApplicabilityFor(responses: Record<string, string>) {
+  return POSH_APPLICABILITY_QUESTIONS.filter(q => {
+    if (!q.conditionalOn) return true
+    const { questionId, values } = q.conditionalOn
+    return values.includes(responses[questionId])
+  })
+}
+
+// Remove saved responses for conditional questions whose parent condition is no longer satisfied.
+// Must be called whenever an applicability answer changes, to avoid stale data reaching
+// determinePOSHApplicability() when the user navigates back and changes a parent answer.
+function cleanConditionalResponses(responses: Record<string, string>): Record<string, string> {
+  const cleaned = { ...responses }
+  POSH_APPLICABILITY_QUESTIONS.forEach(q => {
+    if (q.conditionalOn) {
+      const { questionId: condId, values } = q.conditionalOn
+      if (!values.includes(cleaned[condId])) {
+        delete cleaned[q.id]
+      }
+    }
+  })
+  return cleaned
+}
+
+// Filter compliance questions based on applicability results
+function filterQuestionsForApplicability(
+  applicableCodes: string[],
+  responses: Record<string, string>,
+  complianceResponses: Record<string, string>
+): POSHQuestion[] {
+  // Start with all questions
+  let questions = [...ALL_POSH_QUESTIONS]
+
+  // Filter based on applicability codes
+  questions = questions.filter(q => {
+    // Always include core questions
+    if (!q.applicabilityCode) return true
+    // Include if matching applicability code
+    return applicableCodes.includes(q.applicabilityCode)
+  })
+
+  // Filter based on conditional logic
+  questions = questions.filter(q => {
+    if (!q.conditionalOn) return true
+    const { questionId, values } = q.conditionalOn
+    // Check if condition question was answered with matching value
+    return values.includes(responses[questionId]) ||
+           values.includes(complianceResponses[questionId])
+  })
+
+  return questions
+}
+
+/** First unanswered index, else the last one, clamped to the list. */
+function resumeIndex(ids: string[], answered: Record<string, string>, saved?: number): number {
+  if (ids.length === 0) return 0
+  const firstUnanswered = ids.findIndex(id => answered[id] === undefined)
+  const idx = saved ?? (firstUnanswered === -1 ? ids.length - 1 : firstUnanswered)
+  return Math.min(Math.max(idx, 0), ids.length - 1)
+}
 
 // ============================================================================
 // MAIN COMPONENT
@@ -193,10 +279,12 @@ export default function POSHAssessmentPage() {
   // STATE
   // -------------------------------------------------------------------------
   
-  // Phase tracking: 'details' | 'applicability' | 'compliance' | 'results'
-  const [phase, setPhase] = useState<'details' | 'applicability' | 'compliance' | 'results'>('details')
+  // Phase tracking: details (partner section) → applicability → compliance → contact → results
+  const [phase, setPhase] = useState<Phase>('details')
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
   
-  // Company details
+  // Contact details (collected on the contact step, after the questions)
   const [companyDetails, setCompanyDetails] = useState<CompanyDetails | null>(null)
   
   // Applicability phase
@@ -217,11 +305,12 @@ export default function POSHAssessmentPage() {
   const [results, setResults] = useState<AssessmentResults | null>(null)
   
   // UI state
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [expandedHelpText, setExpandedHelpText] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isEmailingSaving, setIsEmailingSaving] = useState(false)
   const [emailSuccess, setEmailSuccess] = useState<string | null>(null)
+  const [showFeedback, setShowFeedback] = useState(false)
+  const [feedbackDone, setFeedbackDone] = useState(false)
 
   // Email gate: POSH is a paid assessment, always requires verification
   const gateRequired = shouldRequireEmailVerification(ASSESSMENT_TYPES.POSH)
@@ -238,55 +327,149 @@ export default function POSHAssessmentPage() {
   const [questionStartTime, setQuestionStartTime] = useState(Date.now())
   const lastCategoryRef = useRef<string | null>(null)
   const categoryScoresRef = useRef<Record<string, { earned: number; max: number }>>({})
-  const isCompletingRef = useRef(false)
+
+  // Pending 800ms auto-advance — cancelled on Back / Start Fresh so a late
+  // timer cannot move the user forward again
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancelAdvance = () => {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current)
+    advanceTimer.current = null
+  }
+  useEffect(() => cancelAdvance, [])
+
+  const [hasRestoredProgress, setHasRestoredProgress] = useState(false)
+  // Contact lifted from a restored draft, copied once so auto-save never depends on `draft`
+  const [restoredContact, setRestoredContact] = useState<Partial<ContactDetails> | undefined>(undefined)
   
   // Partner mode (CA/CS/lawyer filling this in for a client)
-  const isPartner = usePartnerMode()
   const partnerContact = () => ({
     name: companyDetails?.fullName,
     email: companyDetails?.email,
     phone: companyDetails?.phone,
   })
 
-  // Form
-  const { register, handleSubmit, formState: { errors } } = useForm<CompanyDetailsForm>({
-    resolver: zodResolver(companyDetailsSchema),
-  })
+  // What the last contact submit sent, read by onSaved / localRecord (the hook's
+  // callbacks are bound before the submit's state updates re-render)
+  const pendingSave = useRef<{ results: AssessmentResults; record: Record<string, unknown> } | null>(null)
 
-  // Progress save/restore
-  const savedProgress = useAssessmentProgress(
-    POSH_STORAGE_KEY,
-    { phase, applicabilityResponses, complianceResponses, companyDetails },
-    Object.keys(applicabilityResponses).length > 0 || Object.keys(complianceResponses).length > 0
+  const { draft, loaded, save, clear, discard } = useAssessmentDraft<DraftData>(POSH_STORAGE_KEY, legacyStage)
+  const { submit, submitting, error: submitError } = useAssessmentSubmit(
+    ASSESSMENT_TYPES.POSH,
+    SUBMIT_ENDPOINT,
+    {
+      clearDraft: clear,
+      localRecord: () => pendingSave.current?.record,
+      // POSH shows its results on this page (no /results/[id] redirect)
+      onSaved: (id) => {
+        const pending = pendingSave.current
+        if (!pending) return
+        setPoshAssessmentId(id)
+        try {
+          localStorage.setItem(`posh_assessment_${id}`, JSON.stringify(pending.record))
+        } catch {
+          // quota / private mode: results are already in memory
+        }
+        setResults(pending.results)
+        setPhase('results')
+      },
+    }
   )
 
+  // Restore a saved draft once it has been read, rebuilding derived state per phase
+  const restored = useRef(false)
   useEffect(() => {
-    if (savedProgress.savedState && savedProgress.hasSaved) {
-      // Restore will be offered via banner — auto-restore on first render
-      const s = savedProgress.savedState
-      if (s.companyDetails) setCompanyDetails(s.companyDetails)
-      if (s.applicabilityResponses && Object.keys(s.applicabilityResponses).length > 0) {
-        setApplicabilityResponses(s.applicabilityResponses)
-      }
-      if (s.complianceResponses && Object.keys(s.complianceResponses).length > 0) {
-        setComplianceResponses(s.complianceResponses)
-      }
-      if (s.phase && s.phase !== 'details') setPhase(s.phase)
+    if (!loaded || restored.current) return
+    restored.current = true
+    if (!draft || draft.stage === 'step0') return
+    const d = draft.data
+    const legacy = d.data
+    const app = cleanConditionalResponses(d.applicabilityResponses ?? legacy?.applicabilityResponses ?? {})
+    const comp = d.complianceResponses ?? legacy?.complianceResponses ?? {}
+    const savedPhase = d.phase ?? (legacy?.phase === 'applicability' ? 'applicability' : 'compliance')
+    setApplicabilityResponses(app)
+    setComplianceResponses(comp)
+    setRestoredContact(draft.contact ?? legacyContact(legacy))
+    setHasRestoredProgress(true)
+
+    const visible = visibleApplicabilityFor(app)
+    const applicabilityDone = visible.length > 0 && visible.every(q => app[q.id] !== undefined)
+    if (!applicabilityDone || (draft.stage === 'questions' && savedPhase === 'applicability')) {
+      setCurrentApplicabilityIndex(resumeIndex(visible.map(q => q.id), app, d.applicabilityIndex))
+      setPhase('applicability')
+      return
     }
-  // Only run once on mount
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+
+    // Applicability is complete: rebuild its results, profile and the compliance question list
+    const appResults = determinePOSHApplicability(app)
+    const profile = generatePOSHAssessmentProfile(app)
+    setApplicabilityResults(appResults)
+    setAssessmentProfile(profile)
+    if (profile.redirectToLCC) {
+      // No compliance phase for < 10 employees: straight to the contact step
+      setCurrentApplicabilityIndex(visible.length - 1)
+      setPhase('contact')
+      return
+    }
+    const filtered = filterQuestionsForApplicability(
+      appResults.filter(r => r.applies).map(r => r.code),
+      app,
+      comp
+    )
+    setFilteredQuestions(filtered)
+    const ids = filtered.map(q => q.id)
+    const complianceDone = ids.every(id => comp[id] !== undefined)
+    if (draft.stage === 'contact' && complianceDone) {
+      setCurrentComplianceIndex(Math.max(ids.length - 1, 0))
+      setPhase('contact')
+      return
+    }
+    setCurrentComplianceIndex(resumeIndex(ids, comp, draft.stage === 'contact' ? undefined : d.complianceIndex))
+    setPhase('compliance')
+  }, [loaded, draft])
+
+  // Auto-save once the user is past the details step (never depends on `draft`)
+  useEffect(() => {
+    if (!restored.current) return
+    if (phase !== 'applicability' && phase !== 'compliance' && phase !== 'contact') return
+    save({
+      stage: phase === 'contact' ? 'contact' : 'questions',
+      data: {
+        ...(phase === 'contact' ? {} : { phase }),
+        applicabilityResponses,
+        applicabilityIndex: currentApplicabilityIndex,
+        complianceResponses,
+        complianceIndex: currentComplianceIndex,
+      },
+      contact: restoredContact,
+    })
+  }, [phase, applicabilityResponses, currentApplicabilityIndex, complianceResponses, currentComplianceIndex, save, restoredContact])
+
+  const startFresh = () => {
+    cancelAdvance()
+    discard()
+    setHasRestoredProgress(false)
+    setRestoredContact(undefined)
+    setCompanyDetails(null)
+    setApplicabilityResponses({})
+    setCurrentApplicabilityIndex(0)
+    setApplicabilityResults([])
+    setAssessmentProfile(null)
+    setComplianceResponses({})
+    setCurrentComplianceIndex(0)
+    setFilteredQuestions([])
+    setResults(null)
+    setError(null)
+    lastCategoryRef.current = null
+    categoryScoresRef.current = {}
+    setPhase('details')
+  }
 
   // -------------------------------------------------------------------------
   // DERIVED STATE
   // -------------------------------------------------------------------------
   
   // Get visible applicability questions (filter based on conditional logic)
-  const visibleApplicabilityQuestions = POSH_APPLICABILITY_QUESTIONS.filter(q => {
-    if (!q.conditionalOn) return true
-    const { questionId, values } = q.conditionalOn
-    return values.includes(applicabilityResponses[questionId])
-  })
+  const visibleApplicabilityQuestions = visibleApplicabilityFor(applicabilityResponses)
   
   const currentApplicabilityQuestion = visibleApplicabilityQuestions[currentApplicabilityIndex]
   const currentComplianceQuestion = filteredQuestions[currentComplianceIndex]
@@ -301,11 +484,12 @@ export default function POSHAssessmentPage() {
     : 0
 
   // Overall progress calculation (for two-tier progress system)
-  // Details: 0%, Applicability: 5-30%, Compliance: 30-90%, Results: 100%
+  // Details: 0%, Applicability: 5-30%, Compliance: 30-90%, Contact: 95%, Results: 100%
   const overallProgress = (() => {
     if (phase === 'details') return 0
     if (phase === 'applicability') return Math.round(5 + (applicabilityProgress * 0.25))
     if (phase === 'compliance') return Math.round(30 + (complianceProgress * 0.60))
+    if (phase === 'contact') return 95
     return 100 // results phase
   })()
 
@@ -364,15 +548,13 @@ export default function POSHAssessmentPage() {
   // HANDLERS
   // -------------------------------------------------------------------------
   
-  // Handle company details submission
-  const onCompanyDetailsSubmit = (data: CompanyDetailsForm) => {
-    const partnerError = validatePartnerStep({ name: data.fullName, email: data.email, phone: data.phone })
-    if (partnerError) {
-      setError(partnerError)
-      return
-    }
+  // Start: the details step validates only the partner firm block (the
+  // partner's contact is checked on the contact step)
+  const handleStart = () => {
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
+    if (partnerErr) return
     setError(null)
-    setCompanyDetails(data)
     setPhase('applicability')
     setPhaseStartTime(Date.now())
     setQuestionStartTime(Date.now())
@@ -380,6 +562,7 @@ export default function POSHAssessmentPage() {
   
   // Handle back navigation - Applicability Phase
   const handleApplicabilityBack = () => {
+    cancelAdvance()
     if (currentApplicabilityIndex > 0) {
       // Go to previous applicability question
       setCurrentApplicabilityIndex(prev => prev - 1)
@@ -407,6 +590,7 @@ export default function POSHAssessmentPage() {
 
   // Handle back navigation - Compliance Phase
   const handleComplianceBack = () => {
+    cancelAdvance()
     if (currentComplianceIndex > 0) {
       // Go to previous compliance question
       setCurrentComplianceIndex(prev => prev - 1)
@@ -434,22 +618,6 @@ export default function POSHAssessmentPage() {
     }
   }
   
-  // Remove saved responses for conditional questions whose parent condition is no longer satisfied.
-  // Must be called whenever an applicability answer changes, to avoid stale data reaching
-  // determinePOSHApplicability() when the user navigates back and changes a parent answer.
-  const cleanConditionalResponses = (responses: Record<string, string>): Record<string, string> => {
-    const cleaned = { ...responses }
-    POSH_APPLICABILITY_QUESTIONS.forEach(q => {
-      if (q.conditionalOn) {
-        const { questionId: condId, values } = q.conditionalOn
-        if (!values.includes(cleaned[condId])) {
-          delete cleaned[q.id]
-        }
-      }
-    })
-    return cleaned
-  }
-
   // Handle applicability question answer
   const handleApplicabilityAnswer = (questionId: string, value: string) => {
     const timeOnQuestion = Math.floor((Date.now() - questionStartTime) / 1000)
@@ -468,13 +636,11 @@ export default function POSHAssessmentPage() {
     })
 
     // Auto-advance after 800ms
-    setTimeout(() => {
+    cancelAdvance()
+    advanceTimer.current = setTimeout(() => {
+      advanceTimer.current = null
       // Recalculate visible questions using the cleaned responses
-      const newVisibleQuestions = POSH_APPLICABILITY_QUESTIONS.filter(q => {
-        if (!q.conditionalOn) return true
-        const { questionId: condId, values } = q.conditionalOn
-        return values.includes(cleanedResponses[condId])
-      })
+      const newVisibleQuestions = visibleApplicabilityFor(cleanedResponses)
 
       const currentIdx = newVisibleQuestions.findIndex(q => q.id === questionId)
 
@@ -489,7 +655,7 @@ export default function POSHAssessmentPage() {
   }
   
   // Complete applicability phase and transition to compliance
-  const completeApplicabilityPhase = async (responses: Record<string, string>) => {
+  const completeApplicabilityPhase = (responses: Record<string, string>) => {
     const timeSpent = Math.floor((Date.now() - phaseStartTime) / 1000)
 
     // Determine applicability
@@ -511,44 +677,16 @@ export default function POSHAssessmentPage() {
       redirect_to_lcc: profile.redirectToLCC,
     })
 
-    // Check if assessment is required
+    // Check if assessment is required: < 10 employees (LCC) has no compliance
+    // phase — go straight to the contact step, which saves the LCC result
     if (profile.redirectToLCC) {
-      const lccResults = {
-        overallScore: 100,
-        riskLevel: 'low' as const,
-        categoryScores: [],
-        actionItems: [],
-        compliantItems: [],
-        nonCompliantItems: [],
-        applicabilityResults: results,
-        profile,
-      }
-      setResults(lccResults)
-      setPhase('results')
-      // Save LCC assessment — awaited so errors surface in console
-      try {
-        await fetch('/api/assessment/posh-submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            acquisition: getAcquisition(),
-            companyDetails,
-            applicabilityResponses: responses,
-            complianceResponses: {},
-            results: lccResults,
-            assessmentType: ASSESSMENT_TYPES.POSH,
-            ...partnerSubmitFields(partnerContact()),
-          }),
-        })
-      } catch (err) {
-        console.error('LCC assessment save error:', err)
-      }
+      setPhase('contact')
       return
     }
     
     // Filter questions based on applicability
     const applicableCodes = results.filter(r => r.applies).map(r => r.code)
-    const filtered = filterQuestionsForApplicability(applicableCodes, responses)
+    const filtered = filterQuestionsForApplicability(applicableCodes, responses, complianceResponses)
     setFilteredQuestions(filtered)
     
     // Transition to compliance phase
@@ -559,34 +697,6 @@ export default function POSHAssessmentPage() {
     categoryScoresRef.current = {}
   }
   
-  // Filter questions based on applicability results
-  const filterQuestionsForApplicability = (
-    applicableCodes: string[], 
-    responses: Record<string, string>
-  ): POSHQuestion[] => {
-    // Start with all questions
-    let questions = [...ALL_POSH_QUESTIONS]
-    
-    // Filter based on applicability codes
-    questions = questions.filter(q => {
-      // Always include core questions
-      if (!q.applicabilityCode) return true
-      // Include if matching applicability code
-      return applicableCodes.includes(q.applicabilityCode)
-    })
-    
-    // Filter based on conditional logic
-    questions = questions.filter(q => {
-      if (!q.conditionalOn) return true
-      const { questionId, values } = q.conditionalOn
-      // Check if condition question was answered with matching value
-      return values.includes(responses[questionId]) || 
-             values.includes(complianceResponses[questionId])
-    })
-    
-    return questions
-  }
-
   // Handle compliance question answer
   const handleComplianceAnswer = (questionId: string, value: string) => {
     const timeOnQuestion = Math.floor((Date.now() - questionStartTime) / 1000)
@@ -629,8 +739,10 @@ export default function POSHAssessmentPage() {
     }
     lastCategoryRef.current = question?.category || null
     
-    // Auto-advance after 800ms
-    setTimeout(() => {
+    // Auto-advance after 800ms; after the last question, the contact step
+    cancelAdvance()
+    advanceTimer.current = setTimeout(() => {
+      advanceTimer.current = null
       if (currentComplianceIndex < filteredQuestions.length - 1) {
         setCurrentComplianceIndex(prev => prev + 1)
         setQuestionStartTime(Date.now())
@@ -639,8 +751,7 @@ export default function POSHAssessmentPage() {
         if (question?.category) {
           trackCategoryCompletion(question.category)
         }
-        // Complete assessment
-        completeAssessment()
+        setPhase('contact')
       }
     }, 800)
   }
@@ -661,19 +772,34 @@ export default function POSHAssessmentPage() {
     })
   }
   
-  // Complete assessment and calculate results
-  const completeAssessment = async () => {
-    if (isCompletingRef.current) return
-    isCompletingRef.current = true
-    setIsSubmitting(true)
-    const totalTime = Math.floor((Date.now() - startTime) / 1000)
-    
-    try {
-      // Calculate scores
-      const assessmentResults = calculateResults()
-      setResults(assessmentResults)
-      
-      // Track completion
+  // Contact step submit: compute the results, then save (consent + contact go with it)
+  const handleContactSubmit = (contact: ContactDetails, consent: ConsentPayload) => {
+    if (!assessmentProfile) return
+    const isLCC = assessmentProfile.redirectToLCC
+    // `contact` is already normalised by ContactDetailsStep
+    const details: CompanyDetails = {
+      fullName: contact.fullName,
+      email: contact.email,
+      phone: contact.phone,
+      companyName: contact.companyName,
+    }
+    setCompanyDetails(details)
+
+    const assessmentResults: AssessmentResults = isLCC
+      ? {
+          overallScore: 100,
+          riskLevel: 'low',
+          categoryScores: [],
+          actionItems: [],
+          compliantItems: [],
+          nonCompliantItems: [],
+          applicabilityResults,
+          profile: assessmentProfile,
+        }
+      : calculateResults()
+
+    if (!isLCC) {
+      const totalTime = Math.floor((Date.now() - startTime) / 1000)
       analytics.assessmentCompleted({
         assessment_type: ASSESSMENT_TYPES.POSH,
         compliance_score: assessmentResults.overallScore,
@@ -683,31 +809,46 @@ export default function POSHAssessmentPage() {
         questions_answered: Object.keys(complianceResponses).length,
         questions_skipped: 0,
       })
-      
-      // Set user properties
-      if (companyDetails?.email) {
-        analytics.identify(companyDetails.email, {
-          last_posh_score: assessmentResults.overallScore,
-          last_posh_risk_level: assessmentResults.riskLevel,
-          first_posh_assessment_date: new Date().toISOString(),
-        })
-      }
-      
-      // Save to database
-      await saveAssessment(assessmentResults)
-      
-      setPhase('results')
-    } catch (err) {
-      console.error('Assessment completion error:', err)
-      analytics.trackEvent('assessment_error', {
-        assessment_type: ASSESSMENT_TYPES.POSH,
-        error_type: 'completion_error',
-        error_message: err instanceof Error ? err.message : 'Unknown error',
+      analytics.identify(details.email, {
+        last_posh_score: assessmentResults.overallScore,
+        last_posh_risk_level: assessmentResults.riskLevel,
+        first_posh_assessment_date: new Date().toISOString(),
       })
-      setError('Failed to complete assessment. Please try again.')
-    } finally {
-      setIsSubmitting(false)
     }
+
+    const body = {
+      companyDetails: details,
+      applicabilityResponses,
+      complianceResponses: isLCC ? {} : complianceResponses,
+      results: assessmentResults,
+      assessmentType: ASSESSMENT_TYPES.POSH,
+    }
+    pendingSave.current = {
+      results: assessmentResults,
+      // Same shape the page has always cached under posh_assessment_<id>
+      record: {
+        companyDetails: details,
+        applicabilityResponses,
+        complianceResponses: body.complianceResponses,
+        results: assessmentResults,
+        completedAt: new Date().toISOString(),
+      },
+    }
+    void submit(body, contact, consent)
+  }
+
+  // Back from the contact step: the last compliance question (or, for LCC, the
+  // last applicability question — it has no compliance phase)
+  const handleContactBack = () => {
+    cancelAdvance()
+    setQuestionStartTime(Date.now())
+    if (assessmentProfile?.redirectToLCC || filteredQuestions.length === 0) {
+      setCurrentApplicabilityIndex(Math.max(visibleApplicabilityQuestions.length - 1, 0))
+      setPhase('applicability')
+      return
+    }
+    setCurrentComplianceIndex(filteredQuestions.length - 1)
+    setPhase('compliance')
   }
   
   // Calculate assessment results
@@ -837,48 +978,6 @@ export default function POSHAssessmentPage() {
     }
   }
   
-  // Save assessment to database
-  const saveAssessment = async (assessmentResults: AssessmentResults) => {
-    try {
-      const response = await fetch('/api/assessment/posh-submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          acquisition: getAcquisition(),
-          companyDetails,
-          applicabilityResponses,
-          complianceResponses,
-          results: assessmentResults,
-          assessmentType: ASSESSMENT_TYPES.POSH,
-          ...partnerSubmitFields(partnerContact()),
-        }),
-      })
-      
-      const data = await response.json()
-      
-      if (data.success && data.assessmentId) {
-        setPoshAssessmentId(data.assessmentId)
-        onPartnerSubmitted(ASSESSMENT_TYPES.POSH, data.preparerId ?? undefined, partnerContact())
-        // Store in localStorage for results page
-        localStorage.setItem(
-          `posh_assessment_${data.assessmentId}`,
-          JSON.stringify({
-            companyDetails,
-            applicabilityResponses,
-            complianceResponses,
-            results: assessmentResults,
-            completedAt: new Date().toISOString(),
-          })
-        )
-      }
-      
-      return data
-    } catch (err) {
-      console.error('Save assessment error:', err)
-      throw err
-    }
-  }
-
   // Toggle help text expansion
   const toggleHelpText = (questionId: string) => {
     setExpandedHelpText(prev => prev === questionId ? null : questionId)
@@ -1053,10 +1152,13 @@ export default function POSHAssessmentPage() {
   }
 
   // -------------------------------------------------------------------------
-  // RENDER: COMPANY DETAILS FORM (Phase: details)
+  // RENDER: DETAILS STEP (Phase: details)
+  // No business fields here: employee count, state and industry are applicability
+  // questions (POSH_APP_001 / 006 / 008) with their own value sets, which drive the
+  // applicability rules — so they stay there. Contact details come after the questions.
   // -------------------------------------------------------------------------
   
-  const renderCompanyDetailsForm = () => (
+  const renderDetailsStep = () => (
     <Card className="max-w-2xl mx-auto">
       <CardHeader>
         <div className="flex items-center gap-3 mb-2">
@@ -1064,84 +1166,49 @@ export default function POSHAssessmentPage() {
             <Building2 className="h-6 w-6 text-blue-700" />
           </div>
           <div>
-            <CardTitle>Company Details</CardTitle>
-            <CardDescription>Tell us about your organization to personalize the assessment</CardDescription>
+            <CardTitle>POSH Act 2013 Compliance Check</CardTitle>
+            <CardDescription>
+              First a few questions about your organisation, then your POSH compliance practices.
+            </CardDescription>
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onCompanyDetailsSubmit)} className="space-y-4">
-          <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.POSH} />
+      <CardContent className="space-y-4">
+        <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.POSH} error={partnerError} />
 
-          {/* Full Name */}
-          <div className="space-y-2">
-            <Label htmlFor="fullName">{isPartner ? 'Your Name *' : 'Full Name *'}</Label>
-            <Input 
-              id="fullName" 
-              {...register('fullName')} 
-              placeholder="John Doe" 
-              aria-describedby={errors.fullName ? 'fullName-error' : undefined}
-            />
-            {errors.fullName && (
-              <p id="fullName-error" className="text-sm text-red-500">{errors.fullName.message}</p>
-            )}
-          </div>
-
-          {/* Email */}
-          <div className="space-y-2">
-            <Label htmlFor="email">{isPartner ? 'Your Email * (report is sent here)' : 'Email *'}</Label>
-            <Input 
-              id="email" 
-              type="email" 
-              {...register('email')} 
-              placeholder="john@company.com" 
-              aria-describedby={errors.email ? 'email-error' : undefined}
-            />
-            {errors.email && (
-              <p id="email-error" className="text-sm text-red-500">{errors.email.message}</p>
-            )}
-          </div>
-
-          {/* Phone */}
-          <div className="space-y-2">
-            <Label htmlFor="phone">{isPartner ? 'Your Mobile Number *' : 'Mobile Number *'}</Label>
-            <div className="flex">
-              <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
-                +91
-              </span>
-              <Input 
-                id="phone" 
-                {...register('phone')} 
-                placeholder="9876543210" 
-                className="rounded-l-none" 
-                aria-describedby={errors.phone ? 'phone-error' : undefined}
-              />
-            </div>
-            {errors.phone && (
-              <p id="phone-error" className="text-sm text-red-500">{errors.phone.message}</p>
-            )}
-          </div>
-
-          {/* Company Name */}
-          <div className="space-y-2">
-            <Label htmlFor="companyName">{isPartner ? 'Client Company Name *' : 'Company Name *'}</Label>
-            <Input 
-              id="companyName" 
-              {...register('companyName')} 
-              placeholder="ABC Pvt Ltd" 
-              aria-describedby={errors.companyName ? 'companyName-error' : undefined}
-            />
-            {errors.companyName && (
-              <p id="companyName-error" className="text-sm text-red-500">{errors.companyName.message}</p>
-            )}
-          </div>
-
-          <Button type="submit" className="w-full bg-blue-700 hover:bg-blue-800">
-            Start Assessment
-          </Button>
-        </form>
+        <Button type="button" onClick={handleStart} className="w-full bg-blue-700 hover:bg-blue-800">
+          Start Assessment
+        </Button>
       </CardContent>
     </Card>
+  )
+
+  // -------------------------------------------------------------------------
+  // RENDER: CONTACT STEP (Phase: contact)
+  // -------------------------------------------------------------------------
+
+  const renderContactStep = () => (
+    <div className="max-w-2xl mx-auto space-y-6">
+      <Card>
+        <CardContent className="pt-6">
+          <ContactDetailsStep
+            assessmentType={ASSESSMENT_TYPES.POSH}
+            questionsAnswered={
+              assessmentProfile?.redirectToLCC
+                ? Object.keys(applicabilityResponses).length
+                : Object.keys(complianceResponses).length
+            }
+            initial={restoredContact}
+            submitting={submitting}
+            submitError={submitError}
+            onSubmit={handleContactSubmit}
+          />
+        </CardContent>
+      </Card>
+      <Button variant="ghost" onClick={handleContactBack} className="w-full" disabled={submitting}>
+        <ArrowLeft className="w-4 h-4 mr-2" /> Review Answers
+      </Button>
+    </div>
   )
 
   // -------------------------------------------------------------------------
@@ -1220,34 +1287,11 @@ export default function POSHAssessmentPage() {
         </CardHeader>
         <CardContent>
           {question.type === 'yes_no' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                onClick={() => handleApplicabilityAnswer(question.id, 'yes')}
-                variant={applicabilityResponses[question.id] === 'yes' ? 'default' : 'outline'}
-                aria-pressed={applicabilityResponses[question.id] === 'yes'}
-                className={`h-16 text-lg ${
-                  applicabilityResponses[question.id] === 'yes'
-                    ? 'bg-green-700 hover:bg-green-800 text-white'
-                    : ''
-                }`}
-              >
-                <CheckCircle className="mr-2 h-5 w-5" />
-                Yes
-              </Button>
-              <Button
-                onClick={() => handleApplicabilityAnswer(question.id, 'no')}
-                variant={applicabilityResponses[question.id] === 'no' ? 'default' : 'outline'}
-                aria-pressed={applicabilityResponses[question.id] === 'no'}
-                className={`h-16 text-lg ${
-                  applicabilityResponses[question.id] === 'no'
-                    ? 'bg-red-700 hover:bg-red-800 text-white'
-                    : ''
-                }`}
-              >
-                <XCircle className="mr-2 h-5 w-5" />
-                No
-              </Button>
-            </div>
+            <YesNoButtons
+              onYes={() => handleApplicabilityAnswer(question.id, 'yes')}
+              onNo={() => handleApplicabilityAnswer(question.id, 'no')}
+              selectedAnswer={applicabilityResponses[question.id]}
+            />
           )}
           
           {question.type === 'single_choice' && question.options && (
@@ -1352,36 +1396,11 @@ export default function POSHAssessmentPage() {
           </CardHeader>
         <CardContent>
           {question.type === 'yes_no' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                onClick={() => handleComplianceAnswer(question.id, 'yes')}
-                disabled={isSubmitting}
-                variant={complianceResponses[question.id] === 'yes' ? 'default' : 'outline'}
-                aria-pressed={complianceResponses[question.id] === 'yes'}
-                className={`h-16 text-lg ${
-                  complianceResponses[question.id] === 'yes'
-                    ? 'bg-green-700 hover:bg-green-800 text-white'
-                    : ''
-                }`}
-              >
-                <CheckCircle className="mr-2 h-5 w-5" />
-                Yes
-              </Button>
-              <Button
-                onClick={() => handleComplianceAnswer(question.id, 'no')}
-                disabled={isSubmitting}
-                variant={complianceResponses[question.id] === 'no' ? 'default' : 'outline'}
-                aria-pressed={complianceResponses[question.id] === 'no'}
-                className={`h-16 text-lg ${
-                  complianceResponses[question.id] === 'no'
-                    ? 'bg-red-700 hover:bg-red-800 text-white'
-                    : ''
-                }`}
-              >
-                <XCircle className="mr-2 h-5 w-5" />
-                No
-              </Button>
-            </div>
+            <YesNoButtons
+              onYes={() => handleComplianceAnswer(question.id, 'yes')}
+              onNo={() => handleComplianceAnswer(question.id, 'no')}
+              selectedAnswer={complianceResponses[question.id]}
+            />
           )}
 
 
@@ -1391,7 +1410,6 @@ export default function POSHAssessmentPage() {
                 <Button
                   key={option.value}
                   onClick={() => handleComplianceAnswer(question.id, option.value)}
-                  disabled={isSubmitting}
                   variant={complianceResponses[question.id] === option.value ? 'default' : 'outline'}
                   className={`w-full h-auto py-4 px-4 text-left justify-start whitespace-normal ${
                     complianceResponses[question.id] === option.value
@@ -1535,6 +1553,9 @@ export default function POSHAssessmentPage() {
               // stub (calls onPaid directly) — identical to today.
               assessmentId={isPaymentLive(ASSESSMENT_TYPES.POSH) ? (poshAssessmentId ?? undefined) : undefined}
               assessmentType={isPaymentLive(ASSESSMENT_TYPES.POSH) ? ASSESSMENT_TYPES.POSH : undefined}
+              // Email + WhatsApp prefilled from the contact step
+              defaultEmail={companyDetails?.email}
+              defaultPhone={companyDetails?.phone}
               onPaid={() => setPaymentCleared(true)}
             />
           </div>
@@ -1594,6 +1615,32 @@ export default function POSHAssessmentPage() {
               <XCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
               <p className="text-sm text-red-700">{error}</p>
             </div>
+          )}
+          {/* Feedback (NPS) — FeedbackForm is a modal, opened from here */}
+          {poshAssessmentId && !feedbackDone && (
+            <div className="mt-4 text-center">
+              <Button variant="link" onClick={() => setShowFeedback(true)} className="text-blue-700">
+                How did we do? Share quick feedback
+              </Button>
+            </div>
+          )}
+          {poshAssessmentId && showFeedback && (
+            <FeedbackForm
+              assessmentType={ASSESSMENT_TYPES.POSH}
+              assessmentId={poshAssessmentId}
+              onComplete={() => {
+                setFeedbackDone(true)
+                setShowFeedback(false)
+              }}
+              onSkip={() => {
+                analytics.trackEvent('feedback_skipped', {
+                  assessment_type: ASSESSMENT_TYPES.POSH,
+                  assessment_id: poshAssessmentId,
+                })
+                setFeedbackDone(true)
+                setShowFeedback(false)
+              }}
+            />
           )}
         </>
       )
@@ -1802,17 +1849,6 @@ export default function POSHAssessmentPage() {
   )
 
   // -------------------------------------------------------------------------
-  // RENDER: LOADING STATE
-  // -------------------------------------------------------------------------
-  
-  const renderLoading = () => (
-    <div className="flex flex-col items-center justify-center min-h-[400px]">
-      <Loader2 className="h-12 w-12 animate-spin text-blue-700" />
-      <p className="mt-4 text-gray-600">Processing your assessment...</p>
-    </div>
-  )
-
-  // -------------------------------------------------------------------------
   // MAIN RENDER
   // -------------------------------------------------------------------------
   
@@ -1833,10 +1869,9 @@ export default function POSHAssessmentPage() {
                 <span className="font-medium">Overall Progress</span>
                 <span className="font-semibold">{overallProgress}%</span>
               </div>
-              <Progress 
-                value={overallProgress} 
-                className="h-3 [&>div]:bg-green-600"
-                aria-label={`Overall assessment progress: ${overallProgress}% complete`}
+              <AssessmentProgress
+                value={overallProgress}
+                label={`Overall assessment progress: ${overallProgress}% complete`}
               />
             </div>
           </div>
@@ -1870,16 +1905,26 @@ export default function POSHAssessmentPage() {
           </div>
         )}
         
+        {/* Restored Progress Notice */}
+        {hasRestoredProgress && (phase === 'applicability' || phase === 'compliance') && (
+          <div className="max-w-2xl mx-auto mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 flex items-center justify-between">
+            <span>Your previous progress has been restored.</span>
+            <button onClick={startFresh} className="text-blue-600 hover:underline">
+              Start Fresh
+            </button>
+          </div>
+        )}
+
         {/* Phase-specific Content */}
-        {isSubmitting && renderLoading()}
+        {loaded && phase === 'details' && renderDetailsStep()}
         
-        {!isSubmitting && phase === 'details' && renderCompanyDetailsForm()}
+        {phase === 'applicability' && renderApplicabilityQuestion()}
         
-        {!isSubmitting && phase === 'applicability' && renderApplicabilityQuestion()}
+        {phase === 'compliance' && renderComplianceQuestion()}
+
+        {phase === 'contact' && renderContactStep()}
         
-        {!isSubmitting && phase === 'compliance' && renderComplianceQuestion()}
-        
-        {!isSubmitting && phase === 'results' && renderResults()}
+        {phase === 'results' && renderResults()}
       </main>
     </div>
   )

@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getPublishedPtState, getPublishedPtStates, ptDescription, ptThreshold, ptTitle } from '@/lib/content/professional-tax'
+import { getPublishedPtState, getPublishedPtStates, ptDescription, ptFaq, ptThreshold, ptTitle } from '@/lib/content/professional-tax'
 import { stateSlug } from '@/lib/content/state-compliance'
 import { ContentShell } from '@/components/site/ContentShell'
 import { AssessmentCTA } from '@/components/site/AssessmentCTA'
 import { Breadcrumbs, CalculatorCard } from '@/components/blog/BlogBlocks'
 import { JsonLd } from '@/lib/seo/JsonLd'
-import { breadcrumbSchema } from '@/lib/seo/schema'
+import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema'
 import { absoluteUrl, DEFAULT_OPEN_GRAPH, withSiteSuffix } from '@/lib/seo/site'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 
@@ -57,15 +57,17 @@ export default function ProfessionalTaxStatePage({ params }: Params) {
   ]
   const ctaSlug = `professional-tax-${e.slug}`
   const above = ptThreshold(e)
+  const faq = ptFaq(e)
 
   return (
     <ContentShell>
       <JsonLd data={breadcrumbSchema(crumbs)} />
+      <JsonLd data={faqSchema(faq)} />
       <article className="mx-auto max-w-3xl px-4 py-12">
         <Breadcrumbs items={crumbs} />
         <header className="mb-6">
           <h1 className="text-4xl font-bold leading-tight text-gray-900 dark:text-gray-100">
-            Professional Tax in {e.state}
+            Professional Tax in {e.state}{e.applicable ? ': Slab, Due Dates & Registration' : ''}
           </h1>
           <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
             Last verified {formatDate(e.last_verified!)}
@@ -161,6 +163,16 @@ export default function ProfessionalTaxStatePage({ params }: Params) {
             <AssessmentCTA assessment={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} variant="top" postSlug={ctaSlug} />
           </>
         )}
+
+        <h2 className={sectionTitle}>Frequently asked questions</h2>
+        <dl className="space-y-5">
+          {faq.map((item) => (
+            <div key={item.question}>
+              <dt className="font-semibold text-gray-900 dark:text-gray-100">{item.question}</dt>
+              <dd className={`mt-1 ${para}`}>{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
 
         <h2 className={sectionTitle}>Source</h2>
         <p className={para}>

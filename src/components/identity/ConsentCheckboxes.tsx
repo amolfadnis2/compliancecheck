@@ -1,7 +1,9 @@
 'use client'
 
 import { Checkbox } from '@/components/ui/checkbox'
+import Link from 'next/link'
 import { Label } from '@/components/ui/label'
+import { ASSESSMENT_CONSENT } from '@/lib/constants/consent'
 import { NEWSLETTER_CONSENT_TEXT } from '@/lib/newsletter/consent'
 
 interface ConsentCheckboxesProps {
@@ -52,6 +54,66 @@ export function ConsentCheckboxes({
           </Label>
         </div>
       )}
+    </div>
+  )
+}
+
+export interface ConsentFieldsValue {
+  required: boolean
+  deadlineReminders: boolean
+  marketing: boolean
+}
+
+// Splits the required label so "Terms" and "Privacy Policy" become links while
+// the visible text stays exactly ASSESSMENT_CONSENT.requiredLabel.
+const [LABEL_BEFORE, LABEL_REST] = ASSESSMENT_CONSENT.requiredLabel.split('Terms')
+const [LABEL_MID, LABEL_AFTER] = LABEL_REST.split('Privacy Policy')
+
+export function ConsentFields({
+  value,
+  onChange,
+  error,
+}: {
+  value: ConsentFieldsValue
+  onChange: (v: ConsentFieldsValue) => void
+  error?: string
+}) {
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-start gap-2.5">
+        <Checkbox
+          id="consent-required"
+          checked={value.required}
+          onCheckedChange={(v) => onChange({ ...value, required: v === true })}
+          aria-label={ASSESSMENT_CONSENT.requiredLabel}
+          aria-invalid={!!error}
+          aria-describedby={error ? 'consent-required-error' : undefined}
+        />
+        <Label htmlFor="consent-required" className="text-sm font-normal leading-snug cursor-pointer">
+          {LABEL_BEFORE}
+          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-green-700" onClick={(e) => e.stopPropagation()}>
+            Terms
+          </Link>
+          {LABEL_MID}
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-green-700" onClick={(e) => e.stopPropagation()}>
+            Privacy Policy
+          </Link>
+          {LABEL_AFTER}
+        </Label>
+      </div>
+      {error && (
+        <p id="consent-required-error" role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      <ConsentCheckboxes
+        showMarketing
+        showDeadlineReminders
+        marketingChecked={value.marketing}
+        deadlineRemindersChecked={value.deadlineReminders}
+        onMarketingChange={(v) => onChange({ ...value, marketing: v })}
+        onDeadlineRemindersChange={(v) => onChange({ ...value, deadlineReminders: v })}
+      />
     </div>
   )
 }

@@ -5,7 +5,8 @@
  * Step 0 (partner mode). One tiny store shared by the section component and
  * the assessment page's submit handler, so each page only has to:
  *   1. render <PreparedForClientSection assessmentType=... />
- *   2. call validatePartnerStep(contact) before leaving Step 0
+ *   2. call validatePartnerFirm() before leaving Step 0 (firm + attestation),
+ *      and validatePartnerStep(contact) on the contact step
  *   3. spread partnerSubmitFields(contact) into its submit body
  *
  * The partner's details are remembered in localStorage so the next client is
@@ -132,10 +133,12 @@ function candidate(contact?: PartnerContact): Record<string, unknown> {
   const clean = (v: string | undefined) => (v && v.trim() ? v.trim() : undefined)
   return {
     firmName: clean(d.firmName),
-    preparerName: clean(d.preparerName) ?? clean(contact?.name),
+    // The host form's contact (the partner's own, asked on the contact step)
+    // wins over name / email / phone stored from an earlier visit.
+    preparerName: clean(contact?.name) ?? clean(d.preparerName),
     designation: clean(d.designation),
-    email: clean(d.email) ?? clean(contact?.email),
-    phone: clean(d.phone) ?? clean(contact?.phone),
+    email: clean(contact?.email) ?? clean(d.email),
+    phone: clean(contact?.phone) ?? clean(d.phone),
     website: clean(d.website),
     city: clean(d.city),
     logoUrl: clean(d.logoUrl),
@@ -144,7 +147,7 @@ function candidate(contact?: PartnerContact): Record<string, unknown> {
 }
 
 /**
- * Validate the partner section before leaving Step 0. Returns null when the
+ * Full partner check (firm + the partner's contact), run on the contact step. Returns null when the
  * box is unticked or everything is fine, otherwise the first error message.
  * `contact` supplies the name/email/phone the host form already collected.
  */
@@ -152,6 +155,25 @@ export function validatePartnerStep(contact?: PartnerContact): string | null {
   const s = getPartnerState()
   if (!s.enabled) return null
   const parsed = preparedBySchema.safeParse(candidate(contact))
+  if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Please complete your details'
+  if (!s.attested) return 'Please confirm the details on the report are your own'
+  return null
+}
+
+/**
+ * Step 0 check: the firm block + attestation only (name / email / phone are
+ * the partner's own contact, asked later on the contact step, where
+ * validatePartnerStep checks everything). Null when unticked or fine,
+ * otherwise the first error message.
+ */
+export function validatePartnerFirm(): string | null {
+  const s = getPartnerState()
+  if (!s.enabled) return null
+  // A blank firm name reads as '' so the schema's own message ("Firm name is required") shows
+  const firm = candidate()
+  const parsed = preparedBySchema
+    .omit({ preparerName: true, email: true, phone: true })
+    .safeParse({ ...firm, firmName: firm.firmName ?? '' })
   if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Please complete your details'
   if (!s.attested) return 'Please confirm the details on the report are your own'
   return null

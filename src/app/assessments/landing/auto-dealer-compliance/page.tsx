@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 import Link from 'next/link'
+import { LandingRelatedLinks } from '@/components/site/LandingRelatedLinks'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
@@ -8,7 +9,7 @@ import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandi
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
-  title: 'Auto Dealer Compliance Assessment | Dealer License, GST, Labour, Environment | ComplianceCheck',
+  title: 'Auto Dealer Compliance Assessment: Licence, GST, Labour',
   description: 'Compliance check for 2W and 4W dealers in India: trade certificate, GST, labour, environment and workshop rules. Free summary; full report ₹2,999.',
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/auto-dealer-compliance',
@@ -267,6 +268,8 @@ export default function AutoDealerCompliancePage() {
           <Link href="/assessment/auto-dealer" className={styles.btnWhite}>Start — Free Summary →</Link>
         </div>
       </section>
+
+      <LandingRelatedLinks type={ASSESSMENT_TYPES.AUTO_DEALER} containerClassName={styles.container} />
 
       <footer className={styles.footer}>
         <div className={styles.container}>

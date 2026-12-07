@@ -9,61 +9,65 @@ import { COMPANY_PROFILES } from './fixtures/company-profiles';
  * - State labour law differences
  * - Regional compliance requirements
  * 
- * NOTE: The state-wise-compliance form only has:
- * - Full Name
- * - Email
- * - Phone Number (optional)
- * - Company Name
- * 
- * State/Industry/Employee Count are determined from assessment questions.
+ * Flow (details-last): Step 0 (intro + partner section, no contact or business
+ * fields) -> Phase 1 applicability questions (state, industry and employee
+ * count are asked here) -> applicability results -> Phase 2 compliance
+ * questions -> "Your results are ready" contact step (name, email, WhatsApp,
+ * company + required consent) -> /results.
  */
 
-// Helper: Fill user details form (state-wise has simpler structure)
-async function fillUserDetails(page: Page, profile: typeof COMPANY_PROFILES.MID_IT) {
-  // Wait for form to be ready
-  await page.waitForTimeout(500);
-  
-  // Fill full name - try multiple selectors
-  const nameInput = page.getByLabel(/full name/i)
-    .or(page.locator('#fullName'))
-    .or(page.getByPlaceholder(/your.*name|full.*name/i));
-  await nameInput.fill(profile.name);
-  
-  // Fill email
-  const emailInput = page.getByLabel(/email/i)
-    .or(page.locator('#email'))
-    .or(page.getByPlaceholder(/email|@/i));
-  await emailInput.fill(profile.email);
-  
-  // Fill company name
-  const companyInput = page.getByLabel(/company.*name/i)
-    .or(page.locator('#companyName'))
-    .or(page.getByPlaceholder(/company/i));
-  await companyInput.fill(profile.companyName);
-  
-  // Phone is optional
-  const phoneInput = page.getByLabel(/phone/i)
-    .or(page.locator('#phoneNumber'));
-  if (await phoneInput.isVisible({ timeout: 1000 }).catch(() => false)) {
-    await phoneInput.fill('9876543210');
-  }
+type ContactInput = { name: string; email: string; phone?: string; companyName: string };
+
+// Helper: leave Step 0 (nothing to fill there any more)
+async function startAssessment(page: Page) {
+  await page.getByRole('button', { name: /continue to assessment/i }).click();
+  await page.waitForTimeout(1000);
 }
 
-// Helper: Answer all questions with YES (handles auto-advance)
-async function answerAllQuestionsYes(page: Page, maxQuestions = 50, timeoutMs = 120000) {
+// Helper: fill the "Your results are ready" step and submit it
+async function fillContactAndSubmit(page: Page, contact: ContactInput, tickConsent = true) {
+  await page.locator('#contact-fullName').fill(contact.name);
+  await page.locator('#contact-email').fill(contact.email);
+  await page.locator('#contact-phone').fill(contact.phone ?? '9876543210');
+  await page.locator('#contact-companyName').fill(contact.companyName);
+  if (tickConsent) await page.locator('#consent-required').check();
+  await page.getByRole('button', { name: /see my results/i }).click();
+}
+
+// Helper: answer every question (YES where possible, first option otherwise,
+// `state` for the registered-state question), then fill the contact step.
+async function answerAllQuestionsYes(
+  page: Page,
+  contact: ContactInput,
+  state?: string,
+  maxQuestions = 120,
+  timeoutMs = 180000
+) {
   const startTime = Date.now();
   let questionCount = 0;
   let stuckCounter = 0;
   let lastQuestionCount = -1;
+  const main = page.locator('main');
   
   while (questionCount < maxQuestions && (Date.now() - startTime) < timeoutMs) {
     // Check if we're on results page
     if (page.url().includes('/results/')) {
       return { success: true, questionCount };
     }
+
+    // Contact step after the last question
+    if (await page.getByRole('heading', { name: /your results are ready/i }).isVisible({ timeout: 300 }).catch(() => false)) {
+      await fillContactAndSubmit(page, contact);
+      try {
+        await page.waitForURL(/\/results\//, { timeout: 20000 });
+        return { success: true, questionCount };
+      } catch {
+        return { success: false, questionCount, reason: 'submit_failed' };
+      }
+    }
     
-    // Try YES button first
-    const yesButton = page.getByRole('button', { name: /^yes$/i }).first();
+    // Yes/No questions
+    const yesButton = main.getByRole('button', { name: /^yes$/i }).first();
     if (await yesButton.isVisible({ timeout: 500 }).catch(() => false)) {
       await yesButton.click();
       questionCount++;
@@ -72,18 +76,8 @@ async function answerAllQuestionsYes(page: Page, maxQuestions = 50, timeoutMs = 
       continue;
     }
     
-    // Try NO button as fallback
-    const noButton = page.getByRole('button', { name: /^no$/i }).first();
-    if (await noButton.isVisible({ timeout: 300 }).catch(() => false)) {
-      await noButton.click();
-      questionCount++;
-      stuckCounter = 0;
-      await page.waitForTimeout(1000);
-      continue;
-    }
-    
-    // Try Continue button (for multi-select questions)
-    const continueButton = page.getByRole('button', { name: /continue/i });
+    // Continue (multi-select question, applicability results, last answer)
+    const continueButton = main.getByRole('button', { name: /continue/i }).first();
     if (await continueButton.isVisible({ timeout: 300 }).catch(() => false)) {
       if (await continueButton.isEnabled().catch(() => false)) {
         await continueButton.click();
@@ -91,19 +85,32 @@ async function answerAllQuestionsYes(page: Page, maxQuestions = 50, timeoutMs = 
         continue;
       }
     }
-    
-    // Check for submit/view results button
-    const submitButton = page.getByRole('button', { name: /get.*report|submit|view.*results/i });
-    if (await submitButton.isVisible({ timeout: 300 }).catch(() => false)) {
-      if (await submitButton.isEnabled().catch(() => false)) {
-        await submitButton.click();
-        try {
-          await page.waitForURL(/\/results\//, { timeout: 20000 });
-          return { success: true, questionCount };
-        } catch {
-          // URL didn't change, might need more questions
-        }
-      }
+
+    // Registered state
+    if (state && await page.getByText(/which state is your business registered in/i).isVisible({ timeout: 300 }).catch(() => false)) {
+      await main.getByRole('button', { name: state, exact: true }).click();
+      questionCount++;
+      stuckCounter = 0;
+      await page.waitForTimeout(1000);
+      continue;
+    }
+
+    // Single / multiple choice: first option
+    const option = main.locator('button.justify-start').first();
+    if (await option.isVisible({ timeout: 300 }).catch(() => false)) {
+      await option.click();
+      questionCount++;
+      stuckCounter = 0;
+      await page.waitForTimeout(1000);
+      continue;
+    }
+
+    // No Phase 2 questions apply
+    const completeButton = main.getByRole('button', { name: /complete assessment/i });
+    if (await completeButton.isVisible({ timeout: 300 }).catch(() => false)) {
+      await completeButton.click();
+      await page.waitForTimeout(1000);
+      continue;
     }
     
     // Track if we're stuck
@@ -142,82 +149,62 @@ test.describe('State-wise Compliance Assessment Flow', () => {
     }
   });
 
-  test('should complete Maharashtra assessment', async ({ page }) => {
+  test('should keep contact fields off Step 0', async ({ page }) => {
     await page.goto('/assessment/state-wise-compliance');
-    
-    // Use profile but state selection happens in assessment questions
-    const profile = { ...COMPANY_PROFILES.MID_IT };
-    await fillUserDetails(page, profile);
-    
-    // Click start/continue button
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
-    
-    // Soft assertion - assessment may have different flow
-    expect.soft(result.success).toBe(true);
-    
-    if (result.success) {
-      await expect(page).toHaveURL(/\/results\//);
+    await expect(page.getByRole('button', { name: /continue to assessment/i })).toBeVisible();
+    await expect(page.locator('#contact-email')).toHaveCount(0);
+    await expect(page.locator('#email')).toHaveCount(0);
+    await expect(page.locator('#fullName')).toHaveCount(0);
+    await expect(page.locator('#companyName')).toHaveCount(0);
+  });
+
+  const STATES: Array<[string, typeof COMPANY_PROFILES.MID_IT]> = [
+    ['Maharashtra', COMPANY_PROFILES.MID_IT],
+    ['Karnataka', COMPANY_PROFILES.MID_IT],
+    ['Tamil Nadu', COMPANY_PROFILES.ENTERPRISE],
+    ['Gujarat', COMPANY_PROFILES.MID_MANUFACTURING],
+    ['Delhi', COMPANY_PROFILES.LARGE_SERVICES],
+  ];
+
+  for (const [state, profile] of STATES) {
+    test(`should complete ${state} assessment`, async ({ page }) => {
+      await page.goto('/assessment/state-wise-compliance');
+      await startAssessment(page);
+      
+      const result = await answerAllQuestionsYes(page, profile, state);
+      
+      // Soft assertion - assessment may have different flow
+      expect.soft(result.success).toBe(true);
+      
+      if (result.success) {
+        await expect(page).toHaveURL(/\/results\//);
+      }
+    });
+  }
+
+  test('should require consent before showing results', async ({ page }) => {
+    await page.goto('/assessment/state-wise-compliance');
+    await startAssessment(page);
+
+    // Answer until the contact step appears
+    const deadline = Date.now() + 180000;
+    const main = page.locator('main');
+    const heading = page.getByRole('heading', { name: /your results are ready/i });
+    while (Date.now() < deadline && !(await heading.isVisible().catch(() => false))) {
+      const yes = main.getByRole('button', { name: /^yes$/i }).first();
+      const cont = main.getByRole('button', { name: /continue|complete assessment/i }).first();
+      const option = main.locator('button.justify-start').first();
+      if (await yes.isVisible().catch(() => false)) await yes.click();
+      else if (await cont.isVisible().catch(() => false)) await cont.click();
+      else if (await option.isVisible().catch(() => false)) await option.click();
+      await page.waitForTimeout(1000);
     }
-  });
+    await expect(heading).toBeVisible();
+    await expect(page.getByText(/where should we save your report/i)).toBeVisible();
 
-  test('should complete Karnataka assessment', async ({ page }) => {
-    await page.goto('/assessment/state-wise-compliance');
-    
-    const profile = { ...COMPANY_PROFILES.MID_IT };
-    await fillUserDetails(page, profile);
-    
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
-    expect.soft(result.success).toBe(true);
-  });
-
-  test('should complete Tamil Nadu assessment', async ({ page }) => {
-    await page.goto('/assessment/state-wise-compliance');
-    
-    const profile = { ...COMPANY_PROFILES.ENTERPRISE };
-    await fillUserDetails(page, profile);
-    
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
-    expect.soft(result.success).toBe(true);
-  });
-
-  test('should complete Gujarat assessment', async ({ page }) => {
-    await page.goto('/assessment/state-wise-compliance');
-    
-    const profile = { ...COMPANY_PROFILES.MID_MANUFACTURING };
-    await fillUserDetails(page, profile);
-    
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
-    expect.soft(result.success).toBe(true);
-  });
-
-  test('should complete Delhi assessment', async ({ page }) => {
-    await page.goto('/assessment/state-wise-compliance');
-    
-    const profile = { ...COMPANY_PROFILES.LARGE_SERVICES };
-    await fillUserDetails(page, profile);
-    
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
-    expect.soft(result.success).toBe(true);
+    await fillContactAndSubmit(page, COMPANY_PROFILES.MID_IT, false);
+    await expect(page.getByText(/please agree to the terms and privacy policy/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/assessment\/state-wise-compliance/);
   });
 });
 
@@ -225,14 +212,9 @@ test.describe('State-wise Compliance - Results Validation', () => {
 
   test('should show state-specific recommendations', async ({ page }) => {
     await page.goto('/assessment/state-wise-compliance');
+    await startAssessment(page);
     
-    await fillUserDetails(page, COMPANY_PROFILES.MID_IT);
-    
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
+    const result = await answerAllQuestionsYes(page, COMPANY_PROFILES.MID_IT, 'Karnataka');
     
     if (result.success) {
       // Results should show some compliance information
@@ -243,14 +225,9 @@ test.describe('State-wise Compliance - Results Validation', () => {
 
   test('should display Professional Tax section', async ({ page }) => {
     await page.goto('/assessment/state-wise-compliance');
+    await startAssessment(page);
     
-    await fillUserDetails(page, COMPANY_PROFILES.MID_IT);
-    
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
+    const result = await answerAllQuestionsYes(page, COMPANY_PROFILES.MID_IT, 'Karnataka');
     
     if (result.success) {
       // Professional Tax should be mentioned somewhere in results
@@ -261,14 +238,9 @@ test.describe('State-wise Compliance - Results Validation', () => {
 
   test('should have PDF download button', async ({ page }) => {
     await page.goto('/assessment/state-wise-compliance');
+    await startAssessment(page);
     
-    await fillUserDetails(page, COMPANY_PROFILES.MID_IT);
-    
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
+    const result = await answerAllQuestionsYes(page, COMPANY_PROFILES.MID_IT, 'Karnataka');
     
     if (result.success) {
       const downloadButton = page.getByRole('button', { name: /download|pdf|report/i });
@@ -289,13 +261,9 @@ test.describe('State-wise Compliance - Data Persistence', () => {
       email: `state-test-${Date.now()}@example.com`
     };
     
-    await fillUserDetails(page, profile);
+    await startAssessment(page);
     
-    const startButton = page.getByRole('button', { name: /start|continue|begin|assessment/i });
-    await startButton.click();
-    await page.waitForTimeout(1000);
-    
-    const result = await answerAllQuestionsYes(page);
+    const result = await answerAllQuestionsYes(page, profile, 'Karnataka');
     
     if (result.success) {
       // Should have assessment ID in URL (UUID or temp ID)

@@ -1,0 +1,552 @@
+{
+  "ruleSetVersion": "in-2026-27.1",
+  "taxYear": "2026-27",
+  "lastReviewed": "2026-12-05",
+  "rules": {
+    "newRegime.slabs": {
+      "value": [
+        {
+          "upTo": 400000,
+          "rate": 0
+        },
+        {
+          "upTo": 800000,
+          "rate": 0.05
+        },
+        {
+          "upTo": 1200000,
+          "rate": 0.1
+        },
+        {
+          "upTo": 1600000,
+          "rate": 0.15
+        },
+        {
+          "upTo": 2000000,
+          "rate": 0.2
+        },
+        {
+          "upTo": 2400000,
+          "rate": 0.25
+        },
+        {
+          "upTo": null,
+          "rate": 0.3
+        }
+      ],
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025, s.202 (was s.115BAC); slabs unchanged by Finance Act 2026",
+      "sourceUrl": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf",
+      "note": "New regime is the default; the employee can opt for the old regime.",
+      "status": "verified"
+    },
+    "newRegime.stdDeduction": {
+      "value": 75000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025, s.19 read with s.202",
+      "sourceUrl": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf",
+      "note": "Standard deduction for salaried employees in the new regime.",
+      "status": "verified"
+    },
+    "newRegime.rebate": {
+      "value": {
+        "max": 60000,
+        "incomeLimit": 1200000,
+        "marginalRelief": true
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025, s.156 (was s.87A)",
+      "sourceUrl": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf",
+      "note": "Above Rs 12 lakh, tax cannot exceed the income above Rs 12 lakh (marginal relief).",
+      "status": "verified"
+    },
+    "newRegime.surcharge": {
+      "value": [
+        {
+          "above": 5000000,
+          "rate": 0.1
+        },
+        {
+          "above": 10000000,
+          "rate": 0.15
+        },
+        {
+          "above": 20000000,
+          "rate": 0.25
+        }
+      ],
+      "effectiveFrom": "2026-04-01",
+      "source": "First Schedule, Finance Act 2026",
+      "sourceUrl": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf",
+      "note": "Surcharge is capped at 25% in the new regime, with marginal relief at each threshold.",
+      "status": "verified"
+    },
+    "newRegime.employerNpsPct": {
+      "value": 0.14,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 (was s.80CCD(2))",
+      "note": "Employer NPS contribution deductible up to 14% of basic + DA in the new regime.",
+      "status": "verified"
+    },
+    "oldRegime.slabs": {
+      "value": [
+        {
+          "upTo": 250000,
+          "rate": 0
+        },
+        {
+          "upTo": 500000,
+          "rate": 0.05
+        },
+        {
+          "upTo": 1000000,
+          "rate": 0.2
+        },
+        {
+          "upTo": null,
+          "rate": 0.3
+        }
+      ],
+      "effectiveFrom": "2026-04-01",
+      "source": "First Schedule, Finance Act 2026",
+      "sourceUrl": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf",
+      "note": "Slabs for individuals below 60. This calculator does not apply the senior-citizen slabs.",
+      "status": "verified"
+    },
+    "oldRegime.stdDeduction": {
+      "value": 50000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025, s.19",
+      "note": "Standard deduction for salaried employees in the old regime.",
+      "status": "verified"
+    },
+    "oldRegime.rebate": {
+      "value": {
+        "max": 12500,
+        "incomeLimit": 500000,
+        "marginalRelief": false
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025, s.156 (was s.87A)",
+      "note": "No marginal relief in the old regime: Rs 10 above Rs 5 lakh loses the whole rebate.",
+      "status": "verified"
+    },
+    "oldRegime.surcharge": {
+      "value": [
+        {
+          "above": 5000000,
+          "rate": 0.1
+        },
+        {
+          "above": 10000000,
+          "rate": 0.15
+        },
+        {
+          "above": 20000000,
+          "rate": 0.25
+        },
+        {
+          "above": 50000000,
+          "rate": 0.37
+        }
+      ],
+      "effectiveFrom": "2026-04-01",
+      "source": "First Schedule, Finance Act 2026",
+      "note": "Old-regime surcharge goes up to 37%, with marginal relief at each threshold.",
+      "status": "verified"
+    },
+    "oldRegime.employerNpsPct": {
+      "value": 0.1,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 (was s.80CCD(2))",
+      "note": "Private-sector employer NPS deductible up to 10% of basic + DA in the old regime.",
+      "status": "verified"
+    },
+    "oldRegime.hra": {
+      "value": {
+        "metroPct": 0.5,
+        "otherPct": 0.4,
+        "rentExcessOverPctOfSalary": 0.1,
+        "metroCities": [
+          "mumbai",
+          "delhi",
+          "kolkata",
+          "chennai",
+          "bengaluru",
+          "hyderabad",
+          "pune",
+          "ahmedabad"
+        ]
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Rules, 2026 (HRA rule; 4 cities added to the 50% list)",
+      "sourceUrl": "https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-081.html",
+      "note": "Exempt HRA = least of HRA received, rent minus 10% of basic + DA, and 50% (8 cities) or 40% of basic + DA. Old regime only.",
+      "status": "verified"
+    },
+    "oldRegime.sec80c": {
+      "value": 150000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025, s.123 (was s.80C)",
+      "note": "Includes your own PF and VPF contributions. Old regime only.",
+      "status": "verified"
+    },
+    "oldRegime.sec80ccd1b": {
+      "value": 50000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 (was s.80CCD(1B))",
+      "note": "Your own extra NPS contribution, over and above the 80C limit. Old regime only.",
+      "status": "verified"
+    },
+    "oldRegime.sec80d": {
+      "value": {
+        "self": 25000,
+        "selfSenior": 50000,
+        "parents": 25000,
+        "parentsSenior": 50000
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 (was s.80D)",
+      "note": "Health insurance premium for self/family and for parents. Old regime only.",
+      "status": "verified"
+    },
+    "oldRegime.homeLoanInterest": {
+      "value": 200000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 (was s.24(b))",
+      "note": "Interest on a loan for a self-occupied house. Old regime only.",
+      "status": "verified"
+    },
+    "oldRegime.sec80tta": {
+      "value": 10000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 (was s.80TTA)",
+      "note": "Savings-account interest. Old regime only.",
+      "status": "verified"
+    },
+    "oldRegime.childrenEducation": {
+      "value": {
+        "perChildMonthly": 3000,
+        "maxChildren": 2
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Rules, 2026 (children education allowance, was Rs 100/month)",
+      "note": "Exempt children education allowance. Old regime only.",
+      "status": "verified"
+    },
+    "tax.cess": {
+      "value": 0.04,
+      "effectiveFrom": "2026-04-01",
+      "source": "Finance Act 2026 (Health and Education Cess)",
+      "note": "4% on income tax plus surcharge, both regimes.",
+      "status": "verified"
+    },
+    "tax.rounding": {
+      "value": {
+        "taxableIncomeTo": 10,
+        "taxTo": 10
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 rounding provisions (were s.288A / s.288B)",
+      "note": "Taxable income and final tax are rounded to the nearest Rs 10.",
+      "status": "verified"
+    },
+    "tax.employerRetirementCap": {
+      "value": 750000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 (was s.17(2)(vii))",
+      "note": "Employer PF + NPS + superannuation above Rs 7.5 lakh a year is taxable as a perquisite (both regimes).",
+      "status": "verified"
+    },
+    "tax.employeePfInterestThreshold": {
+      "value": 250000,
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Rules (was Rule 9D)",
+      "note": "Interest on your own PF/VPF contributions above Rs 2.5 lakh a year is taxable.",
+      "status": "verified"
+    },
+    "perquisites.car": {
+      "value": {
+        "smallOrEvMonthly": 5000,
+        "largeMonthly": 7000,
+        "driverMonthly": 3000
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Rules, 2026 (motor car perquisite; was Rs 1,800 / 2,400 / 900)",
+      "sourceUrl": "https://www.taxmann.com/post/blog/income-tax-rules-2026-salary-hra-perquisites",
+      "note": "Employer-provided car used partly for personal purposes, employer pays running costs. Small = engine up to 1.6 litres or electric.",
+      "status": "verified"
+    },
+    "perquisites.gifts": {
+      "value": {
+        "exemptBelow": 15000
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Rules, 2026 (gifts, vouchers, tokens; was Rs 5,000)",
+      "sourceUrl": "https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-081.html",
+      "note": "Nil if the year's total is below Rs 15,000. At Rs 15,000 or more the whole amount is taxable (a cliff). Cash gifts are always taxable.",
+      "status": "verified"
+    },
+    "perquisites.interestFreeLoan": {
+      "value": {
+        "exemptUpTo": 200000
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Rules, 2026 (interest-free / concessional loans; was Rs 20,000)",
+      "note": "No perquisite if total loans are up to this amount. We could not confirm this figure from a primary source yet.",
+      "status": "unverified"
+    },
+    "perquisites.meals": {
+      "value": {
+        "exemptPerMeal": 200,
+        "mealsPerMonth": 22,
+        "newRegimeConservativeDefault": true
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Rules, 2026 (meal vouchers; was Rs 50 per meal)",
+      "note": "Whether the meal-voucher exemption applies in the new regime is disputed. Conservative mode (default) treats meal cards as taxable in the new regime; we assume 22 working-day meals a month.",
+      "status": "disputed"
+    },
+    "pf.rates": {
+      "value": {
+        "employee": 0.12,
+        "employer": 0.12,
+        "eps": 0.0833
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "EPF Scheme, 1952 and EPS, 1995",
+      "sourceUrl": "https://www.epfindia.gov.in",
+      "note": "EPS (8.33% of wages up to the ceiling) is paid out of the employer's 12%.",
+      "status": "verified"
+    },
+    "pf.wageCeiling": {
+      "value": [
+        {
+          "from": "1900-01-01",
+          "to": "2026-09-16",
+          "amount": 15000
+        },
+        {
+          "from": "2026-09-17",
+          "to": null,
+          "amount": 25000
+        }
+      ],
+      "effectiveFrom": "2026-09-17",
+      "source": "Gazette notification S.O. 5109(E), 17 Sep 2026",
+      "sourceUrl": "https://egazette.gov.in",
+      "note": "Monthly PF wage ceiling. September 2026 is split by days: 16/30 at Rs 15,000 and 14/30 at Rs 25,000.",
+      "status": "verified"
+    },
+    "labourCode.wageShareFloor": {
+      "value": 0.5,
+      "effectiveFrom": "2025-11-21",
+      "source": "Code on Wages, 2019, s.2(y)",
+      "note": "If excluded allowances exceed 50% of total pay, the excess counts as wages for PF and gratuity.",
+      "status": "verified"
+    },
+    "gratuity": {
+      "value": {
+        "daysPerYear": 15,
+        "daysPerMonth": 26,
+        "cap": 2000000,
+        "minYearsPermanent": 5,
+        "minYearsFixedTerm": 1,
+        "ctcProvisionPct": 0.0481
+      },
+      "effectiveFrom": "2025-11-21",
+      "source": "Code on Social Security, 2020, s.53",
+      "note": "15/26 x monthly wages x years of service. Paid only after 5 years (1 year for fixed-term). Never cash in hand while you work.",
+      "status": "verified"
+    },
+    "esi": {
+      "value": {
+        "wageLimitMonthly": 21000,
+        "employee": 0.0075,
+        "employer": 0.0325
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "ESI Act, 1948 / Code on Social Security, 2020",
+      "sourceUrl": "https://www.esic.gov.in",
+      "note": "Applies when gross monthly wages are Rs 21,000 or less.",
+      "status": "verified"
+    },
+    "pt.annualCap": {
+      "value": 2500,
+      "effectiveFrom": "2026-04-01",
+      "source": "Constitution of India, Article 276(2)",
+      "note": "Professional tax cannot exceed Rs 2,500 a year across all employers.",
+      "status": "verified"
+    },
+    "pt.states": {
+      "value": {
+        "MH": {
+          "status": "verified",
+          "men": [
+            {
+              "upTo": 7500,
+              "amount": 0
+            },
+            {
+              "upTo": 10000,
+              "amount": 175
+            },
+            {
+              "upTo": null,
+              "amount": 200
+            }
+          ],
+          "women": [
+            {
+              "upTo": 25000,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 200
+            }
+          ],
+          "februaryTopSlab": 300
+        },
+        "KA": {
+          "status": "unverified",
+          "men": [
+            {
+              "upTo": 24999,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 200
+            }
+          ],
+          "februaryTopSlab": 300
+        },
+        "TN": {
+          "status": "unverified",
+          "halfYearly": true,
+          "men": [
+            {
+              "upTo": 21000,
+              "amount": 0
+            },
+            {
+              "upTo": 30000,
+              "amount": 180
+            },
+            {
+              "upTo": 45000,
+              "amount": 425
+            },
+            {
+              "upTo": 60000,
+              "amount": 930
+            },
+            {
+              "upTo": 75000,
+              "amount": 1025
+            },
+            {
+              "upTo": null,
+              "amount": 1250
+            }
+          ]
+        },
+        "TS": {
+          "status": "unverified",
+          "men": [
+            {
+              "upTo": 15000,
+              "amount": 0
+            },
+            {
+              "upTo": 20000,
+              "amount": 150
+            },
+            {
+              "upTo": null,
+              "amount": 200
+            }
+          ]
+        },
+        "WB": {
+          "status": "unverified",
+          "men": [
+            {
+              "upTo": 10000,
+              "amount": 0
+            },
+            {
+              "upTo": 15000,
+              "amount": 110
+            },
+            {
+              "upTo": 25000,
+              "amount": 130
+            },
+            {
+              "upTo": 40000,
+              "amount": 150
+            },
+            {
+              "upTo": null,
+              "amount": 200
+            }
+          ]
+        },
+        "GJ": {
+          "status": "unverified",
+          "men": [
+            {
+              "upTo": 11999,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 200
+            }
+          ]
+        },
+        "DL": {
+          "status": "verified",
+          "men": []
+        },
+        "HR": {
+          "status": "verified",
+          "men": []
+        },
+        "UP": {
+          "status": "verified",
+          "men": []
+        },
+        "RJ": {
+          "status": "verified",
+          "men": []
+        },
+        "CH": {
+          "status": "verified",
+          "men": []
+        }
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Maharashtra State Tax on Professions Act, 1975, Schedule I; other states' PT Acts",
+      "sourceUrl": "https://mahagst.gov.in",
+      "note": "Monthly slabs on gross salary. 'women' slabs apply only where listed. Karnataka, Tamil Nadu, Telangana, West Bengal and Gujarat slabs are not yet checked against the state notifications. Delhi, Haryana, Uttar Pradesh, Rajasthan and Chandigarh levy no professional tax. Tamil Nadu levies PT per half-year on half-yearly salary.",
+      "status": "unverified"
+    },
+    "sections.map": {
+      "value": {
+        "80C": "123",
+        "87A": "156",
+        "115BAC": "202",
+        "Form 16": "Form 130",
+        "Form 12B": "Form 122"
+      },
+      "effectiveFrom": "2026-04-01",
+      "source": "Income-tax Act, 2025 and Income-tax Rules, 2026 (forms list on incometaxindia.gov.in)",
+      "sourceUrl": "https://www.incometaxindia.gov.in/faqs-and-guidance-notes-on-forms-as-per-income-tax-rules-2026",
+      "note": "Old section/form number -> new number under the 2025 Act and 2026 Rules.",
+      "status": "verified"
+    }
+  }
+}

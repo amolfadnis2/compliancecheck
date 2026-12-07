@@ -2,9 +2,10 @@
  * POSH Assessment End-to-End Tests
  *
  * Tests the complete POSH Act 2013 Compliance Assessment flow:
- * - Company details step
+ * - Details step (partner section + Start; no contact fields)
  * - Applicability phase (one question per screen, yes_no + single_choice)
  * - Compliance phase (one question per screen, yes_no + single_choice)
+ * - Contact step ("Your results are ready": contact + consent, then save)
  * - Scoring and report generation
  * - Database persistence (localStorage fallback)
  * - Accessibility compliance
@@ -29,7 +30,15 @@ const TEST_COMPANY = {
   companyName: 'Test Tech Solutions Pvt Ltd',
 };
 
-const RESULTS_HEADING = 'POSH Compliance Assessment Results';
+// Payment is live for POSH, so saving the contact step shows the shared
+// pre-payment summary (<AssessmentSummary>), not the full in-page results.
+const SUMMARY_HEADING = /your compliance summary/i;
+
+/** The big overall score on the summary (`NN%`). */
+async function summaryScore(page: Page): Promise<number> {
+  const text = await page.locator('.text-6xl').first().textContent();
+  return parseInt(text?.match(/\d+/)?.[0] || '-1');
+}
 
 /**
  * Navigate to the POSH assessment page.
@@ -40,17 +49,27 @@ async function navigateToPOSHAssessment(page: Page) {
 }
 
 /**
- * Fill the company-details step (the only step with real form fields —
- * industry/employee-count/state are asked one-at-a-time later, in the
- * applicability phase) and submit it.
+ * Leave the details step. It has no form fields any more — employee
+ * count / state / industry are asked one-at-a-time in the applicability
+ * phase, and contact details come after the last question.
  */
-async function fillCompanyDetails(page: Page) {
-  await page.fill('input[name="fullName"]', TEST_COMPANY.fullName);
-  await page.fill('input[name="email"]', TEST_COMPANY.email);
-  await page.fill('input[name="phone"]', TEST_COMPANY.phone);
-  await page.fill('input[name="companyName"]', TEST_COMPANY.companyName);
-  await page.click('button[type="submit"]');
+async function startAssessment(page: Page) {
+  await page.getByRole('button', { name: 'Start Assessment' }).click();
   await page.waitForTimeout(500);
+}
+
+const CONTACT_HEADING = /your results are ready/i;
+
+/**
+ * Fill the contact step shown after the last question and save.
+ */
+async function fillContactAndSubmit(page: Page) {
+  await page.locator('#contact-fullName').fill(TEST_COMPANY.fullName);
+  await page.locator('#contact-email').fill(TEST_COMPANY.email);
+  await page.locator('#contact-phone').fill(TEST_COMPANY.phone);
+  await page.locator('#contact-companyName').fill(TEST_COMPANY.companyName);
+  await page.locator('#consent-required').check();
+  await page.getByRole('button', { name: /see my results/i }).click();
 }
 
 /**
@@ -102,7 +121,7 @@ async function answerApplicabilityPhase(page: Page) {
 }
 
 /**
- * Walk the compliance phase (Phase 2) until the results page appears.
+ * Walk the compliance phase (Phase 2) until the contact step appears.
  * Returns the number of questions answered.
  */
 async function answerCompliancePhase(
@@ -111,8 +130,8 @@ async function answerCompliancePhase(
 ): Promise<number> {
   let answered = 0;
   for (let guard = 0; guard < 80; guard++) {
-    const onResults = await page.getByText(RESULTS_HEADING).count() > 0;
-    if (onResults) break;
+    const onContact = await page.getByRole('heading', { name: CONTACT_HEADING }).count() > 0;
+    if (onContact) break;
 
     const hasYesNo = await page.locator('main').getByRole('button', { name: 'Yes', exact: true }).count() > 0;
     if (hasYesNo) {
@@ -130,11 +149,22 @@ async function answerCompliancePhase(
 }
 
 /**
- * Complete company details + the full applicability and compliance flow.
+ * Answer the applicability and compliance phases, stopping on the contact step.
+ */
+async function answerAllQuestions(page: Page, answerPattern: 'all_yes' | 'mixed' | 'all_no'): Promise<number> {
+  await answerApplicabilityPhase(page);
+  const answered = await answerCompliancePhase(page, answerPattern);
+  await expect(page.getByRole('heading', { name: CONTACT_HEADING })).toBeVisible();
+  return answered;
+}
+
+/**
+ * The full flow after Start: all questions, then the contact step.
  */
 async function completeAssessment(page: Page, answerPattern: 'all_yes' | 'mixed' | 'all_no'): Promise<number> {
-  await answerApplicabilityPhase(page);
-  return answerCompliancePhase(page, answerPattern);
+  const answered = await answerAllQuestions(page, answerPattern);
+  await fillContactAndSubmit(page);
+  return answered;
 }
 
 // ============================================================================
@@ -171,17 +201,19 @@ test.describe('POSH Assessment', () => {
   test('allows anonymous assessment without login', async ({ page }) => {
     await navigateToPOSHAssessment(page);
 
-    await expect(page.locator('input[name="companyName"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start Assessment' })).toBeVisible();
+    // No contact fields before the questions
+    await expect(page.locator('#contact-email')).toHaveCount(0);
     await expect(page).not.toHaveURL(/login/);
   });
 
   // --------------------------------------------------------------------------
-  // Test 3: Applicability Flow Starts After Company Details
+  // Test 3: Applicability Flow Starts After the Details Step
   // --------------------------------------------------------------------------
 
-  test('enters the applicability phase after submitting company details', async ({ page }) => {
+  test('enters the applicability phase after starting', async ({ page }) => {
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
 
     await expect(page.getByText(/Question \d+ of \d+/)).toBeVisible();
     await expect(page.getByText('Phase 1: Applicability')).toBeVisible();
@@ -196,18 +228,17 @@ test.describe('POSH Assessment', () => {
     test.setTimeout(120000);
 
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
 
     const questionCount = await completeAssessment(page, 'all_yes');
     console.log(`Answered ${questionCount} compliance questions`);
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
 
-    const scoreText = await page.locator('text=/\\d+%/').first().textContent();
-    const score = parseInt(scoreText?.match(/\d+/)?.[0] || '0');
-    expect(score).toBeGreaterThan(80);
+    expect(await summaryScore(page)).toBeGreaterThan(80);
 
-    await expect(page.getByRole('button', { name: /download full report/i })).toBeVisible();
+    // Checkout for the detailed report
+    await expect(page.getByText('Get your detailed report', { exact: true })).toBeVisible();
   });
 
   // --------------------------------------------------------------------------
@@ -229,40 +260,37 @@ test.describe('POSH Assessment', () => {
     test.setTimeout(120000);
 
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
 
     const questionCount = await completeAssessment(page, 'all_no');
     console.log(`Answered ${questionCount} compliance questions`);
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
 
-    const scoreText = await page.locator('text=/\\d+%/').first().textContent();
-    const score = parseInt(scoreText?.match(/\d+/)?.[0] || '0');
+    const score = await summaryScore(page);
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(100);
 
-    await expect(page.getByText('Category Breakdown')).toBeVisible();
+    await expect(page.getByText('Category Scores', { exact: true })).toBeVisible();
   });
 
   // --------------------------------------------------------------------------
-  // Test 6: PDF Report Generation
+  // Test 6: PDF Report is behind checkout
   // --------------------------------------------------------------------------
+  //
+  // The PDF is the paid deliverable: before payment the summary shows the
+  // checkout, not the download button (paying needs Razorpay, out of scope).
 
-  test('generates PDF report successfully', async ({ page }) => {
+  test('shows checkout instead of the PDF download before payment', async ({ page }) => {
     test.setTimeout(120000);
 
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
     await completeAssessment(page, 'mixed');
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
-
-    const downloadButton = page.getByRole('button', { name: /download full report/i });
-    await downloadButton.click();
-    await page.waitForTimeout(3000);
-
-    const errorMessage = await page.locator('text=/failed to generate report/i').count();
-    expect(errorMessage).toBe(0);
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Get your detailed report', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /download full report/i })).toHaveCount(0);
   });
 
   // --------------------------------------------------------------------------
@@ -278,10 +306,10 @@ test.describe('POSH Assessment', () => {
     test.setTimeout(120000);
 
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
     await completeAssessment(page, 'all_yes');
 
-    await expect(page.getByText(RESULTS_HEADING)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: SUMMARY_HEADING })).toBeVisible({ timeout: 10000 });
 
     const localStorageKeys = await page.evaluate(() => Object.keys(window.localStorage));
     expect(localStorageKeys.some(key => key.startsWith('posh_assessment_'))).toBe(true);
@@ -293,7 +321,7 @@ test.describe('POSH Assessment', () => {
 
   test('auto-advances after answering question', async ({ page }) => {
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
 
     // Question text renders in a styled <div> (shadcn CardTitle), not a
     // semantic heading — target it by its stable Tailwind class instead.
@@ -312,7 +340,7 @@ test.describe('POSH Assessment', () => {
 
   test('tracks and displays progress correctly', async ({ page }) => {
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
 
     let progressText = await page.locator('text=/\\d+%|progress/i').first().textContent();
     console.log('Initial progress:', progressText);
@@ -336,9 +364,9 @@ test.describe('POSH Assessment', () => {
 
     await navigateToPOSHAssessment(page);
 
-    await expect(page.locator('input[name="companyName"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start Assessment' })).toBeVisible();
 
-    await fillCompanyDetails(page);
+    await startAssessment(page);
 
     // Now on the applicability phase — check a real answer button's touch
     // target size (WCAG 44x44px minimum). Exclude "More details"/"Back",
@@ -361,7 +389,7 @@ test.describe('POSH Assessment', () => {
     await page.route('**/api/assessment/**', route => route.abort());
 
     await navigateToPOSHAssessment(page);
-    await fillCompanyDetails(page);
+    await startAssessment(page);
 
     for (let i = 0; i < 5; i++) {
       await answerCurrentQuestion(page, 'yes', 'last');
@@ -375,25 +403,53 @@ test.describe('POSH Assessment', () => {
   // Test 12: Input Validation
   // --------------------------------------------------------------------------
 
-  test('validates user inputs correctly', async ({ page }) => {
-    await navigateToPOSHAssessment(page);
+  test('validates the contact step after the last question', async ({ page }) => {
+    test.setTimeout(120000);
 
-    // Submit without filling required fields.
-    await page.click('button[type="submit"]');
-    const errorCount = await page.locator('#fullName-error, #email-error, #phone-error, #companyName-error').count();
+    await navigateToPOSHAssessment(page);
+    await startAssessment(page);
+    await answerAllQuestions(page, 'all_yes');
+
+    const seeResults = page.getByRole('button', { name: /see my results/i });
+
+    // Submit without filling required fields (consent unticked too).
+    await seeResults.click();
+    const errorCount = await page.locator(
+      '#contact-fullName-error, #contact-email-error, #contact-phone-error, #contact-companyName-error, #consent-required-error'
+    ).count();
     expect(errorCount).toBeGreaterThan(0);
 
     // Invalid email.
-    await page.fill('input[name="email"]', 'invalid-email');
-    await page.click('button[type="submit"]');
-    await expect(page.locator('#email-error')).toBeVisible();
-    await expect(page.locator('#email-error')).toContainText(/invalid email/i);
+    await page.locator('#contact-email').fill('invalid-email');
+    await seeResults.click();
+    await expect(page.locator('#contact-email-error')).toBeVisible();
+    await expect(page.locator('#contact-email-error')).toContainText(/invalid email/i);
 
     // Invalid phone (not a 10-digit Indian mobile number starting 6-9).
-    await page.fill('input[name="phone"]', '12345');
-    await page.click('button[type="submit"]');
-    await expect(page.locator('#phone-error')).toBeVisible();
-    await expect(page.locator('#phone-error')).toContainText(/invalid indian mobile number/i);
+    await page.locator('#contact-phone').fill('12345');
+    await seeResults.click();
+    await expect(page.locator('#contact-phone-error')).toBeVisible();
+    await expect(page.locator('#contact-phone-error')).toContainText(/invalid indian mobile number/i);
+
+    // Still on the contact step: nothing was saved.
+    await expect(page.getByRole('heading', { name: CONTACT_HEADING })).toBeVisible();
+  });
+
+  // --------------------------------------------------------------------------
+  // Test 13: Back From the Contact Step
+  // --------------------------------------------------------------------------
+
+  test('Review Answers on the contact step returns to the last compliance question', async ({ page }) => {
+    test.setTimeout(120000);
+
+    await navigateToPOSHAssessment(page);
+    await startAssessment(page);
+    await answerAllQuestions(page, 'all_yes');
+
+    await page.getByRole('button', { name: /review answers/i }).click();
+    const counter = await page.locator('main').getByText(/^\d+ of \d+$/).first().textContent();
+    const [current, total] = (counter ?? '').split(' of ').map(Number);
+    expect(current).toBe(total);
   });
 
 });

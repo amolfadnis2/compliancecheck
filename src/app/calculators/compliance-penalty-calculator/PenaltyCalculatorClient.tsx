@@ -16,7 +16,7 @@ import { DisclaimerBox } from './components/DisclaimerBox'
 import { FAQ_ITEMS } from '@/lib/calculators/penalty-exposure/faq-content'
 import { calculateExposure } from '@/lib/calculators/penalty-exposure/calculator'
 import { TURNOVER_BAND_TO_CR, type PenaltyExposureResult, type BusinessInput } from '@/lib/calculators/penalty-exposure/types'
-import { trackEvent } from '@/lib/analytics'
+import { analytics } from '@/lib/analytics'
 
 const DEFAULT_FORM: FormValues = {
   state: '',
@@ -53,7 +53,7 @@ export default function PenaltyCalculatorClient() {
       setBusinessInput(input)
       setIsLoading(false)
 
-      trackEvent('penalty_calculator_completed', {
+      analytics.penaltyCalculatorCompleted({
         employee_count: input.employeeCount,
         industry: input.industry,
         turnover_band: form.turnoverBand,
@@ -73,7 +73,7 @@ export default function PenaltyCalculatorClient() {
 
   // Track page view on mount
   useState(() => {
-    trackEvent('penalty_calculator_viewed')
+    analytics.penaltyCalculatorViewed()
   })
 
   const handleReset = () => {

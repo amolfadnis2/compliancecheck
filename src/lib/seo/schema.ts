@@ -59,6 +59,24 @@ export function webApplicationSchema() {
   }
 }
 
+/** WebApplication block for a free calculator page. */
+export function calculatorSchema(params: { name: string; path: string; description: string; inLanguage?: string[] }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: params.name,
+    url: `${SITE_URL}${params.path}`,
+    description: params.description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: params.inLanguage ?? ['en-IN'],
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    provider: organization,
+    areaServed: { '@type': 'Country', name: 'India' },
+  }
+}
+
 /** A single assessment / paid service. */
 export function serviceSchema(params: {
   name: string

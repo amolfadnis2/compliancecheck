@@ -233,15 +233,18 @@ The `analytics` object in `src/lib/analytics/tracking.ts` wraps every event with
 
 Every assessment page MUST conform to all of the following:
 
-### Step 0 — Company Details Form (7 fields, exact order)
+### Step 0 — Business details only; contact details last (all 7)
 ```
-fullName → email → phone → companyName → state → employeeCount → industry
+Step 0 (business + screening) → questions → <ContactDetailsStep> → <AssessmentSummary> → <PaymentGate> → paid report
 ```
-Use `INDIAN_STATES`, `EMPLOYEE_COUNT_OPTIONS`, `INDUSTRY_OPTIONS` from `@/lib/constants/india`. Never hardcode dropdown lists.
+- **Step 0** asks only what changes which questions appear: `<BusinessDetailsFields>` (`state → employeeCount → industry`, from `INDIAN_STATES` / `EMPLOYEE_COUNT_OPTIONS` / `INDUSTRY_OPTIONS` — never hardcode dropdown lists) + the type's own screening, with `<PreparedForClientSection>` above it. Per type: Statutory Health, Labour Code = business fields; Food = business fields with industry pre-selected `Hospitality`; DPDP = business fields + revenue + the 4 data-processing yes/no; State-wise, POSH = **no** `<BusinessDetailsFields>` (size / state / industry are their own applicability questions with their own value sets); Auto Dealer = its applicability form (§14).
+- **Contact** comes from `<ContactDetailsStep>` (`@/components/assessment/contact-details-step`) after the last question and before the summary: heading "Your results are ready", sub-line "Where should we save your report?", fields `fullName → email → phone → companyName`, then consent. Validation (`validateContactDetails`, `@/lib/assessments/contact-details`): name ≥ 2, valid email, phone `/^[6-9]\d{9}$/` (required), company ≥ 2. No score teaser before the form. The row is saved here (Auto Dealer: `/contact`, §14).
+- **Consent:** `<ConsentFields>` (`@/components/identity/ConsentCheckboxes`) = one **required** box (`ASSESSMENT_CONSENT.requiredLabel`, `@/lib/constants/consent`, links to `/terms` + `/privacy`) + optional deadline-reminders / product-updates boxes. Client sends `consent` from `toConsentPayload`; every route rejects a body without `consent.required === true` with **400** `{ success: false, error: 'consent_required' }` (`parseConsentPayload` / `consentRequiredResponse`) and records purposes `terms`, `privacy_policy`, `report_delivery` (+ `deadline_reminders` / `marketing` when ticked) via `recordAssessmentConsent` (`@/lib/consent/assessment-consent`, never throws), `source` = the assessment type. Bump `ASSESSMENT_CONSENT.version` when the wording changes.
+- **Shared blocks — use them, don't hand-build:** `<ContactDetailsStep>`, `<ConsentFields>`, `<BusinessDetailsFields>`, `<YesNoButtons>`, `<AssessmentProgress>`, `useAssessmentSubmit(type, endpoint)` (POST with `partnerSubmitFields` + `consent` + `acquisition`, double-submit guard, `local_`/`temp_` copy to localStorage, `onPartnerSubmitted`, clears the draft only for a saved row (a `local_`/`temp_` id keeps it so the user can submit again), redirects to `/results/[id]`), `useAssessmentDraft(key, legacyStage)` (localStorage draft; no re-save after submit). Auto Dealer uses its own phase components (§14) but the same contact step.
+- Events `contact_step_viewed` / `_submitted` / `_abandoned` fire from `<ContactDetailsStep>` (props `assessment_type`, `is_partner`, `questions_answered`; no PII).
+- Calculators (incl. Gratuity) never gate results behind contact details.
 
-**Exception — DPDP and Gratuity Calculator:** these two flows intentionally do **not** collect `fullName`/`email`/`phone`/`companyName` before showing value, per the 2026-07 growth-plan fix (`docs/Fixes as on 9 July.md`, fix #1 and #4). DPDP's Step 0 still collects `state`/`employeeCount`/`industry`/`revenue` and the 4 data-processing yes/no questions — these genuinely personalise which assessment questions are shown, so they stay — but contact info is deferred to a later gate. **Which gate depends on payment state:** DPDP's payment went live at ₹2,499 in the same 2026-07 batch (`docs/superpowers/plans/2026-07-09-dpdp-payment-live.md`), so for DB-backed rows the results page's `isPaymentLive('dpdp')` branch now intercepts *before* the free flow — email is captured by `<PaymentGate>`'s own email field at checkout, not by `<GatedResults>`/`<EmailGate>`. The `local_`/`temp_` fallback path (DB write failures) now shows a "couldn't save — try again" page for every paid type instead of the OTP gate, so `<GatedResults>`/`<EmailGate>` only run for an assessment whose `live` flag is off. One known consequence: a user who completes DPDP but never pays now leaves no email at all (no free-teaser lead capture) — this was not an explicit decision in either plan and is flagged as an open question, not a resolved one. The Gratuity Calculator drops the gate entirely: calculator inputs and results show immediately, matching the homepage's "No signup required. Free forever." promise for calculators. Do not extend this exception to any other assessment type without an explicit decision — every other assessment (`statutory_health`, `labour_code`, `state_wise_compliance`, `food_business`, `posh`, `auto_dealer`) still follows the full 7-field Step 0 above.
-
-**Partner mode (all 7 paid assessments, §19):** Step 0 also renders `<PreparedForClientSection>` above the 7 fields. When ticked, the name / email / phone fields are relabelled as the *partner's own* (the report is owned by and delivered to them) and company / state / size / industry as the client's. Field order is unchanged.
+**Partner mode (all 7 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` (tick box + firm block). When ticked, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name". Leaving Step 0 runs `validatePartnerFirm()` (firm block + attestation; the message goes to `<PreparedForClientSection error>`), and `validatePartnerStep` (firm + the partner's contact) runs at the contact step's submit. Field order is unchanged.
 
 ### Yes/No Buttons
 ```typescript
@@ -273,8 +276,9 @@ Always `h-3`. Always `aria-label`. Always `[&>div]:bg-green-600`. Both applicabi
 
 ### Required Shared Components
 - `<AssessmentHeader>` from `@/components/assessment/assessment-header`
-- `<EmailGate>` from `@/components/identity/EmailGate` (gates results behind email)
-- `<FeedbackForm>` accessible via results page after completion
+- `<ContactDetailsStep>`, `<ConsentFields>`, `<BusinessDetailsFields>`, `<YesNoButtons>`, `<AssessmentProgress>`, `useAssessmentSubmit`, `useAssessmentDraft` (see Step 0 above)
+- `<EmailGate>` from `@/components/identity/EmailGate` — only on the free OTP path, which runs for a type whose payment `live` flag is off (`<GatedResults>` on `/results/[id]`, POSH's in-page gate); no live paid assessment shows an OTP gate
+- `<FeedbackForm>` on all 7 paid report views (`<DownloadWithFeedback>` on `/results/[id]`; POSH and Auto Dealer open it from a "Share quick feedback" link)
 - `<AssessmentSummary>` from `@/components/results/assessment-summary` — the one pre-payment summary page for all 7 types (score, critical gaps, top 3 action headlines, category scores vs peers, legal references, checkout). Feed it `UnifiedSummaryData` via `buildSummaryData` / `toSummary` (POSH) / `toAutoDealerSummary`, overlaid with `withPeerAverages`. Never put remediation steps, section-level citations or penalties in the summary.
 - `<WhatsAppShareButton>` from `@/components/results/whatsapp-share-button` on every paid report view (built into `<DownloadWithFeedback>`)
 
@@ -290,9 +294,9 @@ All assessments use `generateUnifiedReportBlob` from `src/lib/pdf/unified-report
 - Price + live switch: `ASSESSMENT_PRICES` in `@/lib/constants/assessment-types`. Copy (home cards, landing pricing cards, how-it-works, schema.org Offers) derives from it — never hardcode a price.
 - Flow: free `<AssessmentSummary>` teaser → `<PaymentGate>` (email + Razorpay or promo) → `/api/payment/create-order` → `/verify` (+ `/webhook` backstop) → `assessment_entitlements` row `paid`/`waived` → full report + gated PDF.
 - `assessment_entitlements` has **no** anon / authenticated grants or policies on purpose (`20261027000000`, `20261130000100`): it is the paywall, and only service-role API routes may read or write it.
-- `<PaymentGate>` asks for email (required) and a WhatsApp number (optional, stored normalised as `91XXXXXXXXXX` in `assessment_entitlements.phone`).
+- `<PaymentGate>` asks for email (required) and a WhatsApp number (optional, stored normalised as `91XXXXXXXXXX` in `assessment_entitlements.phone`), both prefilled from the contact step (`defaultEmail` / `defaultPhone`; `/results/[id]` reads them from the row with `checkoutPrefillFromRow`, `@/lib/payment/checkout-prefill`). It shows `<ConsentFields>` only when there is no `defaultEmail` (rows saved before the contact step existed) or the buyer changes the email to a different address; `/create-order` and `/redeem-waiver` then record that consent.
 - Delivery: email via `/api/email/send-report` (server-rendered PDF + share link); WhatsApp via `wa.me` with a signed link from `/api/report/share-link` → `/api/report/share/<token>` (30 days, entitlement re-checked on each open). No WhatsApp Business API.
-- When payment is live, POSH shows `<AssessmentSummary>` → `<PaymentGate>` with no separate OTP step (checkout captures the email), like the `/results/[id]` types. Auto Dealer keeps its OTP gate (§14).
+- When payment is live, POSH and Auto Dealer show `<AssessmentSummary>` → `<PaymentGate>` with no OTP step, like the `/results/[id]` types.
 - Funnel events (`paywall_viewed`, `checkout_started`, `payment_succeeded`, `payment_failed`, `checkout_abandoned`, `promo_redeemed`, `paid_report_viewed`) go through `analytics.*`; revenue events are also captured server-side via `@/lib/analytics/server`.
 
 ### Database Persistence
@@ -304,7 +308,8 @@ Every assessment submit handler MUST:
 5. Get the legacy user id from `upsertLegacyUser` (`@/lib/persistence/legacy-user`) — case-insensitive email, refreshes details, falls back to `ANONYMOUS_USER_ID`; never hand-roll a `users` insert
 6. Spread, in this order: `...partner.columns`, `...identity.columns` (from `resolveContactAndOrg`, `@/lib/persistence/identity`), `...submissionMeta(type, body, isPartner)` (`@/lib/persistence/acquisition`: `question_set_version`, `scoring_version`, `acquisition`, `channel`)
 7. After the row is saved, call `recordFromRow` (`@/lib/persistence/answers-findings`) to write `assessment_answers` + `findings`
-8. Send `acquisition: getAcquisition()` (`@/lib/analytics/entry-source`) in the client's submit body
+8. Send `acquisition: getAcquisition()` (`@/lib/analytics/entry-source`) in the client's submit body (`useAssessmentSubmit` does)
+9. Return 400 `consent_required` before any DB write when the required consent is missing, and record consent with `recordAssessmentConsent` after the save (see Step 0)
 
 ### Data model (from 2026-11-30)
 Fresh-database source of truth: `supabase/baseline/20261130_live_schema.sql` + `supabase/migrations/2026113*` onward (older migration files are history only — see `docs/supabase-migration-drift-2026-11-30.md`). Test schema changes with `supabase/tests/run.sh`.
@@ -335,6 +340,7 @@ Historical list (confirmed gone):
 - `src/app/assessment/Landing/page.tsx` + its CSS module (unreachable: `next.config` permanently redirects `/assessment/Landing` to the statutory-health landing page; still carried "₹999 post-beta" copy — deleted 2026-10-27)
 - `src/app/api/assessment/auto-dealer/pay/route.ts` (zero callers; superseded by `/api/payment/create-order` — deleted 2026-10-27)
 - `src/lib/pdf/labour-code-compliance-rules.ts` (zero importers; the live Labour Code rules are `src/lib/assessments/labour-code-rules.ts`, whose keys had drifted from the question ids — the 6 missing rules were ported from this file before it was deleted 2026-11-22)
+- `src/components/assessment/company-details-form.tsx` (zero importers once all 7 assessments moved contact details to `<ContactDetailsStep>` after the questions — deleted 2026-12-07)
 
 ---
 
@@ -354,7 +360,6 @@ It carries the same shared columns as `assessments` (`contact_id`, `organization
 
 The auto-dealer assessment is **intentionally different** from all other assessments:
 - Multi-phase architecture (applicability → 4 compliance phases)
-- OTP-based email verification (not the general `<EmailGate>`)
 - Server-side PDF generation (jsPDF in API route, not client-side)
 - Writes to `auto_dealer_assessments` table (not `assessments`)
 - 600ms auto-advance (by design for its phase structure)
@@ -369,8 +374,10 @@ gated PDF route (`report.pdf/route.ts`) reads entitlement via `getEntitlement()`
 and returns **402** for the binary PDF when unpaid. The single flat price is
 **₹2,999** (framework O-1). The legacy inline `payment_status` / "free in beta"
 branch only runs if the flag is turned back off; the old `/api/assessment/auto-dealer/pay`
-order route has been deleted. Everything else above (multi-phase, OTP, server-side
+order route has been deleted. Everything else above (multi-phase, server-side
 jsPDF) remains auto-dealer-specific.
+
+**Contact after the questions (2026-12-06).** `/api/assessment/auto-dealer/start` creates the row with **no** contact (`user_email` null, no contact / organization yet). After phase 6 the results page gets **403** `contact_required` from `report.pdf` (JSON or PDF) while the row has no saved email, and shows `<ContactDetailsStep>`; `POST /api/assessment/auto-dealer/contact` saves name / email / phone / company + consent onto the row and resolves contact / org identity (400 `consent_required`; **409** `contact_already_set` when a different email is already saved). Then summary → `<PaymentGate>`. The email-code (OTP) check is gone: `email_verified` no longer gates anything (`paid-report.ts` releases the report once an email is saved). Migration `20261206000000_auto_dealer_contact_after_questions.sql` (`user_email` nullable) **must be applied before deploying this code**, or every `/start` insert fails. Known leftover: the baseline RLS policy `ada_owner_select` still requires `email_verified = true`, which new rows never set — harmless today (no browser code reads that table), drop it in a future migration.
 
 Like POSH, `auto_dealer_assessments` carries the shared identity / version / acquisition columns and appears in `all_assessments`; its findings come from `gap_analysis` (passed to `recordFromRow`), refreshed on every phase save.
 
@@ -378,7 +385,7 @@ Like POSH, `auto_dealer_assessments` carries the shared identity / version / acq
 
 ## 15. Penalty Exposure Calculator
 
-Emails the report via Resend, then best-effort saves a row to `assessments` with `assessment_type = 'penalty_exposure'` (valid from `20261130000800`), contact/company in `responses.userDetails`. The save never fails the request; errors go to `captureServerException`.
+The email box takes `<ConsentFields>`; `/api/calculators/penalty-report` returns 400 `consent_required` without it and records consent (`source` `penalty_calculator`). Events go through typed `analytics.penalty*` helpers. Emails the report via Resend, then best-effort saves a row to `assessments` with `assessment_type = 'penalty_exposure'` (valid from `20261130000800`), contact/company in `responses.userDetails`. The save never fails the request; errors go to `captureServerException`.
 
 ---
 
@@ -440,7 +447,7 @@ Plan: `docs/superpowers/plans/2026-11-01-partner-white-label.md`. Migration: `20
 
 - **Scope:** the 7 paid assessments only. Free calculators are untouched.
 - **Pricing:** none of its own — the partner pays the normal `ASSESSMENT_PRICES` price at `<PaymentGate>` (Razorpay `name` stays "ComplianceCheck": we are the merchant of record) and bills their client themselves.
-- **Client side:** `<PreparedForClientSection>` + `@/lib/partner/partner-store` (`validatePartnerStep`, `partnerSubmitFields`, `onPartnerSubmitted`). Each Step 0 validates before leaving and spreads `partnerSubmitFields(...)` into its submit body.
+- **Client side:** `<PreparedForClientSection>` + `@/lib/partner/partner-store` (`validatePartnerFirm`, `validatePartnerStep`, `partnerSubmitFields`, `onPartnerSubmitted`). Each Step 0 checks the firm block with `validatePartnerFirm()` before leaving; the contact step checks everything with `validatePartnerStep` and the submit spreads `partnerSubmitFields(...)` into its body.
 - **Server side:** every submit route calls `resolvePartnerSubmission(supabase, body)` and spreads `partner.columns` into its insert. For a self-submission `columns` is `{}`, so normal assessments never depend on the migration. An invalid `preparedBy` silently means "self" — never a failed assessment.
 - **Data:** `report_preparers` (service-role only, keyed by email, latest details) + `submission_mode` / `preparer_id` / `prepared_by` (snapshot) on `assessments`, `posh_assessments`, `auto_dealer_assessments`, and `submission_mode` / `preparer_id` on `assessment_entitlements`. Logos live in the public `report-logos` bucket, uploaded only via `POST /api/partner/logo`; `isAllowedLogoUrl` restricts fetches to that bucket.
 - **Delivery:** summary + paid views show `<PartnerBrandBar>`; `/api/email/send-report` uses `partnerEmailHtml` with `"<Firm> via ComplianceCheck"` as sender name and reply-to the partner; WhatsApp text names the firm.
@@ -455,7 +462,7 @@ Plan: `docs/superpowers/plans/2026-11-01-partner-white-label.md`. Migration: `20
 
 Migration: `20261130002000_newsletter.sql`. Code: `src/lib/newsletter/`, `src/app/api/newsletter/`, `src/app/newsletter/`, `netlify/functions/newsletter-weekly.mts`.
 
-- **Opt-in only.** Only people who tick the newsletter checkbox (`<PaymentGate>`, `<EmailGate>` via `ConsentCheckboxes`) or use the home-page `<NewsletterSignup>` are added. Registered users were **not** backfilled — do not import existing emails from `profiles`, `assessments` or `assessment_entitlements` into the list.
+- **Opt-in only.** Only people who tick the newsletter box — the optional marketing checkbox in `ConsentCheckboxes` / `ConsentFields`, whose label is `NEWSLETTER_CONSENT_TEXT` (contact step of the 7 assessments, `<PaymentGate>` when it takes consent, the penalty calculator, `<EmailGate>`) — or use the home-page `<NewsletterSignup>` are added. Registered users were **not** backfilled — do not import existing emails from `profiles`, `assessments` or `assessment_entitlements` into the list.
 - **Double opt-in.** `/api/newsletter/subscribe` stores a `pending` row with the exact `NEWSLETTER_CONSENT_TEXT` shown on screen and emails a confirmation link; the row becomes `active` only via the button on `/newsletter/confirm`. Email links always open a page with a button (never a GET that changes state) so mail scanners cannot confirm/unsubscribe/send.
 - **Tables** `newsletter_subscribers` and `newsletter_issues` are service-role only (RLS on, no policies) — a deliberate exception to §8, like `assessment_entitlements`.
 - **Weekly flow.** Monday ~08:50 IST the scheduled function calls `/api/newsletter/draft`, which builds the issue from blog posts dated in the last 7 days (IST) plus `WHATS_NEW` launches, saves it as a draft and emails `NEWSLETTER_APPROVER_EMAIL` a preview. Nothing reaches subscribers until the approver clicks **Approve and send** on `/newsletter/approve`. No new content → no draft, no email.
@@ -464,5 +471,5 @@ Migration: `20261130002000_newsletter.sql`. Code: `src/lib/newsletter/`, `src/ap
 
 ---
 
-*Last updated: 2026-11-30 by Claude Code (Supabase data-capture overhaul: grants lockdown, contacts/organizations/consents, versions + acquisition, answers/findings, ref_assessment_types, orders + GST invoices, all_assessments view)*  
+*Last updated: 2026-12-07 by Claude Code (assessment baseline: business-only Step 0, contact details + consent after the questions for all 7, shared blocks, consent at checkout and on the penalty calculator, Auto Dealer OTP check dropped; previous: 2026-11-30 Supabase data-capture overhaul)*  
 *This file supersedes any conflicting instructions in other docs.*

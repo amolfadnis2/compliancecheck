@@ -18,7 +18,7 @@ const userDetailsSchema = z.object({
 })
 
 const calculatorInputsSchema = z.object({
-  employmentType: z.enum(['regular', 'fixed_term', 'journalist']),
+  employmentType: z.enum(['regular', 'fixed_term', 'contract', 'journalist']),
   basicDA: z.number().positive(),
   totalMonthlyPay: z.number().positive().optional(), // enables the 50% wage add-back
   dateOfJoining: z.string(), // ISO date string

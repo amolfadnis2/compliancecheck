@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 import Link from 'next/link'
+import { LandingRelatedLinks } from '@/components/site/LandingRelatedLinks'
 import styles from '../assessment-landing.module.css'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
@@ -8,7 +9,7 @@ import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandi
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
-  title: 'Labour Code Readiness Assessment | 4 Labour Codes in Force | ComplianceCheck',
+  title: 'Labour Code Compliance Check: 4 Codes Readiness Test',
   description: "India's 4 Labour Codes have applied since 21 Nov 2025. Check your readiness, get cost estimates and an action plan. Free summary; full report ₹999.",
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/labour-code-readiness',
@@ -197,6 +198,8 @@ export default function LabourCodeReadinessPage() {
       </section>
 
       {/* Footer */}
+      <LandingRelatedLinks type={ASSESSMENT_TYPES.LABOUR_CODE} containerClassName={styles.container} />
+
       <footer className={styles.footer}>
         <div className={styles.container}>
           <div className={styles.footerContent}>

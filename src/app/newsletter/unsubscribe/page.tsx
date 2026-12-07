@@ -4,6 +4,7 @@ import { NewsletterActionCard } from '@/components/newsletter/newsletter-action-
 export const metadata: Metadata = {
   title: 'Unsubscribe | ComplianceCheck',
   robots: { index: false, follow: false },
+  alternates: { canonical: 'https://compliancecheck.co.in/newsletter/unsubscribe' },
 }
 
 export default function UnsubscribeNewsletterPage({ searchParams }: { searchParams: { token?: string } }) {

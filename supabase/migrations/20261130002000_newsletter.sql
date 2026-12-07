@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS public.newsletter_subscribers (
   email TEXT NOT NULL UNIQUE,                 -- stored lower-cased
   status TEXT NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'active', 'unsubscribed')),
-  source TEXT NOT NULL,                       -- 'home' | 'checkout' | 'email_gate'
+  source TEXT NOT NULL,                       -- 'home' | 'checkout' | 'email_gate' | 'contact_step' | 'penalty_calculator'
   consent_text TEXT NOT NULL,                 -- exact wording the person agreed to
   consent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   confirmation_sent_at TIMESTAMPTZ,

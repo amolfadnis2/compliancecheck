@@ -4,6 +4,7 @@ import { NewsletterActionCard } from '@/components/newsletter/newsletter-action-
 export const metadata: Metadata = {
   title: 'Confirm newsletter subscription | ComplianceCheck',
   robots: { index: false, follow: false },
+  alternates: { canonical: 'https://compliancecheck.co.in/newsletter/confirm' },
 }
 
 export default function ConfirmNewsletterPage({ searchParams }: { searchParams: { token?: string } }) {

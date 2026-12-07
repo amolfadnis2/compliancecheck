@@ -14,11 +14,12 @@ import { getGateConfig } from '@/lib/results/gate-config'
 import { ReportViewTracker, PaidReportViewTracker } from '@/components/results/report-view-tracker'
 import { ASSESSMENT_TYPES, isPaymentLive, isValidAssessmentType, type AssessmentType } from '@/lib/constants/assessment-types'
 import { AssessmentSummary } from '@/components/results/assessment-summary'
+import { checkoutPrefillFromRow } from '@/lib/payment/checkout-prefill'
 import { buildSummaryData } from '@/lib/payment/summary-registry'
 import { withPeerAverages, type UnifiedSummaryData } from '@/lib/payment/summary-data'
 import { getPeerAverages } from '@/lib/benchmarks/peer-averages'
 import { getEntitlement } from '@/lib/payment/entitlement'
-import { ASSESSMENT_META } from '@/lib/seo/assessment-meta'
+import { AssessmentSaveFailedPage } from '@/components/results/assessment-save-failed'
 import { PartnerBrandBar } from '@/components/results/partner-brand-bar'
 import { parsePreparedBy } from '@/lib/partner/types'
 
@@ -163,7 +164,16 @@ export default async function ResultsPage({ params, searchParams }: PageProps) {
     try {
       const status = await getEntitlement(id, effectiveType)
       if (status === 'none') {
-        return <AssessmentSummary assessmentId={id} summary={await buildSummary(effectiveType, assessment, id)} />
+        // Checkout email + WhatsApp prefilled from this row's contact step.
+        const prefill = checkoutPrefillFromRow(assessment)
+        return (
+          <AssessmentSummary
+            assessmentId={id}
+            summary={await buildSummary(effectiveType, assessment, id)}
+            defaultEmail={prefill.email}
+            defaultPhone={prefill.phone}
+          />
+        )
       }
       const preparedBy = parsePreparedBy((assessment as { prepared_by?: unknown }).prepared_by)
       return (
@@ -1068,43 +1078,6 @@ function DPDPResultsView({ assessment }: { assessment: AssessmentData }) {
                 </Button>
               </Link>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  )
-}
-
-// Shown when the DB write failed for a paid assessment and the user landed on a
-// local_ fallback URL. We cannot show the payment gate (no DB row = no entitlement
-// to associate the payment with), so ask them to retry the submission instead.
-function AssessmentSaveFailedPage({ assessmentType }: { assessmentType: string }) {
-  const meta = ASSESSMENT_META.find((m) => m.type === assessmentType)
-  const href = meta ? `/assessment/${meta.assessmentRoute}` : '/'
-
-  return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-md mx-auto">
-        <Link href="/" className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-6">
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Home
-        </Link>
-        <Card>
-          <CardContent className="pt-6 text-center space-y-4">
-            <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto" />
-            <h1 className="text-lg font-semibold text-gray-900">We couldn&apos;t save your assessment</h1>
-            <p className="text-sm text-gray-600">
-              Your answers are still in your browser, but we weren&apos;t able to save them to our servers.
-              Please go back and submit again — it usually takes just a second.
-            </p>
-            <Link href={href}>
-              <Button className="w-full bg-blue-700 hover:bg-blue-800">
-                Go back and try again
-              </Button>
-            </Link>
-            <p className="text-xs text-gray-400">
-              If this keeps happening, email us at contact@compliancecheck.co.in
-            </p>
           </CardContent>
         </Card>
       </div>

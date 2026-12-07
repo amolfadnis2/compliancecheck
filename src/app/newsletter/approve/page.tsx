@@ -15,6 +15,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Approve newsletter | ComplianceCheck',
   robots: { index: false, follow: false },
+  alternates: { canonical: 'https://compliancecheck.co.in/newsletter/approve' },
 }
 
 function Message({ text }: { text: string }) {

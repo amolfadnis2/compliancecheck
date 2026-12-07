@@ -1,47 +1,77 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
+import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
-import { ArrowLeft, CheckCircle, XCircle, Save, Loader2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle } from 'lucide-react'
 import { AssessmentHeader } from '@/components/assessment/assessment-header'
-import { CompanyDetailsForm, type CompanyDetails } from '@/components/assessment/company-details-form'
+import { AssessmentProgress } from '@/components/assessment/assessment-progress'
+import { YesNoButtons } from '@/components/assessment/yes-no-buttons'
+import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
+import { validatePartnerFirm } from '@/lib/partner/partner-store'
 import {
-  STATUTORY_HEALTH_QUESTIONS,
-  CATEGORY_INFO,
-} from '@/lib/assessments/statutory-health-questions'
-import { ASSESSMENT_TYPES, getAssessmentPricePaise, getLocalStorageKey } from '@/lib/constants/assessment-types'
+  BusinessDetailsFields,
+  type BusinessDetailsValue,
+} from '@/components/assessment/business-details-fields'
+import { ContactDetailsStep } from '@/components/assessment/contact-details-step'
+import { STATUTORY_HEALTH_QUESTIONS } from '@/lib/assessments/statutory-health-questions'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { useAssessmentTracking } from '@/lib/analytics'
-import { toast } from 'sonner'
-import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields } from '@/lib/partner/partner-store'
-import { getAcquisition } from '@/lib/analytics/entry-source'
+import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft'
+import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit'
+import type { DraftStage } from '@/lib/assessments/draft'
+import { normalizeContact, type ContactDetails } from '@/lib/assessments/contact-details'
+import type { ConsentPayload } from '@/lib/consent/assessment-consent'
 
 type AssessmentResponse = Record<string, string>
 
-// Local storage keys
+// Existing key, so drafts saved before the details-last change are still found
 const STORAGE_KEY = 'statutory_health_progress'
+const SUBMIT_ENDPOINT = '/api/assessment/statutory-health-submit'
 
-interface SavedProgress {
-  step: number
-  currentQuestionIndex: number
-  responses: AssessmentResponse
-  userDetails: CompanyDetails | null
-  savedAt: string
+const EMPTY_BUSINESS: BusinessDetailsValue = { state: '', employeeCount: '', industry: '' }
+
+interface DraftData {
+  business?: BusinessDetailsValue
+  currentQuestionIndex?: number
+  responses?: AssessmentResponse
+  /** Legacy (pre-v2) drafts kept business + contact fields here. */
+  userDetails?: Partial<BusinessDetailsValue> | null
+}
+
+// Legacy drafts: step 1 = details, 2 = questions, 3 = summary (now the contact step)
+function legacyStage(raw: { step?: number }): DraftStage {
+  if (raw?.step === 2) return 'questions'
+  if (raw?.step === 3) return 'contact'
+  return 'step0'
+}
+
+function validateBusiness(b: BusinessDetailsValue) {
+  const errors: Partial<Record<keyof BusinessDetailsValue, string>> = {}
+  if (!b.state) errors.state = 'Please select your state'
+  if (!b.employeeCount) errors.employeeCount = 'Please select employee count'
+  if (!b.industry) errors.industry = 'Please select your industry'
+  return errors
 }
 
 export default function StatutoryHealthAssessmentPage() {
-  const router = useRouter()
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState<DraftStage>('step0')
+  // Step 0's partner firm-block error (validatePartnerFirm), shown in <PreparedForClientSection>
+  const [partnerError, setPartnerError] = useState<string | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [responses, setResponses] = useState<AssessmentResponse>({})
-  const [userDetails, setUserDetails] = useState<CompanyDetails | null>(null)
-  const [savedDetails, setSavedDetails] = useState<Partial<CompanyDetails> | undefined>(undefined)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [business, setBusiness] = useState<BusinessDetailsValue>(EMPTY_BUSINESS)
+  const [businessErrors, setBusinessErrors] = useState<Partial<Record<keyof BusinessDetailsValue, string>>>({})
   const [hasRestoredProgress, setHasRestoredProgress] = useState(false)
+  // Contact lifted from a restored draft, copied once so auto-save never depends on `draft`
+  const [restoredContact, setRestoredContact] = useState<Partial<ContactDetails> | undefined>(undefined)
+
+  const { draft, loaded, save, clear, discard } = useAssessmentDraft<DraftData>(STORAGE_KEY, legacyStage)
+  const { submit, submitting, error: submitError } = useAssessmentSubmit(
+    ASSESSMENT_TYPES.STATUTORY_HEALTH,
+    SUBMIT_ENDPOINT,
+    { clearDraft: clear }
+  )
 
   const totalQuestions = STATUTORY_HEALTH_QUESTIONS.length
   const currentQuestion = STATUTORY_HEALTH_QUESTIONS[currentQuestionIndex]
@@ -54,77 +84,64 @@ export default function StatutoryHealthAssessmentPage() {
     enableAutoAbandon: true,
   })
 
-
-  // Load saved progress on mount
+  // Restore a saved draft once it has been read
+  const restored = useRef(false)
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        const progress: SavedProgress = JSON.parse(saved)
-        // Only restore if saved within last 24 hours
-        const savedTime = new Date(progress.savedAt).getTime()
-        const now = Date.now()
-        if (now - savedTime < 24 * 60 * 60 * 1000) {
-          setStep(progress.step)
-          setCurrentQuestionIndex(progress.currentQuestionIndex)
-          setResponses(progress.responses)
-          if (progress.userDetails) {
-            setUserDetails(progress.userDetails)
-            setSavedDetails(progress.userDetails)
-          }
-          setHasRestoredProgress(true)
-        }
+    if (!loaded || restored.current) return
+    restored.current = true
+    if (!draft) return
+    const d = draft.data
+    const legacy = d.userDetails ?? {}
+    setBusiness(
+      d.business ?? {
+        state: legacy.state ?? '',
+        employeeCount: legacy.employeeCount ?? '',
+        industry: legacy.industry ?? '',
       }
-    } catch (e) {
-      console.error('Error loading saved progress:', e)
-    }
-  }, [])
+    )
+    setResponses(d.responses ?? {})
+    setCurrentQuestionIndex(Math.min(d.currentQuestionIndex ?? 0, totalQuestions - 1))
+    setRestoredContact(draft.contact)
+    setStep(draft.stage)
+    setHasRestoredProgress(true)
+  }, [loaded, draft, totalQuestions])
 
-  // Auto-save progress
-  const saveProgress = useCallback(() => {
-    setSaveStatus('saving')
-    try {
-      const progress: SavedProgress = {
-        step,
-        currentQuestionIndex,
-        responses,
-        userDetails,
-        savedAt: new Date().toISOString(),
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
-      setSaveStatus('saved')
-      setTimeout(() => setSaveStatus('idle'), 2000)
-    } catch (e) {
-      console.error('Error saving progress:', e)
-      setSaveStatus('idle')
-    }
-  }, [step, currentQuestionIndex, responses, userDetails])
-
-  // Auto-save when responses change
+  // Auto-save once the user is past Step 0
   useEffect(() => {
-    if (Object.keys(responses).length > 0) {
-      const timer = setTimeout(saveProgress, 500)
-      return () => clearTimeout(timer)
-    }
-  }, [responses, saveProgress])
-
-  // Clear saved progress
-  const clearProgress = () => {
-    localStorage.removeItem(STORAGE_KEY)
-  }
+    if (!restored.current || step === 'step0') return
+    save({
+      stage: step,
+      data: { business, currentQuestionIndex, responses },
+      contact: restoredContact,
+    })
+  }, [step, business, currentQuestionIndex, responses, save, restoredContact])
 
   // Calculate overall progress (for two-tier progress system)
-  // Details: 0-10%, Questions: 10-90%, Summary: 90-100%
+  // Details: 0-10%, Questions: 10-90%, Contact: 90-100%
   const getProgress = () => {
-    if (step === 1) return 5
-    if (step === 2) return Math.round(10 + (currentQuestionIndex / totalQuestions) * 80)
+    if (step === 'step0') return 5
+    if (step === 'questions') return Math.round(10 + (currentQuestionIndex / totalQuestions) * 80)
     return 95
   }
 
-  const onUserDetailsSubmit = (data: CompanyDetails) => {
-    setUserDetails(data)
-    setStep(2)
-    saveProgress()
+  const startFresh = () => {
+    discard()
+    setHasRestoredProgress(false)
+    setStep('step0')
+    setCurrentQuestionIndex(0)
+    setResponses({})
+    setBusiness(EMPTY_BUSINESS)
+    setRestoredContact(undefined)
+  }
+
+  const onBusinessSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const errs = validateBusiness(business)
+    setBusinessErrors(errs)
+    const partnerErr = validatePartnerFirm()
+    setPartnerError(partnerErr)
+    if (Object.keys(errs).length > 0 || partnerErr) return
+    setStep('questions')
     assessmentTracking.trackStart()
   }
 
@@ -144,7 +161,7 @@ export default function StatutoryHealthAssessmentPage() {
       if (currentQuestionIndex < totalQuestions - 1) {
         setCurrentQuestionIndex(prev => prev + 1)
       } else {
-        setStep(3)
+        setStep('contact')
       }
     }, 800)
   }
@@ -154,11 +171,11 @@ export default function StatutoryHealthAssessmentPage() {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex(prev => prev - 1)
     } else {
-      setStep(1)
+      setStep('step0')
     }
   }
 
-  // Calculate preliminary score
+  // Calculate preliminary score (PostHog tracking only — never shown before the contact step)
   const calculateScore = () => {
     let totalScore = 0
     let maxScore = 0
@@ -166,7 +183,7 @@ export default function StatutoryHealthAssessmentPage() {
     STATUTORY_HEALTH_QUESTIONS.forEach(q => {
       maxScore += q.weight
       const answer = responses[q.id]
-      
+
       if (q.complianceAnswer) {
         // Question has a defined compliance answer - check if user answered correctly
         if (answer === q.complianceAnswer) {
@@ -183,11 +200,7 @@ export default function StatutoryHealthAssessmentPage() {
     return Math.round((totalScore / maxScore) * 100)
   }
 
-  // Handle free submission
-  const handleFreeSubmit = async () => {
-    setIsSubmitting(true)
-
-    // Calculate score for PostHog tracking (client-side preview only)
+  const handleContactSubmit = (contact: ContactDetails, consent: ConsentPayload) => {
     const score = calculateScore()
     const gapCount = STATUTORY_HEALTH_QUESTIONS.filter(q =>
       q.complianceAnswer && responses[q.id] !== q.complianceAnswer
@@ -200,71 +213,11 @@ export default function StatutoryHealthAssessmentPage() {
       totalQuestions - Object.keys(responses).length
     )
 
-    try {
-      const response = await fetch('/api/assessment/statutory-health-submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ acquisition: getAcquisition(), userDetails, responses, ...partnerSubmitFields(partnerContactOf(userDetails)) }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to save assessment')
-      }
-      onPartnerSubmitted(ASSESSMENT_TYPES.STATUTORY_HEALTH, data.preparerId ?? undefined, partnerContactOf(userDetails))
-
-      // Fallback: DB unavailable — persist computed scores to localStorage so
-      // LocalStorageResultsPage can render them from the temp_ ID.
-      if (data.storageType === 'local' && data.assessmentData) {
-        localStorage.setItem(
-          getLocalStorageKey(data.assessmentId),
-          JSON.stringify(data.assessmentData)
-        )
-      }
-
-      clearProgress()
-      router.push(`/results/${data.assessmentId}?type=${ASSESSMENT_TYPES.STATUTORY_HEALTH}`)
-    } catch (error) {
-      console.error('Submit error:', error)
-      toast.error('Something went wrong. Please try again.')
-    } finally {
-      setIsSubmitting(false)
-    }
+    const userDetails = { ...business, ...normalizeContact(contact) }
+    void submit({ userDetails, responses }, contact, consent)
   }
 
-  // Get category scores for summary
-  const getCategoryScores = () => {
-    const scores: Record<string, { score: number; max: number; percentage: number }> = {}
-
-    Object.keys(CATEGORY_INFO).forEach(cat => {
-      const categoryQuestions = STATUTORY_HEALTH_QUESTIONS.filter(q => q.category === cat)
-      let score = 0
-      let max = 0
-
-      categoryQuestions.forEach(q => {
-        max += q.weight
-        const answer = responses[q.id]
-        if (q.complianceAnswer && answer === q.complianceAnswer) {
-          // Compliance question answered correctly
-          score += q.weight
-        } else if (!q.complianceAnswer) {
-          // Informational question - no wrong answer, give full points
-          score += q.weight
-        }
-        // If compliance question answered wrong, score stays 0 for this question
-      })
-
-      scores[cat] = {
-        score,
-        max,
-        percentage: Math.round((score / max) * 100)
-      }
-    })
-
-    return scores
-  }
-
+  const progress = getProgress()
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-slate-50">
@@ -277,51 +230,27 @@ export default function StatutoryHealthAssessmentPage() {
 
       <div className="max-w-2xl mx-auto py-8 px-4">
 
-        {/* Progress Bar with Save Status */}
+        {/* Progress Bar */}
         <div className="mb-8">
           <div className="flex justify-between text-sm text-gray-600 mb-2">
             <span>Progress</span>
-            <div className="flex items-center gap-2">
-              {saveStatus === 'saving' && (
-                <span className="flex items-center text-blue-600">
-                  <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                  Saving...
-                </span>
-              )}
-              {saveStatus === 'saved' && (
-                <span className="flex items-center text-green-600">
-                  <Save className="w-3 h-3 mr-1" />
-                  Saved
-                </span>
-              )}
-              <span>{Math.round(getProgress())}%</span>
-            </div>
+            <span>{progress}%</span>
           </div>
-          <Progress value={getProgress()} className="h-3 [&>div]:bg-green-600" aria-label={`Assessment progress: ${Math.round(getProgress())}% complete`} />
+          <AssessmentProgress value={progress} label={`Assessment progress: ${progress}% complete`} />
         </div>
 
         {/* Restored Progress Notice */}
-        {hasRestoredProgress && step === 1 && (
+        {hasRestoredProgress && step === 'step0' && (
           <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 flex items-center justify-between">
             <span>📝 Your previous progress has been restored.</span>
-            <button 
-              onClick={() => {
-                clearProgress()
-                setHasRestoredProgress(false)
-                setStep(1)
-                setCurrentQuestionIndex(0)
-                setResponses({})
-                setUserDetails(null)
-              }}
-              className="text-blue-600 hover:underline"
-            >
+            <button onClick={startFresh} className="text-blue-600 hover:underline">
               Start Fresh
             </button>
           </div>
         )}
 
-        {/* Step 1: User Details */}
-        {step === 1 && (
+        {/* Step 0: Business details (contact details come after the questions) */}
+        {loaded && step === 'step0' && (
           <Card>
             <CardHeader>
               <div className="flex items-center gap-3 mb-2">
@@ -333,19 +262,19 @@ export default function StatutoryHealthAssessmentPage() {
               <CardDescription>Quick 10-minute assessment for PF, ESI, PT, Gratuity &amp; Bonus compliance</CardDescription>
             </CardHeader>
             <CardContent>
-              <CompanyDetailsForm
-                key={hasRestoredProgress ? 'restored' : 'fresh'}
-                onSubmit={onUserDetailsSubmit}
-                defaultValues={savedDetails}
-                isLoading={isSubmitting}
-                partnerAssessmentType={ASSESSMENT_TYPES.STATUTORY_HEALTH}
-              />
+              <form onSubmit={onBusinessSubmit} className="space-y-4" noValidate>
+                <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.STATUTORY_HEALTH} error={partnerError} />
+                <BusinessDetailsFields value={business} onChange={setBusiness} errors={businessErrors} />
+                <Button type="submit" className="w-full">
+                  Continue to Assessment <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </form>
             </CardContent>
           </Card>
         )}
 
-        {/* Step 2: Questions */}
-        {step === 2 && currentQuestion && (
+        {/* Step 1: Questions */}
+        {step === 'questions' && currentQuestion && (
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2 text-sm text-blue-600 mb-2">
@@ -359,34 +288,11 @@ export default function StatutoryHealthAssessmentPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {currentQuestion.type === 'yes_no' && (
-                <div className="grid grid-cols-2 gap-4">
-                  <Button
-                    variant={responses[currentQuestion.id] === 'yes' ? 'default' : 'outline'}
-                    aria-pressed={responses[currentQuestion.id] === 'yes'}
-                    className={`h-16 text-lg ${
-                      responses[currentQuestion.id] === 'yes'
-                        ? 'bg-green-700 hover:bg-green-800 text-white'
-                        : ''
-                    }`}
-                    onClick={() => handleAnswer('yes')}
-                  >
-                    <CheckCircle className="mr-2 h-5 w-5" />
-                    Yes
-                  </Button>
-                  <Button
-                    variant={responses[currentQuestion.id] === 'no' ? 'default' : 'outline'}
-                    aria-pressed={responses[currentQuestion.id] === 'no'}
-                    className={`h-16 text-lg ${
-                      responses[currentQuestion.id] === 'no'
-                        ? 'bg-red-700 hover:bg-red-800 text-white'
-                        : ''
-                    }`}
-                    onClick={() => handleAnswer('no')}
-                  >
-                    <XCircle className="mr-2 h-5 w-5" />
-                    No
-                  </Button>
-                </div>
+                <YesNoButtons
+                  onYes={() => handleAnswer('yes')}
+                  onNo={() => handleAnswer('no')}
+                  selectedAnswer={responses[currentQuestion.id]}
+                />
               )}
 
               <Button variant="ghost" onClick={handleBack} className="w-full">
@@ -396,105 +302,23 @@ export default function StatutoryHealthAssessmentPage() {
           </Card>
         )}
 
-
-        {/* Step 3: Summary & Payment */}
-        {step === 3 && (
+        {/* Step 2: Contact details + consent, then results */}
+        {step === 'contact' && (
           <div className="space-y-6">
             <Card>
-              <CardHeader>
-                <CardTitle>Assessment Complete!</CardTitle>
-                <CardDescription>Review your preliminary score, then view your full results</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Overall Score Preview */}
-                <div className="text-center p-6 bg-gray-50 rounded-lg">
-                  <div className="text-5xl font-bold text-blue-600 mb-2">{calculateScore()}%</div>
-                  <div className="text-gray-600">Preliminary Compliance Score</div>
-                  <p className="text-sm text-gray-500 mt-2">
-                    Get your detailed report with action items
-                  </p>
-                </div>
-
-                {/* Category Breakdown */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold">Category Breakdown</h3>
-                  {Object.entries(getCategoryScores()).map(([cat, data]) => (
-                    <div key={cat} className="flex items-center justify-between">
-                      <span className="text-gray-600">{CATEGORY_INFO[cat as keyof typeof CATEGORY_INFO].name}</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-                          <div 
-                            className={`h-full ${data.percentage >= 70 ? 'bg-green-500' : data.percentage >= 40 ? 'bg-amber-500' : 'bg-red-500'}`}
-                            style={{ width: `${data.percentage}%` }}
-                          />
-                        </div>
-                        <span className="text-sm font-medium w-12">{data.percentage}%</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Report Card - View summary, then unlock */}
-            <Card className="border-2 border-blue-600">
               <CardContent className="pt-6">
-                <div className="flex justify-between items-center mb-6">
-                  <div>
-                    <h3 className="font-semibold text-lg">Statutory Health Check Report</h3>
-                    <p className="text-gray-600 text-sm">See your free summary, then unlock the full report</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-blue-600">₹{(getAssessmentPricePaise(ASSESSMENT_TYPES.STATUTORY_HEALTH) / 100).toLocaleString('en-IN')}</div>
-                    <div className="text-sm text-gray-500">full report</div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 mb-6 text-sm">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                    Free summary: score &amp; category breakdown
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                    Full report: priority action items with remediation
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                    Downloadable PDF report
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                    Optional email copy of report
-                  </div>
-                </div>
-
-                <Button
-                  className="w-full bg-blue-700 hover:bg-blue-800"
-                  size="lg"
-                  onClick={handleFreeSubmit}
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Processing...
-                    </>
-                  ) : (
-                    'View My Results'
-                  )}
-                </Button>
-
-                <p className="text-center text-xs text-gray-500 mt-4">
-                  By continuing, you agree to our{' '}
-                  <Link href="/terms" className="underline">Terms</Link> and{' '}
-                  <Link href="/privacy" className="underline">Privacy Policy</Link>.
-                </p>
+                <ContactDetailsStep
+                  assessmentType={ASSESSMENT_TYPES.STATUTORY_HEALTH}
+                  questionsAnswered={Object.keys(responses).length}
+                  initial={restoredContact}
+                  submitting={submitting}
+                  submitError={submitError}
+                  onSubmit={handleContactSubmit}
+                />
               </CardContent>
             </Card>
 
-            {/* Back Button */}
-            <Button variant="ghost" onClick={() => setStep(2)} className="w-full">
+            <Button variant="ghost" onClick={() => setStep('questions')} className="w-full" disabled={submitting}>
               <ArrowLeft className="w-4 h-4 mr-2" /> Review Answers
             </Button>
           </div>

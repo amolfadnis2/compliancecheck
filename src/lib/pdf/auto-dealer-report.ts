@@ -50,7 +50,8 @@ export const AUTO_DEALER_ALL_QUESTIONS = [
 /** The stored columns of an `auto_dealer_assessments` row the report needs. */
 export interface AutoDealerRow {
   id: string
-  user_email: string
+  /** Null until the contact step after phase 6. */
+  user_email: string | null
   email_verified: boolean
   full_name: string | null
   company_name: string | null
@@ -92,7 +93,7 @@ export function generateAutoDealerPdfForRow(
   return generateAutoDealerPdf({
     preparedBy: pb ? { ...pb, logoDataUrl } : undefined,
     assessmentId: row.id,
-    email: row.user_email,
+    email: row.user_email ?? '',
     fullName: row.full_name,
     companyName: row.company_name,
     labourRegime: row.labour_regime,
