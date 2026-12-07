@@ -77,24 +77,29 @@ export async function POST(request: NextRequest) {
     }
 
     // Insert feedback into database
-    const { data, error } = await supabase
-      .from('feedback')
-      .insert({
-        user_id: finalUserId,
-        assessment_id: validAssessmentId,
-        assessment_type: assessmentType,
-        nps_score: npsScore,
-        value_provided: valueProvided,
-        would_recommend: wouldRecommend,
-        ui_experience: uiExperience,
-        report_quality: reportQuality,
-        time_spent: timeSpent,
-        desired_features: desiredFeatures,
-        additional_comments: additionalComments,
-        submitted_at: submittedAt || new Date().toISOString(),
-      })
-      .select()
-      .single()
+    const row = {
+      user_id: finalUserId,
+      assessment_id: validAssessmentId as string | null,
+      assessment_type: assessmentType,
+      nps_score: npsScore,
+      value_provided: valueProvided,
+      would_recommend: wouldRecommend,
+      ui_experience: uiExperience,
+      report_quality: reportQuality,
+      time_spent: timeSpent,
+      desired_features: desiredFeatures,
+      additional_comments: additionalComments,
+      submitted_at: submittedAt || new Date().toISOString(),
+    }
+    const insert = (values: typeof row) => supabase.from('feedback').insert(values).select().single()
+    let { data, error } = await insert(row)
+
+    // feedback.assessment_id references assessments(id); POSH and Auto Dealer ids
+    // live in their own tables, so keep the feedback without the link
+    // (assessment_type still says which assessment it was about).
+    if (error?.code === '23503' && row.assessment_id) {
+      ;({ data, error } = await insert({ ...row, assessment_id: null }))
+    }
 
     if (error) {
       void captureServerException(error, { route: ROUTE, step: 'feedback_insert' })
