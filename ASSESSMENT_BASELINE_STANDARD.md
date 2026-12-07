@@ -68,7 +68,7 @@ Shown after the last question, before any result. The assessment is saved to the
   - Server: a submit without `consent.required === true` → HTTP 400 `{ success: false, error: 'consent_required' }`.
 - Events: `contact_step_viewed`, `contact_step_submitted`, `contact_step_abandoned` (props `assessment_type`, `is_partner`, `questions_answered`; no PII).
 
-**Submit + draft:** use `useAssessmentSubmit(type, endpoint)` (adds partner fields, consent and `acquisition`, guards double submit, keeps a localStorage copy for `local_`/`temp_` ids, clears the draft, redirects to `/results/[id]`) and `useAssessmentDraft(key, legacyStage)` (localStorage draft save/restore). Don't hand-build either.
+**Submit + draft:** use `useAssessmentSubmit(type, endpoint)` (adds partner fields, consent and `acquisition`, guards double submit, keeps a localStorage copy for `local_`/`temp_` ids, clears the draft only once the row is saved (a `local_`/`temp_` id keeps it so a retry resumes at the contact step), redirects to `/results/[id]`) and `useAssessmentDraft(key, legacyStage)` (localStorage draft save/restore). Don't hand-build either.
 
 **Checkout:** `<PaymentGate>` prefills email + WhatsApp from the contact step and shows `<ConsentFields>` only when it has no saved email (old rows). No paid assessment shows an email-code (OTP) gate.
 

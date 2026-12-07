@@ -87,6 +87,17 @@ describe('afterSubmit', () => {
     expect(deps.redirect).toHaveBeenCalledWith('local_9')
   })
 
+  it('keeps the draft for local_ and temp_ ids (the server did not save the row)', () => {
+    for (const id of ['local_1', 'temp_2']) {
+      const deps = mk()
+      const out = afterSubmit({ ok: true, assessmentId: id }, { ...deps, body: { a: 1 } })
+      expect(out).toBeNull()
+      expect(deps.clearDraft).not.toHaveBeenCalled()
+      expect(deps.storage.setItem).toHaveBeenCalled()
+      expect(deps.redirect).toHaveBeenCalledWith(id)
+    }
+  })
+
   it('prefers server assessmentData, then localRecord, for temp_ ids', () => {
     const d1 = mk()
     afterSubmit({ ok: true, assessmentId: 'temp_1', assessmentData: { s: 1 } }, { ...d1, body: { a: 1 }, localRecord: () => ({ r: 1 }) })

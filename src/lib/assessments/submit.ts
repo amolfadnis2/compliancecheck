@@ -63,12 +63,17 @@ export interface AfterSubmitDeps {
   localRecord?: (assessmentId: string) => unknown
 }
 
-/** Returns the error copy to show, or null on success. Never clears the draft on failure. */
+/**
+ * Returns the error copy to show, or null on success. Never clears the draft on
+ * failure, nor for a local_/temp_ id (the server did not save the row: the
+ * results page asks the user to go back and submit again, so the draft must survive).
+ */
 export function afterSubmit(result: SubmitResult, deps: AfterSubmitDeps): string | null {
   if (!result.ok) return SUBMIT_ERROR_COPY
   const id = result.assessmentId
+  const unsaved = /^(local|temp)_/.test(id)
   deps.onPartnerSubmitted(result.preparerId)
-  if (/^(local|temp)_/.test(id) && deps.storage) {
+  if (unsaved && deps.storage) {
     const record = result.assessmentData ?? deps.localRecord?.(id) ?? deps.body
     if (record !== undefined) {
       try {
@@ -78,7 +83,7 @@ export function afterSubmit(result: SubmitResult, deps: AfterSubmitDeps): string
       }
     }
   }
-  deps.clearDraft()
+  if (!unsaved) deps.clearDraft()
   deps.redirect(id)
   return null
 }
