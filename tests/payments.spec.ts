@@ -149,6 +149,13 @@ async function submit(request: APIRequestContext, type: AssessmentType, p: Retur
 test.describe('paywall — paid flow (promo code)', () => {
   test.skip(!PROMO, 'Set E2E_PROMO_CODE (and BASE_URL with Supabase) to run')
 
+  test('auto_dealer: an id with no saved row shows the save-failed page, not a summary', async ({ page }) => {
+    // /start hands back a random UUID when its insert fails; report.pdf then answers 404
+    await page.goto('/assessment/auto-dealer/results/00000000-0000-4000-8000-000000000000')
+    await expect(page.getByText(/couldn.t save your assessment/i)).toBeVisible()
+    await expect(page.getByText(/your compliance summary/i)).toHaveCount(0)
+  })
+
   for (const type of [
     ASSESSMENT_TYPES.STATUTORY_HEALTH,
     ASSESSMENT_TYPES.LABOUR_CODE,

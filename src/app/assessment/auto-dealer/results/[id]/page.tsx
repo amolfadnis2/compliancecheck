@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { analytics } from '@/lib/analytics/tracking'
 import { ASSESSMENT_TYPES, isPaymentLive } from '@/lib/constants/assessment-types'
 import { AssessmentSummary } from '@/components/results/assessment-summary'
+import { AssessmentSaveFailedPage } from '@/components/results/assessment-save-failed'
 import { WhatsAppShareButton } from '@/components/results/whatsapp-share-button'
 import { toAutoDealerSummary } from '@/lib/payment/auto-dealer-summary'
 import { PartnerBrandBar } from '@/components/results/partner-brand-bar'
@@ -290,6 +291,9 @@ export default function ResultsPage() {
   const [data, setData] = useState<ResultsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // /start could not save the row (it hands back an id with no row behind it):
+  // nothing can be paid for or delivered, so ask the user to start again
+  const [notSaved, setNotSaved] = useState(false)
   const [contactRequired, setContactRequired] = useState(false)
   const [contactInitial, setContactInitial] = useState<Partial<ContactDetails> | undefined>(undefined)
   const [savingContact, setSavingContact] = useState(false)
@@ -329,6 +333,12 @@ export default function ResultsPage() {
           setIsLoading(false)
           return
         }
+      }
+
+      if (res.status === 404 && isPaymentLive(ASSESSMENT_TYPES.AUTO_DEALER)) {
+        setNotSaved(true)
+        setIsLoading(false)
+        return
       }
 
       if (res.ok) {
@@ -517,6 +527,15 @@ export default function ResultsPage() {
   // --------------------------------------------------------------------------
   // Render
   // --------------------------------------------------------------------------
+
+  if (notSaved) {
+    return (
+      <AssessmentSaveFailedPage
+        assessmentType={ASSESSMENT_TYPES.AUTO_DEALER}
+        message={"We weren't able to save your answers to our servers, so we can't prepare your report. Please start the assessment again — it usually works on the next try."}
+      />
+    )
+  }
 
   if (isLoading) {
     return (
