@@ -3,14 +3,9 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { ArrowLeft, Building2, Car, AlertCircle, Loader2, ArrowRight, Info, ToggleLeft, ToggleRight } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { AssessmentHeader } from '@/components/assessment/assessment-header'
@@ -20,22 +15,9 @@ import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicabi
 import { analytics } from '@/lib/analytics/tracking'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
-import { onPartnerSubmitted, partnerContactOf, partnerSubmitFields, usePartnerMode, validatePartnerStep } from '@/lib/partner/partner-store'
 
 import type { Responses, LabourRegime } from '@/types/auto-dealer'
 import { getAcquisition } from '@/lib/analytics/entry-source'
-
-// --------------------------------------------------------------------------
-// Validation
-// --------------------------------------------------------------------------
-
-const detailsSchema = z.object({
-  fullName: z.string().min(2, 'Name must be at least 2 characters').max(100),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'),
-  companyName: z.string().min(2, 'Dealership name is required').max(200),
-})
-type DetailsForm = z.infer<typeof detailsSchema>
 
 // --------------------------------------------------------------------------
 // Constants
@@ -57,11 +39,6 @@ export default function AutoDealerLandingPage() {
   const [labourRegime, setLabourRegime] = useState<LabourRegime>('new')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const isPartner = usePartnerMode()
-
-  const { register, handleSubmit, formState: { errors } } = useForm<DetailsForm>({
-    resolver: zodResolver(detailsSchema),
-  })
 
   // Visible questions — hide workshop-services question for showroom-only dealers
   const visibleQuestions = APPLICABILITY_QUESTIONS.filter(q => {
@@ -87,34 +64,23 @@ export default function AutoDealerLandingPage() {
   // Handlers
   // --------------------------------------------------------------------------
 
-  const onDetailsSubmit = async (data: DetailsForm) => {
-    const partnerError = validatePartnerStep(partnerContactOf(data))
-    if (partnerError) {
-      setError(partnerError)
-      return
-    }
+  // Contact details (and partner validation) come after phase 6, on the
+  // results page's contact step — Step 0 only creates the row.
+  const onStart = async (e: React.FormEvent) => {
+    e.preventDefault()
     setIsSubmitting(true)
     setError(null)
     try {
       const res = await fetch('/api/assessment/auto-dealer/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          acquisition: getAcquisition(),
-          fullName: data.fullName,
-          email: data.email,
-          phone: data.phone,
-          companyName: data.companyName,
-          ...partnerSubmitFields(partnerContactOf(data)),
-        }),
+        body: JSON.stringify({ acquisition: getAcquisition() }),
       })
       const json = await res.json()
       if (!json.assessmentId) throw new Error('Failed to start assessment')
-      onPartnerSubmitted(ASSESSMENT_TYPES.AUTO_DEALER, json.preparerId ?? undefined, partnerContactOf(data))
       setAssessmentId(json.assessmentId)
       // Persist to localStorage as transient fallback
       localStorage.setItem('auto_dealer_assessment_id', json.assessmentId)
-      localStorage.setItem('auto_dealer_details', JSON.stringify(data))
       setPhase('applicability')
       analytics.assessmentStarted({ assessment_type: ASSESSMENT_TYPES.AUTO_DEALER, user_tier: 'free', question_count: visibleQuestions.length })
     } catch (e) {
@@ -295,45 +261,19 @@ export default function AutoDealerLandingPage() {
               </CardContent>
             </Card>
 
-            {/* Details form */}
+            {/* Start (contact details are asked after phase 6) */}
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-gray-100 rounded-lg">
                     <Building2 className="h-5 w-5 text-gray-700" aria-hidden="true" />
                   </div>
-                  <CardTitle className="text-base">Your Details</CardTitle>
+                  <CardTitle className="text-base">Start the assessment</CardTitle>
                 </div>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleSubmit(onDetailsSubmit)} className="space-y-4">
+                <form onSubmit={onStart} className="space-y-4">
                   <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.AUTO_DEALER} />
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">{isPartner ? 'Your Name *' : 'Full Name *'}</Label>
-                    <Input id="fullName" {...register('fullName')} placeholder="Rajesh Kumar" aria-describedby={errors.fullName ? 'fullName-err' : undefined} />
-                    {errors.fullName && <p id="fullName-err" className="text-sm text-red-500">{errors.fullName.message}</p>}
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">{isPartner ? 'Your Email *' : 'Email *'}</Label>
-                    <Input id="email" type="email" {...register('email')} placeholder="rajesh@dealership.com" aria-describedby={errors.email ? 'email-err' : 'email-hint'} />
-                    {errors.email
-                      ? <p id="email-err" className="text-sm text-red-500">{errors.email.message}</p>
-                      : <p id="email-hint" className="text-xs text-gray-500">We&apos;ll send a one-time verification code to this address before you can access your full results.</p>
-                    }
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">{isPartner ? 'Your Mobile Number *' : 'Mobile Number *'}</Label>
-                    <div className="flex">
-                      <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">+91</span>
-                      <Input id="phone" {...register('phone')} placeholder="9876543210" className="rounded-l-none" aria-describedby={errors.phone ? 'phone-err' : undefined} />
-                    </div>
-                    {errors.phone && <p id="phone-err" className="text-sm text-red-500">{errors.phone.message}</p>}
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="companyName">{isPartner ? 'Client Dealership Name *' : 'Dealership Name *'}</Label>
-                    <Input id="companyName" {...register('companyName')} placeholder="Krishna Motors Pvt Ltd" aria-describedby={errors.companyName ? 'company-err' : undefined} />
-                    {errors.companyName && <p id="company-err" className="text-sm text-red-500">{errors.companyName.message}</p>}
-                  </div>
                   <Button type="submit" className="w-full bg-blue-700 hover:bg-blue-800 h-12" disabled={isSubmitting}>
                     {isSubmitting
                       ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />Starting…</>

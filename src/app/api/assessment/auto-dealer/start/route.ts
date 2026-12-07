@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { captureServerException } from '@/lib/analytics/server'
-import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 
@@ -23,43 +22,29 @@ function getSupabase(): any {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json() as {
-      fullName?: string
-      email?: string
-      phone?: string
-      companyName?: string
-    }
-
-    const { fullName, email, phone, companyName } = body
-
-    if (!email || !fullName || !phone || !companyName) {
-      return NextResponse.json({ success: false, error: 'fullName, email, phone and companyName are required' }, { status: 400 })
-    }
-
-    // Basic email validation
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ success: false, error: 'Invalid email address' }, { status: 400 })
-    }
+    const body = await request.json() as Record<string, unknown>
 
     const assessmentId = crypto.randomUUID()
 
-    // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot
+    // Partner mode (CA/CS/lawyer filling in for a client): branding snapshot.
+    // Usually self here — the partner's own contact is asked after phase 6
+    // and /contact resolves partner mode again then.
     const partner = await resolvePartnerSubmission(getSupabase(), body)
-    // Contact + organization (dual-write alongside users/companies)
-    const identity = await resolveContactAndOrg(getSupabase(), { email, fullName, phone, companyName, industry: 'Automotive dealership' }, { route: ROUTE, asPartner: !!partner.preparedBy, preparerId: partner.preparerId })
 
+    // Contact details are asked after phase 6 (/contact saves them, with the
+    // contact + organization). No contact / organization is created here: an
+    // organization from the industry alone would be an orphan without a name.
     const { error: insertError } = await getSupabase()
       .from('auto_dealer_assessments')
       .insert({
         id: assessmentId,
         ...partner.columns,
-        ...identity.columns,
         ...submissionMeta(ASSESSMENT_TYPES.AUTO_DEALER, body, !!partner.preparedBy),
-        user_email: email.toLowerCase().trim(),
+        user_email: null,
         email_verified: false,
-        full_name: fullName.trim(),
-        phone: phone.trim(),
-        company_name: companyName.trim(),
+        full_name: null,
+        phone: null,
+        company_name: null,
         responses: {},
         payment_status: 'pending',
         labour_regime: 'new',

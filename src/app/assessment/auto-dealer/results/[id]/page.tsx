@@ -12,9 +12,14 @@ import { PartnerBrandBar } from '@/components/results/partner-brand-bar'
 import type { PreparedBy } from '@/lib/partner/types'
 import { withPeerAverages } from '@/lib/payment/summary-data'
 import { usePeerAverages } from '@/lib/benchmarks/use-peer-averages'
+import { ContactDetailsStep } from '@/components/assessment/contact-details-step'
+import { FeedbackForm } from '@/components/feedback/feedback-form'
+import type { ContactDetails } from '@/lib/assessments/contact-details'
+import type { ConsentPayload } from '@/lib/consent/assessment-consent'
+import { onPartnerSubmitted, partnerSubmitFields } from '@/lib/partner/partner-store'
 import {
   ArrowLeft, Loader2, AlertCircle, CheckCircle, AlertTriangle, XCircle,
-  Download, Mail, Lock, ChevronDown, ChevronUp, ExternalLink,
+  Download, Mail, ChevronDown, ChevronUp, ExternalLink,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -180,170 +185,31 @@ function GapCard({ gap }: GapCardProps) {
 }
 
 // --------------------------------------------------------------------------
-// OTP / Email gate
+// Contact step helpers
 // --------------------------------------------------------------------------
 
-interface EmailGateProps {
-  email: string
-  assessmentId: string
-  onVerified: () => void
+/** Step 0 used to ask for contact details and kept them here: reuse them. */
+function legacyContactInitial(): Partial<ContactDetails> | undefined {
+  try {
+    const raw = localStorage.getItem('auto_dealer_details')
+    if (!raw) return undefined
+    const d = JSON.parse(raw) as Partial<Record<keyof ContactDetails, unknown>>
+    const pick = (v: unknown) => (typeof v === 'string' ? v : undefined)
+    return { fullName: pick(d.fullName), email: pick(d.email), phone: pick(d.phone), companyName: pick(d.companyName) }
+  } catch {
+    return undefined
+  }
 }
 
-function EmailGate({ email: initialEmail, assessmentId, onVerified }: EmailGateProps) {
-  const [otp, setOtp] = useState('')
-  const [step, setStep] = useState<'request' | 'verify'>('request')
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [activeEmail, setActiveEmail] = useState(initialEmail)
-  const [isEditingEmail, setIsEditingEmail] = useState(false)
-  const [emailDraft, setEmailDraft] = useState(initialEmail)
-
-  const applyEmailChange = () => {
-    const trimmed = emailDraft.trim().toLowerCase()
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError('Please enter a valid email address.')
-      return
-    }
-    setActiveEmail(trimmed)
-    setEmailDraft(trimmed)
-    setIsEditingEmail(false)
-    setError(null)
+/** Questions answered so far, from the phase pages' local copy of the responses. */
+function localAnswerCount(assessmentId: string): number {
+  try {
+    const raw = localStorage.getItem(`auto_dealer_profile_${assessmentId}`)
+    if (!raw) return 0
+    return Object.keys(JSON.parse(raw) as Responses).filter(k => k !== 'AD_APP_labour_regime').length
+  } catch {
+    return 0
   }
-
-  const requestOtp = async () => {
-    setIsLoading(true)
-    setError(null)
-    try {
-      const res = await fetch('/api/auth/otp/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: activeEmail, assessmentId }),
-      })
-      const json = await res.json() as { success?: boolean; error?: string }
-      if (!json.success) throw new Error(json.error ?? 'Failed to send OTP')
-      setStep('verify')
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to send OTP. Please try again.')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const verifyOtp = async () => {
-    if (otp.length !== 6) { setError('Enter the 6-digit code from your email.'); return }
-    setIsLoading(true)
-    setError(null)
-    try {
-      const res = await fetch('/api/auth/otp/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: activeEmail, otp, assessmentId }),
-      })
-      const json = await res.json() as { success?: boolean; error?: string }
-      if (!json.success) throw new Error(json.error ?? 'Invalid or expired OTP')
-      try { analytics.identify(activeEmail) } catch { /* non-fatal */ }
-      onVerified()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Verification failed. Please try again.')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  return (
-    <Card className="max-w-md mx-auto">
-      <CardHeader>
-        <div className="flex items-center gap-2 mb-1">
-          <Lock className="h-5 w-5 text-blue-700" aria-hidden="true" />
-          <CardTitle className="text-base">Verify your email to view results</CardTitle>
-        </div>
-        <CardDescription>
-          Your full compliance report is ready. Verify your email to unlock it.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700 flex gap-2">
-            <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            {error}
-          </div>
-        )}
-
-        {step === 'request' && (
-          <>
-            {isEditingEmail ? (
-              <div className="space-y-2">
-                <label className="text-sm text-gray-600 font-medium">Email address</label>
-                <input
-                  type="email"
-                  value={emailDraft}
-                  onChange={e => setEmailDraft(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') applyEmailChange() }}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  aria-label="Email address"
-                  autoFocus
-                />
-                <div className="flex gap-2">
-                  <Button onClick={applyEmailChange} className="flex-1 bg-blue-700 hover:bg-blue-800 text-sm h-8">
-                    Confirm
-                  </Button>
-                  <button
-                    onClick={() => { setIsEditingEmail(false); setEmailDraft(activeEmail); setError(null) }}
-                    className="flex-1 text-sm text-gray-500 hover:text-gray-700 border border-gray-300 rounded-lg h-8"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
-                <span className="text-sm text-gray-700 truncate">{activeEmail}</span>
-                <button
-                  onClick={() => { setIsEditingEmail(true); setEmailDraft(activeEmail) }}
-                  className="ml-2 text-xs text-blue-600 hover:text-blue-800 underline shrink-0"
-                >
-                  Change
-                </button>
-              </div>
-            )}
-            {!isEditingEmail && (
-              <Button onClick={requestOtp} disabled={isLoading} className="w-full bg-blue-700 hover:bg-blue-800">
-                {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />Sending…</> : 'Send verification code'}
-              </Button>
-            )}
-          </>
-        )}
-
-        {step === 'verify' && (
-          <>
-            <p className="text-sm text-gray-600">
-              Enter the 6-digit code sent to <strong>{activeEmail}</strong>. Valid for 10 minutes.
-            </p>
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={6}
-              value={otp}
-              onChange={e => setOtp(e.target.value.replace(/\D/g, ''))}
-              className="w-full text-center text-2xl font-mono tracking-widest border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-label="OTP verification code"
-              placeholder="______"
-            />
-            <Button onClick={verifyOtp} disabled={isLoading || otp.length !== 6} className="w-full bg-blue-700 hover:bg-blue-800">
-              {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />Verifying…</> : 'Verify and view report'}
-            </Button>
-            <button
-              onClick={() => { setStep('request'); setOtp(''); setError(null) }}
-              className="w-full text-sm text-blue-600 hover:text-blue-800 underline"
-            >
-              Resend code or change email
-            </button>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  )
 }
 
 // --------------------------------------------------------------------------
@@ -409,7 +275,6 @@ interface ResultsData {
   ptSlabs: PTSlab[]
   sandE: StateAndE[]
   gstRates: GSTRate[]
-  emailVerified: boolean
   paymentStatus: string
   priceTier: 'basic' | 'standard' | 'premium'
   totalQuestions: number
@@ -425,7 +290,12 @@ export default function ResultsPage() {
   const [data, setData] = useState<ResultsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [emailVerified, setEmailVerified] = useState(false)
+  const [contactRequired, setContactRequired] = useState(false)
+  const [contactInitial, setContactInitial] = useState<Partial<ContactDetails> | undefined>(undefined)
+  const [savingContact, setSavingContact] = useState(false)
+  const [contactError, setContactError] = useState<string | null>(null)
+  const [showFeedback, setShowFeedback] = useState(false)
+  const [feedbackDone, setFeedbackDone] = useState(false)
   const [paid, setPaid] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
   const [isEmailing, setIsEmailing] = useState(false)
@@ -450,6 +320,17 @@ export default function ResultsPage() {
         headers: { Accept: 'application/json' },
       })
 
+      // Contact details are asked after phase 6, before any result is shown
+      if (res.status === 403) {
+        const body = await res.json().catch(() => ({})) as { error?: string }
+        if (body.error === 'contact_required') {
+          setContactInitial(legacyContactInitial())
+          setContactRequired(true)
+          setIsLoading(false)
+          return
+        }
+      }
+
       if (res.ok) {
         const json = await res.json() as {
           email: string; phone?: string | null; companyName: string | null; fullName: string | null;
@@ -458,7 +339,7 @@ export default function ResultsPage() {
           applicabilityChecks: ApplicabilityCheckResult[];
           profile: ApplicabilityProfile; ptSlabs: PTSlab[];
           sandE: StateAndE[]; gstRates: GSTRate[];
-          emailVerified: boolean; paymentStatus: string;
+          paymentStatus: string;
           priceTier: 'basic' | 'standard' | 'premium'; totalQuestions: number;
         }
 
@@ -483,7 +364,6 @@ export default function ResultsPage() {
 
         const calendar = generateComplianceCalendar(profile)
         setData({ ...json, responses: finalResponses, phaseScores, overallScore, gapAnalysis, profile, applicabilityChecks, calendarEntries: calendar })
-        setEmailVerified(json.emailVerified)
         setPaid(prev => prev || json.paymentStatus === 'paid')
         analytics.reportViewed({ assessment_type: ASSESSMENT_TYPES.AUTO_DEALER, compliance_score: overallScore.score })
         setIsLoading(false)
@@ -525,7 +405,6 @@ export default function ResultsPage() {
         ptSlabs: [],
         sandE: [],
         gstRates: [],
-        emailVerified: false,
         paymentStatus: 'pending',
         priceTier: tier,
         totalQuestions,
@@ -535,6 +414,39 @@ export default function ResultsPage() {
       setError(e instanceof Error ? e.message : 'Failed to load results.')
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const saveContact = async (contact: ContactDetails, consent: ConsentPayload) => {
+    setSavingContact(true)
+    setContactError(null)
+    const partnerContact = { name: contact.fullName, email: contact.email, phone: contact.phone }
+    try {
+      const res = await fetch('/api/assessment/auto-dealer/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assessmentId,
+          contact,
+          consent,
+          ...partnerSubmitFields(partnerContact),
+        }),
+      })
+      const json = await res.json().catch(() => ({})) as { success?: boolean; error?: string; preparerId?: string | null }
+      if (!res.ok || !json.success) {
+        throw new Error(
+          json.error === 'contact_already_set'
+            ? 'These results are already saved under a different email address.'
+            : 'We could not save your details. Please try again.'
+        )
+      }
+      onPartnerSubmitted(ASSESSMENT_TYPES.AUTO_DEALER, json.preparerId ?? undefined, partnerContact)
+      setContactRequired(false)
+      await loadResults()
+    } catch (e) {
+      setContactError(e instanceof Error ? e.message : 'We could not save your details. Please try again.')
+    } finally {
+      setSavingContact(false)
     }
   }
 
@@ -615,6 +527,30 @@ export default function ResultsPage() {
     )
   }
 
+  if (contactRequired) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AssessmentHeader title="Auto Dealership Compliance Assessment" subtitle="Results" />
+        <main className="container mx-auto px-4 py-12">
+          <div className="max-w-2xl mx-auto">
+            <Card>
+              <CardContent className="pt-6">
+                <ContactDetailsStep
+                  assessmentType={ASSESSMENT_TYPES.AUTO_DEALER}
+                  questionsAnswered={localAnswerCount(assessmentId)}
+                  initial={contactInitial}
+                  submitting={savingContact}
+                  submitError={contactError}
+                  onSubmit={(contact, consent) => { void saveContact(contact, consent) }}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   if (error && !data) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
@@ -632,39 +568,11 @@ export default function ResultsPage() {
   const criticalCount = gapAnalysis.filter(g => g.severity === 'critical').length
   const highCount = gapAnalysis.filter(g => g.severity === 'high').length
 
-  // Show email gate if not verified
-  if (!emailVerified) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <AssessmentHeader title="Auto Dealership Compliance Assessment" subtitle="Results" />
-        <main className="container mx-auto px-4 py-12">
-          <div className="mb-6">
-            <Link href="/" className="inline-flex items-center text-blue-700 hover:text-blue-800">
-              <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />Back to Assessments
-            </Link>
-          </div>
-          {/* Teaser score */}
-          <div className="max-w-md mx-auto mb-8 flex flex-col items-center">
-            <ScoreGauge score={overallScore.score} status={overallScore.status} />
-            <p className="mt-3 text-gray-600 text-sm">
-              Your compliance score is ready — verify your email to unlock the full report.
-            </p>
-          </div>
-          <EmailGate
-            email={data.email}
-            assessmentId={assessmentId}
-            onVerified={() => { setEmailVerified(true); loadResults() }}
-          />
-        </main>
-      </div>
-    )
-  }
-
   // Show payment gate if not paid
   if (!paid) {
     // Payment live: the shared summary page every paid assessment shows
     // (score, critical gaps, top 3 actions, phases vs peers, legal references,
-    // checkout). The OTP email gate above stays — auto-dealer-specific (sec 14).
+    // checkout). Contact details were saved by the contact step above.
     if (isPaymentLive(ASSESSMENT_TYPES.AUTO_DEALER)) {
       const summary = withPeerAverages(
         {
@@ -1018,7 +926,33 @@ export default function ResultsPage() {
             <p className="text-sm text-green-700 mt-2">Report sent to <strong>{emailSuccess}</strong></p>
           )}
           <p className="text-xs text-gray-400 mt-2">ASCII-safe report · <ExternalLink className="inline h-3 w-3" aria-hidden="true" /> No Unicode characters</p>
+          {/* Feedback (NPS) — FeedbackForm is a modal, opened from here */}
+          {!feedbackDone && (
+            <div className="mt-4">
+              <Button variant="link" onClick={() => setShowFeedback(true)} className="text-blue-700">
+                How did we do? Share quick feedback
+              </Button>
+            </div>
+          )}
         </div>
+        {showFeedback && (
+          <FeedbackForm
+            assessmentType={ASSESSMENT_TYPES.AUTO_DEALER}
+            assessmentId={assessmentId}
+            onComplete={() => {
+              setFeedbackDone(true)
+              setShowFeedback(false)
+            }}
+            onSkip={() => {
+              analytics.trackEvent('feedback_skipped', {
+                assessment_type: ASSESSMENT_TYPES.AUTO_DEALER,
+                assessment_id: assessmentId,
+              })
+              setFeedbackDone(true)
+              setShowFeedback(false)
+            }}
+          />
+        )}
       </main>
     </div>
   )

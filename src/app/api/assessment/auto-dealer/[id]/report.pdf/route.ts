@@ -75,12 +75,12 @@ export async function GET(
       ? (await getEntitlement(assessmentId, ASSESSMENT_TYPES.AUTO_DEALER)) !== 'none'
       : a.payment_status === 'paid'
 
-    // Fetch state reference data for verified + paid users
+    // Fetch state reference data for paid users
     let ptSlabs: PTSlab[] = []
     let sandE: StateAndE[] = []
     let gstRates: GSTRate[] = []
 
-    if (a.email_verified && autoDealerPaid) {
+    if (autoDealerPaid) {
       const [ptResult, sandEResult, gstResult] = await Promise.all([
         supabase.from('state_pt_slabs').select('*').in('state_code', profile.statesOfOperation),
         supabase.from('state_s_and_e').select('*').in('state_code', profile.statesOfOperation),
@@ -91,9 +91,9 @@ export async function GET(
       if (gstResult.data) gstRates = gstResult.data as GSTRate[]
     }
 
-    // Require email verification for both JSON and PDF responses
-    if (!a.email_verified) {
-      return NextResponse.json({ error: 'Email verification required' }, { status: 403 })
+    // Contact details are asked after phase 6; nothing is released before them
+    if (!a.user_email) {
+      return NextResponse.json({ error: 'contact_required' }, { status: 403 })
     }
 
     // JSON response for the results page metadata fetch

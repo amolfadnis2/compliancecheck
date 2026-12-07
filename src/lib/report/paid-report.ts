@@ -39,7 +39,7 @@ export interface ReportOwner {
 const sameEmail = (a: string | null | undefined, b: string | null | undefined) =>
   !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase()
 
-/** Who an assessment belongs to (email/phone captured in Step 0 or by OTP). */
+/** Who an assessment belongs to (email/phone from the contact step). */
 export async function getReportOwner(type: AssessmentType, id: string): Promise<ReportOwner | null> {
   const supabase = createAdminClient()
 
@@ -54,8 +54,8 @@ export async function getReportOwner(type: AssessmentType, id: string): Promise<
       .select('user_email, email_verified, phone, company_name')
       .eq('id', id)
       .maybeSingle()
-    // Auto Dealer's report is only ever released to an OTP-verified email.
-    if (!data || !data.email_verified) return null
+    // Auto Dealer's report is only released once the contact step saved an email.
+    if (!data || !data.user_email) return null
     return { email: data.user_email, phone: data.phone, companyName: data.company_name }
   }
 
@@ -90,7 +90,7 @@ export async function generatePaidReportPdf(
       .maybeSingle()
     if (!row) return { error: 'not_found' }
     const r = row as AutoDealerRow
-    if (!r.email_verified || !sameEmail(email, r.user_email)) return { error: 'unauthorized' }
+    if (!r.user_email || !sameEmail(email, r.user_email)) return { error: 'unauthorized' }
     if (isPaymentLive(ASSESSMENT_TYPES.AUTO_DEALER) && (await getEntitlement(id, ASSESSMENT_TYPES.AUTO_DEALER)) === 'none') {
       return { error: 'payment_required' }
     }

@@ -24,6 +24,13 @@ INSERT INTO public.assessments (user_id, assessment_type, status, responses, ove
 INSERT INTO public.assessments (user_id, assessment_type, status, responses) VALUES ('44444444-4444-4444-4444-444444444444', 'food_business', 'completed', '{}');
 INSERT INTO public.assessments (user_id, assessment_type, status, responses) VALUES ('44444444-4444-4444-4444-444444444444', 'gratuity_calculator', 'completed', '{}');
 
+-- auto-dealer/start: the row exists before the contact step (20261206000000)
+INSERT INTO public.auto_dealer_assessments (id, user_email, email_verified, full_name, phone, company_name, responses, payment_status, labour_regime)
+  VALUES ('55555555-5555-5555-5555-555555555555', NULL, false, NULL, NULL, NULL, '{}', 'pending', 'new');
+-- auto-dealer/contact fills it in after phase 6
+UPDATE public.auto_dealer_assessments SET user_email = 'dealer@example.com', full_name = 'Dealer', phone = '9876543210', company_name = 'Dealer Motors'
+  WHERE id = '55555555-5555-5555-5555-555555555555';
+
 -- getReportOwner / send-report select
 SELECT assessment_type, responses, user_details FROM public.assessments LIMIT 1;
 
