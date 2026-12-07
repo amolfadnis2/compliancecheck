@@ -89,8 +89,11 @@ export function PaymentGate({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // New-flow rows always pass defaultEmail (consent was taken on the contact
-  // step). Without one — rows saved before that step existed — take consent here.
-  const needsConsent = !defaultEmail
+  // step). Without one — rows saved before that step existed — or when the
+  // buyer changes it to another address, take consent here for the new one.
+  // (Inline trim + lower-case: normaliseEmail lives in a server-only module.)
+  const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const needsConsent = !defaultEmail || !sameEmail(email, defaultEmail)
   const [consent, setConsent] = useState<ConsentFieldsValue>({ required: false, deadlineReminders: false, marketing: false })
   const [consentError, setConsentError] = useState<string | undefined>(undefined)
   const consentBody = needsConsent ? { consent: toConsentPayload(consent) ?? undefined } : {}

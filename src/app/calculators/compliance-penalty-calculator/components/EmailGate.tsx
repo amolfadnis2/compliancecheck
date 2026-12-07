@@ -105,8 +105,7 @@ export function EmailGate({ input, result }: Props) {
         Delivered as a PDF — no account required.
       </p>
       <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="flex gap-2">
-        <div className="flex-1">
+        <div>
           <Label htmlFor="report-email" className="sr-only">Email address</Label>
           <Input
             id="report-email"
@@ -118,10 +117,19 @@ export function EmailGate({ input, result }: Props) {
             className="bg-white dark:bg-gray-900"
           />
         </div>
+        {/* Consent sits above the button, so it is read before sending */}
+        <ConsentFields
+          value={consent}
+          onChange={(v) => {
+            setConsent(v)
+            if (v.required) setConsentError('')
+          }}
+          error={consentError}
+        />
         <Button
           type="submit"
           disabled={status === 'loading'}
-          className="bg-blue-700 hover:bg-blue-800 text-white flex-shrink-0"
+          className="bg-blue-700 hover:bg-blue-800 text-white"
         >
           {status === 'loading' ? (
             <>
@@ -132,15 +140,6 @@ export function EmailGate({ input, result }: Props) {
             'Email me the report'
           )}
         </Button>
-        </div>
-        <ConsentFields
-          value={consent}
-          onChange={(v) => {
-            setConsent(v)
-            if (v.required) setConsentError('')
-          }}
-          error={consentError}
-        />
       </form>
       {errorMsg && (
         <div className="mt-2 flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400">

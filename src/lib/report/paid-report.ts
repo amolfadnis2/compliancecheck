@@ -51,7 +51,7 @@ export async function getReportOwner(type: AssessmentType, id: string): Promise<
   if (type === ASSESSMENT_TYPES.AUTO_DEALER) {
     const { data } = await supabase
       .from('auto_dealer_assessments')
-      .select('user_email, email_verified, phone, company_name')
+      .select('user_email, phone, company_name')
       .eq('id', id)
       .maybeSingle()
     // Auto Dealer's report is only released once the contact step saved an email.

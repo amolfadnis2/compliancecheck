@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resolvePartnerSubmission } from '@/lib/partner/persist-preparer'
 import { captureServerException } from '@/lib/analytics/server'
+import { checkRateLimit } from '@/lib/rate-limit'
 import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { recordFromRow } from '@/lib/persistence/answers-findings'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
@@ -29,6 +30,7 @@ function getSupabase(): any {
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**
  * Auto Dealer's row is created by /start before the questions (CLAUDE.md §14),
@@ -37,6 +39,9 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '')
 export async function POST(request: NextRequest) {
   try {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || null
+    if (!checkRateLimit(`submit:${ip ?? 'unknown'}`, 10, 60_000)) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': '60' } })
+    }
     const body = (await request.json()) as Record<string, unknown>
 
     // Required consent box must be ticked — checked before any DB write
@@ -46,6 +51,10 @@ export async function POST(request: NextRequest) {
     const assessmentId = str(body.assessmentId)
     if (!assessmentId) {
       return NextResponse.json({ success: false, error: 'assessmentId is required' }, { status: 400 })
+    }
+    // Not a UUID: no such row (and no Postgres "invalid uuid" error to capture)
+    if (!UUID_RE.test(assessmentId)) {
+      return NextResponse.json({ success: false, error: 'Assessment not found' }, { status: 404 })
     }
 
     const raw = (body.contact && typeof body.contact === 'object' ? body.contact : {}) as Record<string, unknown>
@@ -114,14 +123,18 @@ export async function POST(request: NextRequest) {
       company_name: contact.companyName,
     }
 
-    const { error: updateError } = await supabase
-      .from('auto_dealer_assessments')
-      .update(update)
-      .eq('id', assessmentId)
+    // Only while user_email is still what we read: a contact saved by another
+    // request in between is never overwritten
+    const base = supabase.from('auto_dealer_assessments').update(update).eq('id', assessmentId)
+    const guarded = row.user_email == null ? base.is('user_email', null) : base.eq('user_email', row.user_email)
+    const { data: updated, error: updateError } = await guarded.select('id')
 
     if (updateError) {
       void captureServerException(updateError, { route: ROUTE, step: 'update' })
       return NextResponse.json({ success: false, error: 'Failed to save your details' }, { status: 500 })
+    }
+    if (!Array.isArray(updated) || updated.length === 0) {
+      return NextResponse.json({ success: false, error: 'contact_already_set' }, { status: 409 })
     }
 
     // The phase saves wrote findings before the organization existed: refresh them.

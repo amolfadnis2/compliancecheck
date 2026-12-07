@@ -92,11 +92,11 @@ export function ConsentFields({
         />
         <Label htmlFor="consent-required" className="text-sm font-normal leading-snug cursor-pointer">
           {LABEL_BEFORE}
-          <Link href="/terms" target="_blank" className="underline text-green-700" onClick={(e) => e.stopPropagation()}>
+          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-green-700" onClick={(e) => e.stopPropagation()}>
             Terms
           </Link>
           {LABEL_MID}
-          <Link href="/privacy" target="_blank" className="underline text-green-700" onClick={(e) => e.stopPropagation()}>
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-green-700" onClick={(e) => e.stopPropagation()}>
             Privacy Policy
           </Link>
           {LABEL_AFTER}

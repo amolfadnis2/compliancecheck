@@ -4,7 +4,9 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 const mock = vi.hoisted(() => {
   const state = {
     row: null as Record<string, unknown> | null,
-    updates: [] as Array<{ table: string; payload: Record<string, unknown>; id: unknown }>,
+    updates: [] as Array<{ table: string; payload: Record<string, unknown>; id: unknown; guard?: [string, unknown] }>,
+    /** Simulates another request saving a contact between our read and our update. */
+    raceEmail: null as string | null,
   }
   const client = {
     from: (table: string) => ({
@@ -15,9 +17,20 @@ const mock = vi.hoisted(() => {
         }),
       }),
       update: (payload: Record<string, unknown>) => ({
-        eq: async (_col: string, id: unknown) => {
-          state.updates.push({ table, payload, id })
-          return { error: null }
+        eq: (_col: string, id: unknown) => {
+          // Conditional update: only while user_email is still what was read
+          const guarded = (guard: [string, unknown]) => ({
+            select: async () => {
+              const current = state.raceEmail ?? (state.row?.user_email as string | null) ?? null
+              const matches = guard[0] === 'is' ? current === null : current === guard[1]
+              if (matches) state.updates.push({ table, payload, id, guard })
+              return { data: matches ? [{ id }] : [], error: null }
+            },
+          })
+          return {
+            is: (_c: string, v: unknown) => guarded(['is', v]),
+            eq: (_c: string, v: unknown) => guarded(['eq', v]),
+          }
         },
       }),
     }),
@@ -33,8 +46,11 @@ const mock = vi.hoisted(() => {
     })),
     recordFromRow: vi.fn(async () => {}),
     getEntitlement: vi.fn(async () => 'none'),
+    checkRateLimit: vi.fn(() => true),
   }
 })
+
+vi.mock('@/lib/rate-limit', () => ({ checkRateLimit: mock.checkRateLimit }))
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => mock.client,
@@ -110,6 +126,9 @@ describe('POST /api/assessment/auto-dealer/contact', () => {
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role'
     mock.state.row = baseRow()
     mock.state.updates = []
+    mock.state.raceEmail = null
+    mock.checkRateLimit.mockReset()
+    mock.checkRateLimit.mockReturnValue(true)
     mock.recordAssessmentConsent.mockClear()
     mock.resolveContactAndOrg.mockClear()
     mock.recordFromRow.mockClear()
@@ -186,11 +205,43 @@ describe('POST /api/assessment/auto-dealer/contact', () => {
     expect(mock.recordAssessmentConsent).not.toHaveBeenCalled()
   })
 
+  it('returns 404 for an id that is not a UUID, without touching the database', async () => {
+    const res = await post({ assessmentId: 'not-a-uuid', contact: CONTACT, consent: CONSENT })
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({ success: false, error: 'Assessment not found' })
+    expect(mock.state.updates).toHaveLength(0)
+    expect(mock.resolveContactAndOrg).not.toHaveBeenCalled()
+  })
+
+  it('only updates while no other contact has been saved (409 when one lands in between)', async () => {
+    mock.state.row = baseRow({ user_email: null })
+    mock.state.raceEmail = 'someone@else.com'
+    const res = await post({ assessmentId: ID, contact: CONTACT, consent: CONSENT })
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ success: false, error: 'contact_already_set' })
+    expect(mock.state.updates).toHaveLength(0)
+    expect(mock.recordAssessmentConsent).not.toHaveBeenCalled()
+  })
+
+  it('guards the update on user_email being null for a fresh row', async () => {
+    await post({ assessmentId: ID, contact: CONTACT, consent: CONSENT })
+    expect(mock.state.updates[0].guard).toEqual(['is', null])
+  })
+
+  it('rate-limits by IP with 429', async () => {
+    mock.checkRateLimit.mockReturnValue(false)
+    const res = await post({ assessmentId: ID, contact: CONTACT, consent: CONSENT })
+    expect(res.status).toBe(429)
+    expect(mock.checkRateLimit).toHaveBeenCalledWith('submit:203.0.113.7', 10, 60_000)
+    expect(mock.state.updates).toHaveLength(0)
+  })
+
   it('is idempotent for the same email', async () => {
     mock.state.row = baseRow({ user_email: 'ramesh@yamahatest.co.in' })
     const res = await post({ assessmentId: ID, contact: CONTACT, consent: CONSENT })
     expect(res.status).toBe(200)
     expect((await res.json()).success).toBe(true)
+    expect(mock.state.updates[0].guard).toEqual(['eq', 'ramesh@yamahatest.co.in'])
   })
 
   it('does not 500 when Supabase is unconfigured (still requires consent)', async () => {
