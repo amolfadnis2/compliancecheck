@@ -222,6 +222,9 @@ export default function DPDPAssessmentPage() {
   }, [stage, profile, currentQuestionIndex, responses, save, restoredContact])
 
   const startFresh = () => {
+    // Cancel a pending auto-advance so the old timer cannot move the user forward again
+    if (advanceTimer.current) clearTimeout(advanceTimer.current)
+    advanceTimer.current = null
     discard()
     setHasRestoredProgress(false)
     setStage('step0')

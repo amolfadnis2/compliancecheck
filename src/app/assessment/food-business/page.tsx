@@ -299,7 +299,17 @@ export default function FoodBusinessAssessmentPage() {
     })
   }, [currentStep, business, applicabilityResponses, applicabilityIndex, responses, currentQuestionIndex, save, restoredContact])
 
+  // Pending 800 ms auto-advance; cancelled by Start Fresh so the old timer
+  // cannot move the user forward again
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancelAdvance = () => {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current)
+    advanceTimer.current = null
+  }
+  useEffect(() => cancelAdvance, [])
+
   const startFresh = () => {
+    cancelAdvance()
     discard()
     setHasRestoredProgress(false)
     setCurrentStep('details')
@@ -416,7 +426,8 @@ export default function FoodBusinessAssessmentPage() {
     setApplicabilityResponses(prev => ({ ...prev, [questionId]: answer }))
 
     // Auto-advance after 800ms
-    setTimeout(() => {
+    cancelAdvance()
+    advanceTimer.current = setTimeout(() => {
       if (applicabilityIndex < FOOD_BUSINESS_APPLICABILITY_QUESTIONS.length - 1) {
         setApplicabilityIndex(prev => prev + 1)
       } else {
@@ -444,7 +455,8 @@ export default function FoodBusinessAssessmentPage() {
     assessmentTracking.trackProgress(answeredCount, currentQuestion.category, currentQuestion.id)
 
     // Auto-advance after 800ms
-    setTimeout(() => {
+    cancelAdvance()
+    advanceTimer.current = setTimeout(() => {
       if (currentQuestionIndex < filteredQuestions.length - 1) {
         setCurrentQuestionIndex(prev => prev + 1)
       } else {
