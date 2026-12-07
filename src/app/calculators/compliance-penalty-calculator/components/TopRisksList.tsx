@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import type { LawExposure, AssessmentKey } from '@/lib/calculators/penalty-exposure/types'
 import { formatRupees } from '@/lib/calculators/penalty-exposure/calculator'
-import { trackEvent } from '@/lib/analytics'
+import { analytics } from '@/lib/analytics'
 
 interface Props {
   topRisks: LawExposure[]
@@ -139,7 +139,7 @@ export function TopRisksList({ topRisks }: Props) {
                           : 'border-blue-700 text-blue-700 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400'
                       }
                       onClick={() =>
-                        trackEvent('penalty_assessment_cta_clicked', {
+                        analytics.penaltyAssessmentCtaClicked({
                           assessment_type: risk.relatedAssessment ?? '',
                           law: risk.law,
                           typical_risk: risk.typicalAnnualRisk,

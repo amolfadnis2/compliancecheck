@@ -366,6 +366,12 @@ export const ANALYTICS_EVENTS = {
   CONTACT_STEP_VIEWED: 'contact_step_viewed',
   CONTACT_STEP_SUBMITTED: 'contact_step_submitted',
   CONTACT_STEP_ABANDONED: 'contact_step_abandoned',
+
+  // Compliance Penalty calculator
+  PENALTY_CALCULATOR_VIEWED: 'penalty_calculator_viewed',
+  PENALTY_CALCULATOR_COMPLETED: 'penalty_calculator_completed',
+  PENALTY_PDF_REQUESTED: 'penalty_pdf_requested',
+  PENALTY_ASSESSMENT_CTA_CLICKED: 'penalty_assessment_cta_clicked',
 } as const;
 
 export type AnalyticsEventName = typeof ANALYTICS_EVENTS[keyof typeof ANALYTICS_EVENTS];
