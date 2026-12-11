@@ -31,10 +31,23 @@ export type BlogCluster =
 
 export type BlogCalculator = 'gratuity' | 'pf' | 'pf-esi-pt' | 'ctc' | 'penalty'
 
+/**
+ * Post-specific CTA copy, tied to the question the reader searched for.
+ * Replaces the generic "Check if your business complies with ..." text in the
+ * top and inline CTAs. Only promise what the linked assessment checks.
+ */
+export interface BlogCtaHook {
+  /** Bold line: a question in the reader's own terms. */
+  question: string
+  /** Link / button text. Keep it short; no trailing arrow. */
+  action: string
+}
+
 export interface BlogCtaEntry {
   assessment: AssessmentType
   cluster: BlogCluster
   calculator?: BlogCalculator
+  hook?: BlogCtaHook
 }
 
 export const BLOG_CALCULATORS: Record<BlogCalculator, { href: string; name: string; blurb: string }> = {
@@ -84,7 +97,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'books-of-account-what-to-keep-and-for-how-many-years': { assessment: SH, cluster: 'business-compliance' },
   'building-a-posh-policy-that-isnt-boilerplate': { assessment: POSH, cluster: 'posh' },
   'ca-vs-labour-consultant-vs-compliance-platform-who-does-what': { assessment: SH, cluster: 'business-compliance' },
-  'canteen-creche-and-restroom-thresholds-explained': { assessment: LC, cluster: 'business-compliance' },
+  'canteen-creche-and-restroom-thresholds-explained': {
+    assessment: LC,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'Crossed 100 workers, counting contract staff? Check your canteen duty and the other Labour Code obligations that switch on with headcount.',
+      action: 'Run the free Labour Code check',
+    },
+  },
   'cctv-biometric-attendance-and-employee-monitoring-under-dpdp': { assessment: DPDP, cluster: 'dpdp' },
   'childrens-data-and-age-verification-under-dpdp': { assessment: DPDP, cluster: 'dpdp' },
   'cloud-kitchen-compliance-from-day-one': { assessment: FOOD, cluster: 'food-business' },
@@ -111,7 +131,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'dealer-customer-data-under-dpdp-leads-finance-and-insurance': { assessment: AUTO, cluster: 'auto-dealers' },
   'dealer-principal-personal-liability-where-it-bites': { assessment: AUTO, cluster: 'auto-dealers' },
   'dealer-trade-certificate-and-cmvr-obligations': { assessment: AUTO, cluster: 'auto-dealers' },
-  'dg-sets-electrical-safety-and-building-nocs': { assessment: SH, cluster: 'business-compliance' },
+  'dg-sets-electrical-safety-and-building-nocs': {
+    assessment: SW,
+    cluster: 'business-compliance',
+    hook: {
+      question: "Your DG set needs pollution board consent. Check it alongside your state's other registrations: Shops Act, Professional Tax, Labour Welfare Fund.",
+      action: 'Check your state compliance',
+    },
+  },
   'digital-wage-payment-the-end-of-cash-salaries': { assessment: SH, cluster: 'payroll-pf-esi' },
   'director-and-officer-personal-liability-explained': { assessment: SH, cluster: 'business-compliance' },
   'director-kyc-and-din-compliance': { assessment: SH, cluster: 'business-compliance' },
@@ -132,6 +159,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'employee-records-what-to-keep-and-for-how-long': { assessment: SH, cluster: 'business-compliance' },
   'employee-vs-consultant-vs-contractor-how-india-draws-the-line': { assessment: SH, cluster: 'business-compliance' },
   'employee-vs-contractor-misclassification-the-real-exposure': { assessment: SH, cluster: 'business-compliance' },
+  'employee-transport-compliance-checklist-under-the-labour-codes': {
+    assessment: LC,
+    cluster: 'labour-codes',
+    hook: {
+      question: 'Running night shifts? Check your consent, working hours, overtime and the rest of the Labour Code rules in one go.',
+      action: 'Run the free Labour Code check',
+    },
+  },
   'employees-compensation-policy-when-its-legally-required': { assessment: SH, cluster: 'business-compliance' },
   'epf-scheme-2026-what-actually-changed-for-employers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
   'epf-vs-esic-what-each-one-actually-covers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
@@ -184,7 +219,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'labour-codes-state-tracker-which-states-have-notified-rules': { assessment: SW, cluster: 'state-compliance' },
   'labour-compliance-for-restaurants-the-part-everyone-forgets': { assessment: FOOD, cluster: 'food-business' },
   'labour-welfare-fund-rates-due-dates-and-which-states-have-one': { assessment: SW, cluster: 'state-compliance' },
-  'leave-rules-under-the-labour-codes-el-cl-sl-and-encashment': { assessment: LC, cluster: 'labour-codes' },
+  'leave-rules-under-the-labour-codes-el-cl-sl-and-encashment': {
+    assessment: LC,
+    cluster: 'labour-codes',
+    hook: {
+      question: 'Leave is only one of the things the Labour Codes changed. Is your HR policy ready for the rest: wages, overtime, working hours, gratuity?',
+      action: 'See what applies to you, free',
+    },
+  },
   'liquor-licence-a-state-by-state-reality-check': { assessment: FOOD, cluster: 'food-business' },
   'maternity-benefit-act-26-weeks-creche-rules-and-what-employers-miss': { assessment: LC, cluster: 'labour-codes' },
   'minimum-wages-under-the-code-on-wages-a-state-wise-overview': { assessment: SW, cluster: 'state-compliance' },
@@ -239,7 +281,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'tds-tcs-rate-chart-and-due-dates': { assessment: SH, cluster: 'business-compliance' },
   'technicians-contract-labour-and-pf-at-dealerships': { assessment: AUTO, cluster: 'auto-dealers' },
   'the-13-november-2026-consent-manager-deadline-what-every-business-must-do': { assessment: DPDP, cluster: 'dpdp' },
-  'the-2027-master-compliance-calendar-all-laws-one-page': { assessment: SH, cluster: 'business-compliance' },
+  'the-2027-master-compliance-calendar-all-laws-one-page': {
+    assessment: SW,
+    cluster: 'business-compliance',
+    hook: {
+      question: "Which of these deadlines apply to you? Check your state's Professional Tax, LWF and Shops Act obligations in one go.",
+      action: 'Check your state compliance',
+    },
+  },
   'the-50-wages-rule-how-the-code-on-wages-rewrites-your-salary-structure': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'ctc' },
   'the-auto-dealership-compliance-checklist-labour-cmvr-misp-dpdp-fire': { assessment: AUTO, cluster: 'auto-dealers' },
   'the-complete-compliance-checklist-for-agritech-and-food-processing': { assessment: FOOD, cluster: 'food-business' },
@@ -249,7 +298,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'the-complete-compliance-checklist-for-coworking-operators-in-india': { assessment: SH, cluster: 'business-compliance' },
   'the-complete-compliance-checklist-for-d2c-and-e-commerce-brands': { assessment: DPDP, cluster: 'dpdp' },
   'the-complete-compliance-checklist-for-gig-and-delivery-platforms': { assessment: LC, cluster: 'labour-codes' },
-  'the-complete-compliance-checklist-for-hospitals-and-clinics-in-india': { assessment: SH, cluster: 'business-compliance' },
+  'the-complete-compliance-checklist-for-hospitals-and-clinics-in-india': {
+    assessment: SH,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'Run a hospital or clinic? Check your staff side first: PF, ESI, Professional Tax, gratuity and bonus.',
+      action: '12 yes/no questions, free summary',
+    },
+  },
   'the-complete-compliance-checklist-for-hotels-and-hospitality-in-india': { assessment: FOOD, cluster: 'food-business' },
   'the-complete-compliance-checklist-for-it-and-saas-startups-in-india': { assessment: DPDP, cluster: 'dpdp' },
   'the-complete-compliance-checklist-for-logistics-and-warehousing-in-india': { assessment: SH, cluster: 'business-compliance' },
@@ -264,7 +320,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'the-complete-compliance-checklist-for-staffing-and-manpower-agencies': { assessment: LC, cluster: 'labour-codes' },
   'the-complete-restaurant-licence-stack-fssai-fire-trade-liquor-music': { assessment: FOOD, cluster: 'food-business' },
   'the-employers-payroll-compliance-calendar-month-by-month': { assessment: SH, cluster: 'payroll-pf-esi' },
-  'the-external-member-who-qualifies-what-to-pay': { assessment: POSH, cluster: 'posh' },
+  'the-external-member-who-qualifies-what-to-pay': {
+    assessment: POSH,
+    cluster: 'posh',
+    hook: {
+      question: 'Is your Internal Committee validly constituted, external member included? An inquiry run without one is open to challenge.',
+      action: 'Check your IC for free',
+    },
+  },
   'the-inspector-cum-facilitator-regime-what-inspections-look-like-now': { assessment: LC, cluster: 'labour-codes', calculator: 'penalty' },
   'the-msme-45-day-payment-rule-section-43b-h-and-what-it-does-to-your-vendors': { assessment: SH, cluster: 'business-compliance' },
   'the-new-definition-of-wages-the-one-change-that-moves-everything': { assessment: LC, cluster: 'labour-codes', calculator: 'ctc' },

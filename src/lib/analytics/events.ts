@@ -72,6 +72,8 @@ export interface BlogCtaClickedProps {
   assessment_slug: string;
   assessment_type: AssessmentType;
   variant: 'top' | 'inline' | 'end';
+  /** 'post_specific' when the CTA used the post's own hook copy (see BLOG_CTA_MAP), else 'generic'. */
+  copy?: 'generic' | 'post_specific';
 }
 
 /** A link on one assessment's landing page that offers a shorter assessment instead. */

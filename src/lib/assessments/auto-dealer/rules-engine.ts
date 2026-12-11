@@ -297,7 +297,7 @@ const AREA_RULES: AreaRule[] = [
   { area: 'gst',              label: 'GST 2.0',                         phase: 2, triggerFn: _p => true,                     triggerReason: 'All dealers' },
   { area: 'tds_tcs',          label: 'TDS / TCS (Income Tax)',          phase: 2, triggerFn: _p => true,                     triggerReason: 'All dealers' },
   { area: 'factories_osh',    label: 'Factories Act / OSH Code',        phase: 3, triggerFn: p => p.hasWorkshop,             triggerReason: 'Workshop on premises' },
-  { area: 'contract_labour',  label: 'Contract Labour (R&A) Act',       phase: 3, triggerFn: p => p.hasContractLabour && p.contractWorkerCount >= 20, triggerReason: '>=20 contract workers' },
+  { area: 'contract_labour',  label: 'Contract Labour (OSH Code)',      phase: 3, triggerFn: p => p.hasContractLabour && p.contractWorkerCount >= 50, triggerReason: '>=50 contract workers' },
   { area: 'spcb',             label: 'SPCB Consents (CTE / CTO)',       phase: 3, triggerFn: p => p.hasWorkshop,             triggerReason: 'Workshop on premises' },
   { area: 'hazardous_waste',  label: 'Hazardous Waste Rules',           phase: 3, triggerFn: p => p.hasWorkshop,             triggerReason: 'Workshop generates HW' },
   { area: 'peso_fire',        label: 'PESO / Fire NOC',                 phase: 3, triggerFn: p => p.dieselStorageLitres > 0 || p.hasWorkshop, triggerReason: 'Fuel storage or workshop' },
