@@ -18,7 +18,7 @@ export const SCORING_VERSIONS = {
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: '1',
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: '1',
   [ASSESSMENT_TYPES.POSH]: '1',
-  [ASSESSMENT_TYPES.AUTO_DEALER]: '1',
+  [ASSESSMENT_TYPES.AUTO_DEALER]: '2',
   ctc_calculator: '1',
   gratuity_calculator: '1',
   penalty_exposure: '1',

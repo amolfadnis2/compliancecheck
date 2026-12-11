@@ -404,7 +404,7 @@ export const FOOD_BUSINESS_APPLICABILITY_QUESTIONS: ApplicabilityQuestion[] = [
     type: 'yes_no',
     category: 'workforce',
     required: true,
-    helpText: 'Contract workers (20+) require licence under Contract Labour Act.',
+    helpText: 'Under the OSH Code, contract labour rules (licensed contractors, principal employer duties) apply at 50+ contract workers.',
   },
 
   // ---------------------------------------------------------------------------
