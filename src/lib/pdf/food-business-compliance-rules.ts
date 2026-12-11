@@ -406,7 +406,7 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     category: 'Labor_Compliance',
     requirement: 'Internal Complaints Committee (ICC) Constitution',
     governmentRef: 'POSH Act 2013, Section 4',
-    officialLink: 'https://wcd.nic.in',
+    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
     deadline: 'Mandatory when employing 10+ workers including women',
     penalty: 'Up to Rs.50,000 fine. Repeat offense: License cancellation.',
     actionIfNonCompliant: [

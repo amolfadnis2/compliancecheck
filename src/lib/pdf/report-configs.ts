@@ -166,7 +166,7 @@ export const POSH_CONFIG: ReportConfig = {
   legislationLine2: 'Prevention, Prohibition and Redressal',
   filenamePrefix: 'POSH-Compliance-Report',
   resources: [
-    { name: 'WCD Ministry (POSH)', url: 'https://wcd.nic.in' },
+    { name: 'POSH Act, 2013 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2104' },
     { name: 'SHe-Box Portal', url: 'https://shebox.nic.in' },
     { name: 'State Labour Dept Portals', url: 'Check your state government website' },
     { name: 'National Commission for Women', url: 'https://ncw.nic.in' },
