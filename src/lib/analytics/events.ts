@@ -200,6 +200,12 @@ export interface PromoRedeemedProps extends PaymentFunnelProps {
   error?: string;
 }
 
+export interface NewsletterSignupRequestedProps {
+  /** Where the opt-in was given: home page form, checkout checkbox, or email-gate checkbox. */
+  source: 'home' | 'checkout' | 'email_gate' | 'contact_step' | 'penalty_calculator';
+  succeeded: boolean;
+}
+
 export interface PaidReportViewedProps {
   assessment_type: AssessmentType;
   assessment_id: string;
@@ -380,6 +386,9 @@ export const ANALYTICS_EVENTS = {
   PENALTY_CALCULATOR_COMPLETED: 'penalty_calculator_completed',
   PENALTY_PDF_REQUESTED: 'penalty_pdf_requested',
   PENALTY_ASSESSMENT_CTA_CLICKED: 'penalty_assessment_cta_clicked',
+
+  // Newsletter
+  NEWSLETTER_SIGNUP_REQUESTED: 'newsletter_signup_requested',
 } as const;
 
 export type AnalyticsEventName = typeof ANALYTICS_EVENTS[keyof typeof ANALYTICS_EVENTS];

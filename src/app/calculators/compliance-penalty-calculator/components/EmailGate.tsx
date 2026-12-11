@@ -11,6 +11,7 @@ import { toConsentPayload } from '@/lib/assessments/contact-details'
 import type { BusinessInput, PenaltyExposureResult } from '@/lib/calculators/penalty-exposure/types'
 import { generatePenaltyPDF } from '@/lib/calculators/penalty-exposure/pdf-generator'
 import { getAcquisition } from '@/lib/analytics/entry-source'
+import { requestNewsletterSignup } from '@/lib/newsletter/client'
 
 interface Props {
   input: BusinessInput
@@ -39,6 +40,8 @@ export function EmailGate({ input, result }: Props) {
       return
     }
     setConsentError('')
+    // The marketing box is the newsletter opt-in (double opt-in by email).
+    if (consent.marketing) void requestNewsletterSignup(email.trim(), 'penalty_calculator')
 
     setStatus('loading')
     setErrorMsg('')

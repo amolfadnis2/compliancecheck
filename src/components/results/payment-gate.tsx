@@ -10,6 +10,7 @@ import { trackGoogleAdsPurchase } from '@/lib/analytics/google-ads'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { getSampleReportPath } from '@/lib/pdf/sample-report-paths'
 import { normalizeIndianMobile } from '@/lib/identity/phone'
+import { requestNewsletterSignup } from '@/lib/newsletter/client'
 import { ConsentFields, type ConsentFieldsValue } from '@/components/identity/ConsentCheckboxes'
 import { toConsentPayload } from '@/lib/assessments/contact-details'
 
@@ -135,6 +136,9 @@ export function PaymentGate({
       setConsentError('Please agree to the Terms and Privacy Policy to continue')
       return false
     }
+    // The marketing box is the newsletter opt-in. Independent of the payment
+    // outcome; the server emails a confirmation link and ignores repeats.
+    if (needsConsent && consent.marketing) void requestNewsletterSignup(email.trim(), 'checkout')
     return true
   }
 
