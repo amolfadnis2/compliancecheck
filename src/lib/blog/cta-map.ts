@@ -159,6 +159,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'employee-records-what-to-keep-and-for-how-long': { assessment: SH, cluster: 'business-compliance' },
   'employee-vs-consultant-vs-contractor-how-india-draws-the-line': { assessment: SH, cluster: 'business-compliance' },
   'employee-vs-contractor-misclassification-the-real-exposure': { assessment: SH, cluster: 'business-compliance' },
+  'employee-transport-compliance-checklist-under-the-labour-codes': {
+    assessment: LC,
+    cluster: 'labour-codes',
+    hook: {
+      question: 'Running night shifts? Check your consent, working hours, overtime and the rest of the Labour Code rules in one go.',
+      action: 'Run the free Labour Code check',
+    },
+  },
   'employees-compensation-policy-when-its-legally-required': { assessment: SH, cluster: 'business-compliance' },
   'epf-scheme-2026-what-actually-changed-for-employers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
   'epf-vs-esic-what-each-one-actually-covers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
@@ -273,7 +281,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'tds-tcs-rate-chart-and-due-dates': { assessment: SH, cluster: 'business-compliance' },
   'technicians-contract-labour-and-pf-at-dealerships': { assessment: AUTO, cluster: 'auto-dealers' },
   'the-13-november-2026-consent-manager-deadline-what-every-business-must-do': { assessment: DPDP, cluster: 'dpdp' },
-  'the-2027-master-compliance-calendar-all-laws-one-page': { assessment: SH, cluster: 'business-compliance' },
+  'the-2027-master-compliance-calendar-all-laws-one-page': {
+    assessment: SW,
+    cluster: 'business-compliance',
+    hook: {
+      question: "Which of these deadlines apply to you? Check your state's Professional Tax, LWF and Shops Act obligations in one go.",
+      action: 'Check your state compliance',
+    },
+  },
   'the-50-wages-rule-how-the-code-on-wages-rewrites-your-salary-structure': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'ctc' },
   'the-auto-dealership-compliance-checklist-labour-cmvr-misp-dpdp-fire': { assessment: AUTO, cluster: 'auto-dealers' },
   'the-complete-compliance-checklist-for-agritech-and-food-processing': { assessment: FOOD, cluster: 'food-business' },
