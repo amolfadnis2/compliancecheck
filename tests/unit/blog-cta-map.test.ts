@@ -22,6 +22,18 @@ describe('BLOG_CTA_MAP', () => {
     expect(Object.keys(BLOG_CTA_MAP).filter((s) => !slugs.has(s))).toEqual([])
   })
 
+  it('post-specific hooks are short, filled in and carry no arrow (the component adds it)', () => {
+    const hooked = Object.entries(BLOG_CTA_MAP).filter(([, e]) => e.hook)
+    expect(hooked.length).toBeGreaterThan(0)
+    for (const [slug, { hook }] of hooked) {
+      expect(hook!.question.trim().length, slug).toBeGreaterThan(20)
+      expect(hook!.question.length, slug).toBeLessThanOrEqual(160)
+      expect(hook!.action.trim().length, slug).toBeGreaterThan(5)
+      expect(hook!.action.length, slug).toBeLessThanOrEqual(40)
+      expect(hook!.action, slug).not.toMatch(/→|->/)
+    }
+  })
+
   it('only uses real assessments and clusters', () => {
     const types = new Set(ASSESSMENT_META.map((m) => m.type))
     const clusters = new Set(CLUSTER_HUBS.map((c) => c.key))
