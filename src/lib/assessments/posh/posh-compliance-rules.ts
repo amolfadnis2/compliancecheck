@@ -36,7 +36,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_001',
     requirement: 'Constitute Internal Complaints Committee (ICC) with All Required Members',
     governmentRef: 'POSH Act 2013, Section 4(2)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate (mandatory for organizations with 10+ employees)',
     penalty: 'Rs. 50,000 (first offense); Rs. 1,00,000 (repeat offense); License cancellation (continued non-compliance). Judicial awards up to Rs. 1.68 crore (ISG Novasoft case).',
     actionIfNonCompliant: [
@@ -54,7 +54,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_002',
     requirement: 'Appoint Senior Woman Employee as Presiding Officer',
     governmentRef: 'POSH Act 2013, Section 4(2)(a)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of ICC constitution (immediate)',
     penalty: 'ICC may be deemed improperly constituted; Rs. 50,000+ penalty under Section 26',
     actionIfNonCompliant: [
@@ -71,7 +71,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_003',
     requirement: 'Appoint Qualified External Member to ICC',
     governmentRef: 'POSH Act 2013, Section 4(2)(c); POSH Rules 2013, Rule 4',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of ICC constitution (immediate for 10+ employees)',
     penalty: 'ICC may be invalidated entirely (Ruchika Singh v. Air France precedent); Rs. 50,000+ penalty',
     actionIfNonCompliant: [
@@ -90,7 +90,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_004',
     requirement: 'Maintain at Least 50% Women Composition in ICC',
     governmentRef: 'POSH Act 2013, Section 4(2) Proviso',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate and ongoing',
     penalty: 'ICC may be deemed improperly constituted; Section 26 penalties applicable',
     actionIfNonCompliant: [
@@ -106,7 +106,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_005',
     requirement: 'Reconstitute ICC Within 3-Year Maximum Tenure',
     governmentRef: 'POSH Act 2013, Section 4(3)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Every 3 years from constitution date',
     penalty: 'Expired ICC = No valid ICC; Section 26 penalties for operating without ICC',
     actionIfNonCompliant: [
@@ -123,7 +123,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_006',
     requirement: 'Issue Written Nomination Orders for All ICC Members',
     governmentRef: 'POSH Act 2013, Section 4; POSH Rules 2013, Rule 4',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At time of ICC constitution',
     penalty: 'Informal appointments may not constitute valid ICC; Section 26 penalties if ICC deemed invalid',
     actionIfNonCompliant: [
@@ -140,7 +140,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_007',
     requirement: 'Pay External Member Fees and Travel Reimbursement',
     governmentRef: 'POSH Rules 2013, Rule 6',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing (as services rendered)',
     penalty: 'External member may disengage; potential Section 26 penalty if ICC becomes non-functional',
     actionIfNonCompliant: [
@@ -157,7 +157,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_008',
     requirement: 'Constitute Separate ICCs at Each Location with 10+ Employees',
     governmentRef: 'POSH Act 2013, Section 4(1) Proviso',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate for all qualifying locations',
     penalty: 'Centralized ICC model is explicitly non-compliant; Section 26 penalties per non-covered location',
     actionIfNonCompliant: [
@@ -175,7 +175,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_009',
     requirement: 'Document ICC Member Qualifications and Selection Criteria',
     governmentRef: 'POSH Act 2013, Section 4(2); POSH Rules 2013, Rule 4',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At time of ICC constitution',
     penalty: 'ICC may be challenged in legal proceedings; Ruchika Singh precedent shows qualification scrutiny',
     actionIfNonCompliant: [
@@ -191,7 +191,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_010',
     requirement: 'Establish ICC Member Replacement and Succession Process',
     governmentRef: 'POSH Act 2013, Section 4',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before any vacancy arises',
     penalty: 'ICC may become non-functional during vacancy; complaints may be delayed or mishandled',
     actionIfNonCompliant: [
@@ -215,7 +215,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_001',
     requirement: 'Maintain Comprehensive Written POSH Policy',
     governmentRef: 'POSH Act 2013, Section 19(a)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before commencing operations (immediate if not existing)',
     penalty: 'Rs. 50,000+ for Section 19 violation; employer liability in harassment incidents',
     actionIfNonCompliant: [
@@ -233,7 +233,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_002',
     requirement: 'Define All Five Types of Sexual Harassment per Section 3',
     governmentRef: 'POSH Act 2013, Section 3(2)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of policy creation',
     penalty: 'Incomplete policy may not meet Section 19 requirements; Rs. 50,000+ penalty',
     actionIfNonCompliant: [
@@ -251,7 +251,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_003',
     requirement: 'Communicate POSH Policy to All Employees with Acknowledgment',
     governmentRef: 'POSH Act 2013, Section 19(c)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Upon joining (new employees) and annually (all employees)',
     penalty: 'Rs. 50,000+ for Section 19 violation; employees may claim ignorance',
     actionIfNonCompliant: [
@@ -268,7 +268,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_004',
     requirement: 'Ensure POSH Policy is Easily Accessible to All Employees',
     governmentRef: 'POSH Act 2013, Section 19',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing',
     penalty: 'Section 19 violation; employees may claim difficulty in accessing complaint mechanism',
     actionIfNonCompliant: [
@@ -284,7 +284,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_005',
     requirement: 'Review and Update POSH Policy Periodically',
     governmentRef: 'Best Practice; POSH Act 2013, Section 19',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At least every 2 years',
     penalty: 'Outdated policy may not cover modern scenarios; potential liability',
     actionIfNonCompliant: [
@@ -301,7 +301,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_006',
     requirement: 'Include Sexual Harassment as Misconduct in Service Rules',
     governmentRef: 'POSH Act 2013, Section 19(j)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Mandatory requirement under Section 19(j)',
     penalty: 'Disciplinary action may not be enforceable without this; Section 19 violation',
     actionIfNonCompliant: [
@@ -318,7 +318,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_007',
     requirement: 'Cover Third-Party Harassment in POSH Policy',
     governmentRef: 'POSH Act 2013, Section 19(a)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of comprehensive policy',
     penalty: 'Employer liable for failing to provide safe environment from third parties',
     actionIfNonCompliant: [
@@ -335,7 +335,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_008',
     requirement: 'Address Virtual/Remote Workplace Harassment in Policy',
     governmentRef: 'Sanjeev Mishra v. Bank of Baroda (Rajasthan HC, 2021)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate (especially for remote/hybrid workplaces)',
     penalty: 'May not cover modern harassment scenarios; employer liability',
     actionIfNonCompliant: [
@@ -360,7 +360,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_001',
     requirement: 'Conduct Annual POSH Awareness Training for All Employees',
     governmentRef: 'POSH Act 2013, Section 19(c)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Annual (ongoing requirement)',
     penalty: 'Rs. 50,000+ for Section 19(c) violation; Training without records = no compliance evidence',
     actionIfNonCompliant: [
@@ -377,7 +377,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_002',
     requirement: 'Provide Specialized Training for ICC Members',
     governmentRef: 'POSH Act 2013, Section 19(c)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Upon ICC constitution and periodically thereafter',
     penalty: 'Improperly conducted inquiries may be set aside on appeal; Section 19(c) violation',
     actionIfNonCompliant: [
@@ -394,7 +394,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_003',
     requirement: 'Include POSH Awareness in New Joiner Induction',
     governmentRef: 'POSH Act 2013, Section 19(c)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'During onboarding (within first week)',
     penalty: 'New employees may be unaware of policy and complaint mechanism',
     actionIfNonCompliant: [
@@ -411,7 +411,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_004',
     requirement: 'Maintain Training Attendance Records and Documentation',
     governmentRef: 'Best Practice; Section 19(c) compliance evidence',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At each training session',
     penalty: 'Training without records = no compliance evidence in legal proceedings',
     actionIfNonCompliant: [
@@ -428,7 +428,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_005',
     requirement: 'Include Virtual/Remote Harassment Scenarios in Training',
     governmentRef: 'Sanjeev Mishra v. Bank of Baroda (Rajasthan HC, 2021)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate for organizations with remote workers',
     penalty: 'Employees may not recognize virtual harassment as covered; incidents may go unreported',
     actionIfNonCompliant: [
@@ -446,7 +446,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_006',
     requirement: 'Include Contract Workers, Interns, and Trainees in Training',
     governmentRef: 'POSH Act 2013, Section 2(f)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'During their onboarding',
     penalty: 'These workers are covered under POSH; excluding them violates Section 19(c)',
     actionIfNonCompliant: [
@@ -464,7 +464,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_007',
     requirement: 'Cover Complaint Process and Timelines in Training',
     governmentRef: 'POSH Act 2013, Sections 9-18',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of regular training',
     penalty: 'Employees may miss filing deadlines or not understand their rights',
     actionIfNonCompliant: [
@@ -481,7 +481,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_008',
     requirement: 'Provide Industry-Specific Training for Third-Party Harassment',
     governmentRef: 'POSH Act 2013, Section 19(a)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of training for customer-facing roles',
     penalty: 'Employees may not recognize third-party harassment as covered; incidents unreported',
     actionIfNonCompliant: [
@@ -506,7 +506,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_DSP_001',
     requirement: 'Display Penal Consequences at Conspicuous Workplace Locations',
     governmentRef: 'POSH Act 2013, Section 19(b)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate and ongoing',
     penalty: 'Rs. 50,000+ for Section 19(b) violation',
     actionIfNonCompliant: [
@@ -523,7 +523,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_DSP_002',
     requirement: 'Display ICC Constitution Order with Member Details',
     governmentRef: 'POSH Act 2013, Section 19(b)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate upon ICC constitution',
     penalty: 'Rs. 50,000+ for Section 19(b) violation; employees may not know how to reach ICC',
     actionIfNonCompliant: [
@@ -540,7 +540,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_DSP_003',
     requirement: 'Display Information in Languages Understood by Employees',
     governmentRef: 'POSH Act 2013, Section 19(b)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of display implementation',
     penalty: 'Section 19(b) non-compliance if employees cannot understand displays',
     actionIfNonCompliant: [
@@ -556,7 +556,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_DSP_004',
     requirement: 'Make ICC Details Available on Company Intranet/Website',
     governmentRef: 'POSH Act 2013, Section 19',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing',
     penalty: 'Remote workers may not have access to physical displays',
     actionIfNonCompliant: [
@@ -574,7 +574,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_DSP_005',
     requirement: 'Provide Multiple Complaint Filing Channels',
     governmentRef: 'POSH Act 2013, Section 9',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of complaint mechanism setup',
     penalty: 'Single channel may be inaccessible; complaints may be deterred',
     actionIfNonCompliant: [
@@ -598,7 +598,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_RPT_001',
     requirement: 'Submit Annual Report to District Officer',
     governmentRef: 'POSH Act 2013, Section 21',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'January 31 each year (for previous calendar year)',
     penalty: 'Rs. 50,000+ for non-filing; NIL reports also mandatory',
     actionIfNonCompliant: [
@@ -615,7 +615,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_RPT_002',
     requirement: 'Include All Required Information in Annual Report',
     governmentRef: 'POSH Act 2013, Section 21',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'With annual report submission',
     penalty: 'Incomplete report may not satisfy Section 21 requirements',
     actionIfNonCompliant: [
@@ -650,7 +650,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_RPT_004',
     requirement: 'Submit Periodic ICC Reports to Management/Employer',
     governmentRef: 'POSH Act 2013, Section 21; Best Practice',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Quarterly or annual (as per organization practice)',
     penalty: 'Management may be unaware of compliance status and risks',
     actionIfNonCompliant: [
@@ -666,7 +666,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_RPT_005',
     requirement: 'Establish Board-Level or Senior Management Monitoring',
     governmentRef: 'Aureliano Fernandes v. State of Goa (SC, 2023)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing',
     penalty: 'Supreme Court emphasized organizational accountability; significant liability without oversight',
     actionIfNonCompliant: [
@@ -702,7 +702,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_RPT_007',
     requirement: 'Retain ICC Records and Inquiry Documents',
     governmentRef: 'Best Practice; Limitation Act considerations',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Minimum 7 years retention',
     penalty: 'Inability to defend employer actions in subsequent legal proceedings',
     actionIfNonCompliant: [
@@ -726,7 +726,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_001',
     requirement: 'Establish Clear Complaint Filing Mechanism',
     governmentRef: 'POSH Act 2013, Section 9',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before receiving any complaint',
     penalty: 'Complaints may be mishandled or delayed; Section 19 violation',
     actionIfNonCompliant: [
@@ -744,7 +744,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_002',
     requirement: 'Establish Confidentiality Protocols for Complaints',
     governmentRef: 'POSH Act 2013, Section 16; POSH Rules 2013, Rule 12',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before receiving any complaint',
     penalty: 'Rs. 5,000 per breach of confidentiality under Section 17',
     actionIfNonCompliant: [
@@ -762,7 +762,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_003',
     requirement: 'Track 90-Day Inquiry Completion Timeline',
     governmentRef: 'POSH Act 2013, Section 11(4)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: '90 days from complaint receipt',
     penalty: 'Cases pending beyond 90 days must be reported; delay may be challenged',
     actionIfNonCompliant: [
@@ -779,7 +779,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_004',
     requirement: 'Communicate Appeal Mechanism to Employees',
     governmentRef: 'POSH Act 2013, Section 18',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of complaint mechanism communication',
     penalty: 'Employees may not know their appeal rights; potential legal challenge',
     actionIfNonCompliant: [
@@ -795,7 +795,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_005',
     requirement: 'Document and Enable Interim Relief Options',
     governmentRef: 'POSH Act 2013, Section 12',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before receiving complaints',
     penalty: 'Complainant safety may be compromised during inquiry',
     actionIfNonCompliant: [
@@ -813,7 +813,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_006',
     requirement: 'Establish Anti-Retaliation Protection',
     governmentRef: 'POSH Act 2013, Section 19(f)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of comprehensive POSH framework',
     penalty: 'Complaints may be deterred; employer liability for victimization',
     actionIfNonCompliant: [
@@ -830,7 +830,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_007',
     requirement: 'Assist with Filing Police Complaints (FIR) When Requested',
     governmentRef: 'POSH Act 2013, Section 19(g)',
-    officialLink: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'When aggrieved woman requests',
     penalty: 'Section 19 violation; woman\'s access to criminal justice impeded',
     actionIfNonCompliant: [
@@ -923,7 +923,7 @@ export function getComplianceRulesMap(): Record<string, POSHComplianceRule> {
 
 export const POSH_GOVERNMENT_PORTALS = [
   // Central
-  { name: 'WCD POSH Act', url: 'https://wcd.nic.in/act/sexual-harassment-women-workplace-prevention-prohibition-and-redressal-act-2013', category: 'Central' },
+  { name: 'WCD POSH Act', url: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf', category: 'Central' },
   { name: 'SHe-Box Online Complaints', url: 'https://shebox.wcd.gov.in', category: 'Central' },
   { name: 'Ministry of Labour', url: 'https://labour.gov.in', category: 'Central' },
   { name: 'Ministry of Corporate Affairs', url: 'https://www.mca.gov.in', category: 'Central' },

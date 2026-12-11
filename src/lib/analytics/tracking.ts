@@ -9,6 +9,7 @@ import {
   AssessmentStartedProps,
   AssessmentLandingViewProps,
   BlogCtaClickedProps,
+  AssessmentCrossLinkClickedProps,
   AssessmentProgressProps,
   AssessmentAbandonedProps,
   AssessmentCompletedProps,
@@ -131,6 +132,10 @@ export const trackAssessmentLandingView = (props: AssessmentLandingViewProps) =>
 
 export const trackBlogCtaClicked = (props: BlogCtaClickedProps) => {
   safeCapture(ANALYTICS_EVENTS.BLOG_CTA_CLICKED, props);
+};
+
+export const trackAssessmentCrossLinkClicked = (props: AssessmentCrossLinkClickedProps) => {
+  safeCapture(ANALYTICS_EVENTS.ASSESSMENT_CROSS_LINK_CLICKED, props);
 };
 
 export const trackAssessmentProgress = (props: AssessmentProgressProps) => {
@@ -387,6 +392,7 @@ export const analytics = {
   assessmentLandingView: trackAssessmentLandingView,
   assessmentStarted: trackAssessmentStarted,
   blogCtaClicked: trackBlogCtaClicked,
+  assessmentCrossLinkClicked: trackAssessmentCrossLinkClicked,
   assessmentProgress: trackAssessmentProgress,
   assessmentAbandoned: trackAssessmentAbandoned,
   assessmentCompleted: trackAssessmentCompleted,

@@ -74,6 +74,13 @@ export interface BlogCtaClickedProps {
   variant: 'top' | 'inline' | 'end';
 }
 
+/** A link on one assessment's landing page that offers a shorter assessment instead. */
+export interface AssessmentCrossLinkClickedProps {
+  from_type: AssessmentType;
+  to_type: AssessmentType;
+  placement: 'landing_hero';
+}
+
 export interface AssessmentProgressProps {
   assessment_type: AssessmentType;
   completion_percentage: number;
@@ -317,6 +324,7 @@ export const ANALYTICS_EVENTS = {
   ASSESSMENT_LANDING_VIEW: 'assessment_landing_view',
   ASSESSMENT_STARTED: 'assessment_started',
   BLOG_CTA_CLICKED: 'blog_cta_clicked',
+  ASSESSMENT_CROSS_LINK_CLICKED: 'assessment_cross_link_clicked',
   ASSESSMENT_PROGRESS: 'assessment_progress',
   ASSESSMENT_ABANDONED: 'assessment_abandoned',
   ASSESSMENT_COMPLETED: 'assessment_completed',
