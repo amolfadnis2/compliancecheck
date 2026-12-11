@@ -12,17 +12,53 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Thinking Framework
 
-These principles govern how to approach every task in this project:
+These principles govern how to approach every task in this project. They bias toward caution over speed; for trivial tasks, use judgment.
 
-1. **Ask, don't assume.** If something is unclear, ask before writing a single line. Never make silent assumptions about intent, architecture, or requirements.
+### A. Think Before Coding — don't assume, don't hide confusion, surface tradeoffs
 
-2. **Simplest solution first.** Always implement the simplest thing that could work. Do not add abstractions or flexibility that weren't explicitly requested.
+- **Ask, don't assume.** If something is unclear, ask before writing a single line. Never make silent assumptions about intent, architecture, or requirements.
+- State your assumptions explicitly before implementing.
+- If multiple interpretations exist, present them — don't pick one silently.
+- If something is unclear, stop. Name what's confusing. Ask.
+- **Flag uncertainty explicitly.** If you are not confident about an approach or technical detail, say so before proceeding. Confidence without certainty causes more damage than admitting a gap.
+- **Suggest better approaches.** Always be open to — and proactively surface — ideas that are cleaner, more durable, or have longer-lasting impact than a tactical fix. If a simpler approach exists, say so; push back when warranted.
 
-3. **Don't touch unrelated code.** If a file or function is not directly part of the current task, do not modify it, even if you think it could be improved.
+### B. Simplicity First — minimum code that solves the problem, nothing speculative
 
-4. **Flag uncertainty explicitly.** If you are not confident about an approach or technical detail, say so before proceeding. Confidence without certainty causes more damage than admitting a gap.
+- **Simplest solution first.** Always implement the simplest thing that could work. Do not add abstractions or flexibility that weren't explicitly requested.
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios. (This does not relax the required handling in this file — e.g. §11 Database Persistence try/catch, `captureServerException`, local fallback IDs.)
+- If you write 200 lines and it could be 50, rewrite it.
+- Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
-5. **Suggest better approaches.** Always be open to — and proactively surface — ideas that are cleaner, more durable, or have longer-lasting impact than a tactical fix.
+### C. Surgical Changes — touch only what you must, clean up only your own mess
+
+- **Don't touch unrelated code.** If a file or function is not directly part of the current task, do not modify it, even if you think it could be improved.
+- Don't "improve" adjacent code, comments, or formatting. Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it — don't delete it. (When deletion *is* the task, follow §12 Dead Code Policy.)
+- When your changes create orphans, remove the imports / variables / functions that **your** changes made unused. Don't remove pre-existing dead code unless asked.
+- The test: every changed line should trace directly to the user's request.
+
+### D. Goal-Driven Execution — define success criteria, loop until verified
+
+Turn tasks into verifiable goals:
+- "Add validation" → write tests for invalid inputs, then make them pass.
+- "Fix the bug" → write a test that reproduces it, then make it pass.
+- "Refactor X" → ensure tests pass before and after.
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently; weak ones ("make it work") need constant clarification. In this project, "verified" always includes the §2 gate (`npm run lint` + `npm run build`) and the relevant `npx vitest` tests.
+
+**These principles are working if:** diffs contain fewer unnecessary changes, fewer rewrites are needed due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
 ---
 
