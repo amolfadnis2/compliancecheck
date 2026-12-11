@@ -10,14 +10,14 @@ import { LandingPricingCard } from '@/components/site/LandingPricingCard'
 
 export const metadata: Metadata = {
   title: 'Statutory Compliance Check: PF, ESI, PT, Gratuity, Bonus',
-  description: 'Quick 10-minute assessment for PF, ESI, Professional Tax, Gratuity & Bonus compliance. Get instant compliance score and action items. Full report ₹499.',
+  description: '12 yes/no questions, about 5 minutes: PF, ESI, Professional Tax, Gratuity & Bonus compliance. Instant free score and action items. Full report ₹499.',
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/statutory-health-check',
   },
   openGraph: {
     ...DEFAULT_OPEN_GRAPH,
     title: 'Statutory Health Check | ComplianceCheck',
-    description: 'Quick 10-minute compliance assessment for Indian SMEs. Check PF, ESI, PT, Gratuity & Bonus status instantly.',
+    description: '5-minute compliance check for Indian SMEs: 12 yes/no questions on PF, ESI, PT, Gratuity & Bonus.',
     type: 'website',
     url: 'https://compliancecheck.co.in/assessments/landing/statutory-health-check',
     siteName: 'ComplianceCheck',
@@ -67,7 +67,7 @@ export default function StatutoryHealthCheckPage() {
               </div>
               <h1 className={styles.heroTitle}>Statutory Compliance Health Check</h1>
               <p className={styles.heroSubtitle}>
-                Quick 10-minute assessment to check your PF, ESI, Professional Tax, Gratuity, and Bonus compliance status. Get instant scores and actionable remediation steps.
+                12 yes/no questions, about 5 minutes, to check your PF, ESI, Professional Tax, Gratuity, and Bonus compliance status. Get instant scores and actionable remediation steps.
               </p>
               <ul className={styles.heroFeatures}>
                 {[
@@ -120,7 +120,7 @@ export default function StatutoryHealthCheckPage() {
         <div className={styles.container}>
           <div className={styles.statsGrid}>
             <div className={styles.statItem}><h3>12</h3><p>Questions</p></div>
-            <div className={styles.statItem}><h3>10 min</h3><p>To Complete</p></div>
+            <div className={styles.statItem}><h3>~5 min</h3><p>To Complete</p></div>
             <div className={styles.statItem}><h3>5</h3><p>Compliance Areas</p></div>
             <div className={styles.statItem}><h3>₹499</h3><p>Full Report</p></div>
           </div>
@@ -234,7 +234,7 @@ export default function StatutoryHealthCheckPage() {
       <section className={styles.finalCta}>
         <div className={styles.container}>
           <h2>Ready to Check Your Compliance Status?</h2>
-          <p>Takes only 10 minutes. Your score and top gaps are free; pay only to unlock the full report.</p>
+          <p>12 yes/no questions, about 5 minutes. Your score and top gaps are free; pay only to unlock the full report.</p>
           <Link href="/assessment/statutory-health" className={styles.btnWhite}>Start — Free Summary →</Link>
         </div>
       </section>
