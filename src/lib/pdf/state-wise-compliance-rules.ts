@@ -423,7 +423,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     category: 'Prevention of Sexual Harassment',
     requirement: 'Internal Complaints Committee (ICC) Constitution',
     governmentRef: 'POSH Act, 2013 - Section 4 | POSH Rules, 2013 - Rule 4',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Within 30 days of establishment having 10+ employees',
     penalty: 'First offense: Rs.50,000 fine | Repeat offense: Fine doubles + license cancellation',
     actionIfNonCompliant: [
@@ -443,7 +443,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     category: 'Prevention of Sexual Harassment',
     requirement: 'Annual POSH Awareness Training',
     governmentRef: 'POSH Act, 2013 - Section 19(c) | POSH Rules, 2013',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Annual training for all employees; induction training for new joiners',
     penalty: 'Included in overall POSH compliance penalties; evidence of negligence in complaints',
     actionIfNonCompliant: [

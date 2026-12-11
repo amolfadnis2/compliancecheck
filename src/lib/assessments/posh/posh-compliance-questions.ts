@@ -1159,7 +1159,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_001',
     requirement: 'Constitute Internal Complaints Committee',
     governmentRef: 'POSH Act 2013, Section 4',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate (mandatory for 10+ employees)',
     penalty: 'Rs.50,000 (first offense), Rs.1,00,000 (repeat), License cancellation (continued)',
     actionIfNonCompliant: [
@@ -1175,7 +1175,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_ICC_003',
     requirement: 'Appoint Qualified External Member',
     governmentRef: 'POSH Act 2013, Section 4(2)(c); Rule 4',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of ICC constitution',
     penalty: 'ICC may be invalidated (Ruchika Singh v. Air France precedent)',
     actionIfNonCompliant: [
@@ -1191,7 +1191,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_001',
     requirement: 'Written POSH Policy',
     governmentRef: 'POSH Act 2013, Section 19',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before commencing operations',
     penalty: 'Rs.50,000+ for Section 19 violation',
     actionIfNonCompliant: [
@@ -1207,7 +1207,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_POL_006',
     requirement: 'Sexual Harassment as Misconduct in Service Rules',
     governmentRef: 'POSH Act 2013, Section 19(j)',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Mandatory requirement',
     penalty: 'Disciplinary action may not be enforceable without this',
     actionIfNonCompliant: [
@@ -1222,7 +1222,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_TRN_001',
     requirement: 'Annual Employee Awareness Training',
     governmentRef: 'POSH Act 2013, Section 19(c)',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Annual (ongoing)',
     penalty: 'Rs.50,000+ for Section 19 violation; Conducted training without records = no evidence',
     actionIfNonCompliant: [
@@ -1238,7 +1238,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_DSP_001',
     requirement: 'Display Penal Consequences at Workplace',
     governmentRef: 'POSH Act 2013, Section 19(b)',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate and ongoing',
     penalty: 'Rs.50,000+ for Section 19 violation',
     actionIfNonCompliant: [
@@ -1254,7 +1254,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_RPT_001',
     requirement: 'Annual Report to District Officer',
     governmentRef: 'POSH Act 2013, Section 21',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'January 31 each year (for previous calendar year)',
     penalty: 'Rs.50,000+ for non-filing',
     actionIfNonCompliant: [
@@ -1270,7 +1270,7 @@ export const POSH_COMPLIANCE_RULES: POSHComplianceRule[] = [
     questionId: 'POSH_CMP_002',
     requirement: 'Confidentiality Protocols',
     governmentRef: 'POSH Act 2013, Section 16; Rule 12',
-    officialLink: 'https://www.indiacode.nic.in/handle/123456789/2104',
+    officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before receiving any complaint',
     penalty: 'Rs.5,000 per breach of confidentiality',
     actionIfNonCompliant: [
