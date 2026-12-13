@@ -14,6 +14,7 @@ export function YesNoButtons({ onYes, onNo, selectedAnswer, disabled = false }: 
   return (
     <div className="flex gap-3">
       <Button
+        type="button"
         onClick={onYes}
         disabled={disabled}
         aria-pressed={selectedAnswer === 'yes'}
@@ -28,6 +29,7 @@ export function YesNoButtons({ onYes, onNo, selectedAnswer, disabled = false }: 
         Yes
       </Button>
       <Button
+        type="button"
         onClick={onNo}
         disabled={disabled}
         aria-pressed={selectedAnswer === 'no'}

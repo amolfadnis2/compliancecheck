@@ -536,6 +536,7 @@ export async function POST(request: NextRequest) {
       'food_business': 'Restaurant & Food Business Compliance',
       'posh': 'POSH Act 2013 Compliance Assessment',
       'auto_dealer': 'Auto Dealership Compliance Assessment',
+      'gst_compliance': 'GST Compliance Health Check',
     }
     const reportLabel = reportTypeLabels[resolvedAssessmentType] || 'Compliance Assessment'
 
@@ -547,6 +548,7 @@ export async function POST(request: NextRequest) {
       'food_business': 'Food-Business-Compliance',
       'posh': 'POSH-Compliance-Assessment',
       'auto_dealer': 'Auto-Dealer-Compliance',
+      'gst_compliance': 'GST-Compliance-Health-Check',
     }
     const filenamePrefix = filenamePrefixes[resolvedAssessmentType] || 'ComplianceCheck-Report'
 

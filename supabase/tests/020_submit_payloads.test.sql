@@ -22,6 +22,9 @@ INSERT INTO public.assessments (user_id, company_id, payment_id, assessment_type
 INSERT INTO public.assessments (user_id, assessment_type, status, responses, overall_score, category_scores, action_items, completed_at)
   VALUES ('44444444-4444-4444-4444-444444444444', 'state_wise_compliance', 'completed', '{}', 0, '{}', '[]', now());
 INSERT INTO public.assessments (user_id, assessment_type, status, responses) VALUES ('44444444-4444-4444-4444-444444444444', 'food_business', 'completed', '{}');
+-- gst-compliance-submit (20261213000000)
+INSERT INTO public.assessments (user_id, company_id, payment_id, assessment_type, status, responses, overall_score, category_scores, action_items, started_at, completed_at)
+  VALUES ('44444444-4444-4444-4444-444444444444', NULL, NULL, 'gst_compliance', 'completed', '{"userDetails":{"gstRegistered":"yes"},"answers":{"reg_1":"no"}}', 0, '{"reg":0}', '[]', now(), now());
 INSERT INTO public.assessments (user_id, assessment_type, status, responses) VALUES ('44444444-4444-4444-4444-444444444444', 'gratuity_calculator', 'completed', '{}');
 
 -- auto-dealer/start: the row exists before the contact step (20261206000000)

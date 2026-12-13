@@ -139,6 +139,30 @@ export const ASSESSMENT_META: AssessmentMeta[] = [
       },
     ],
   },
+  {
+    type: ASSESSMENT_TYPES.GST_COMPLIANCE,
+    landingSlug: 'gst-compliance-health-check',
+    assessmentRoute: 'gst-compliance',
+    blurb:
+      'A self-serve GST compliance health check for Indian businesses covering registration, invoicing, e-invoice and e-way bill, ITC and IMS reconciliation, RCM, return filing, annual returns and notices.',
+    faqs: [
+      {
+        question: 'What does the GST Compliance Health Check cover?',
+        answer:
+          'Seven areas: registration and scheme choice, invoicing with e-invoice and e-way bill, input tax credit and GSTR-2B / IMS reconciliation, reverse charge, return-filing discipline (including the GSTR-3B lock and the three-year time-bar), the GSTR-9 / 9C annual return, and records and notices.',
+      },
+      {
+        question: 'Do I need my GST portal login to take it?',
+        answer:
+          'No. It is a guided questionnaire about how your GST process works. It does not pull data from the GST portal and never asks for your GSTIN password or an OTP.',
+      },
+      {
+        question: 'Does it replace my CA?',
+        answer:
+          'No. It shows where your GST process is exposed and what to fix first, as a report you can hand to your CA or accountant.',
+      },
+    ],
+  },
 ]
 
 export function getAssessmentMeta(type: AssessmentType): AssessmentMeta {

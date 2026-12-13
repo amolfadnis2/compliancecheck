@@ -372,7 +372,7 @@ export const ANALYTICS_EVENTS = {
   BRANDED_REPORT_GENERATED: 'branded_report_generated',
   BRANDED_REPORT_EMAILED: 'branded_report_emailed',
 
-  // Contact step (end of the 7 paid assessments)
+  // Contact step (end of the 8 paid assessments)
   CONTACT_STEP_VIEWED: 'contact_step_viewed',
   CONTACT_STEP_SUBMITTED: 'contact_step_submitted',
   CONTACT_STEP_ABANDONED: 'contact_step_abandoned',

@@ -31,6 +31,10 @@ const GATE_CONFIG: Record<string, GateConfig> = {
     source: 'food_business_assessment',
     reason: 'Email me my Food Business Compliance report so I can refer back to it',
   },
+  gst_compliance: {
+    source: 'gst_compliance_assessment',
+    reason: 'Email me my GST Compliance Health Check report so I can refer back to it',
+  },
   posh: {
     source: 'posh_assessment',
     reason: 'Email me my POSH Compliance report so I can refer back to it',

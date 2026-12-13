@@ -25,6 +25,7 @@ const LANDING: [AssessmentType, string][] = [
   [ASSESSMENT_TYPES.FOOD_BUSINESS, 'restaurant-food-business'],
   [ASSESSMENT_TYPES.POSH, 'posh-act-compliance'],
   [ASSESSMENT_TYPES.AUTO_DEALER, 'auto-dealer-compliance'],
+  [ASSESSMENT_TYPES.GST_COMPLIANCE, 'gst-compliance-health-check'],
 ]
 
 test.describe('paywall — public', () => {
@@ -46,7 +47,7 @@ test.describe('paywall — public', () => {
     await expect(section.getByText(/early access/i)).toHaveCount(0)
   })
 
-  for (const slug of ['statutory-health', 'dpdp', 'posh', 'labour-code', 'state-wise-compliance', 'food-business']) {
+  for (const slug of ['statutory-health', 'dpdp', 'posh', 'labour-code', 'state-wise-compliance', 'food-business', 'gst-compliance']) {
     test(`sample report ${slug} is a PDF`, async ({ request }) => {
       const res = await request.get(`/api/sample-report/${slug}`)
       expect(res.status()).toBe(200)
@@ -54,7 +55,7 @@ test.describe('paywall — public', () => {
     })
   }
 
-  for (const path of ['/calculator/gratuity', '/calculator/pf', '/calculator/ctc', '/calculators/compliance-penalty-calculator']) {
+  for (const path of ['/calculator/gratuity', '/calculator/pf', '/calculator/ctc', '/calculators/compliance-penalty-calculator', '/calculator/gst', '/calculator/gst-registration', '/calculator/gst-late-fee']) {
     test(`free calculator ${path} has no paywall`, async ({ page }) => {
       await page.goto(path)
       await expect(page.getByText(/Pay ₹[\d,]+ & Unlock/)).toHaveCount(0)
@@ -68,6 +69,7 @@ test.describe('paywall — public', () => {
     ASSESSMENT_TYPES.DPDP,
     ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
     ASSESSMENT_TYPES.FOOD_BUSINESS,
+    ASSESSMENT_TYPES.GST_COMPLIANCE,
   ]) {
     test(`${type}: a local_ fallback id never shows a free report`, async ({ page }) => {
       await page.goto(`/results/local_${Date.now()}?type=${type}`)
@@ -137,6 +139,12 @@ async function submit(request: APIRequestContext, type: AssessmentType, p: Retur
       score: 33,
       consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
     }],
+    [ASSESSMENT_TYPES.GST_COMPLIANCE]: ['gst-compliance-submit', {
+      // Step 0 GST screening travels inside userDetails
+      userDetails: { ...d, contactName: d.fullName, contactEmail: d.email, gstRegistered: 'yes', gstTurnoverBand: '2cr_5cr', gstComposition: 'no', gstEcommerce: 'no', gstInterstateGoods: 'yes' },
+      responses: { reg_1: 'yes', inv_1: 'no', itc_1: 'yes', ret_1: 'no', rec_1: 'no' },
+      consent: { version: ASSESSMENT_CONSENT.version, required: true, deadlineReminders: false, marketing: false },
+    }],
   }
   const [route, body] = routes[type]
   const res = await request.post(`/api/assessment/${route}`, { data: body })
@@ -162,6 +170,7 @@ test.describe('paywall — paid flow (promo code)', () => {
     ASSESSMENT_TYPES.DPDP,
     ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
     ASSESSMENT_TYPES.FOOD_BUSINESS,
+    ASSESSMENT_TYPES.GST_COMPLIANCE,
   ]) {
     test(`${type}: summary → promo → full report → PDF`, async ({ page, request }) => {
       const p = person()

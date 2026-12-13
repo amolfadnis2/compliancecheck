@@ -21,7 +21,7 @@ function buildLlmsTxt(): string {
   lines.push('# ComplianceCheck')
   lines.push('')
   lines.push(
-    '> ComplianceCheck provides pay-as-you-go compliance assessments and free calculators for Indian small and medium businesses (SMEs). Answer a guided set of questions and get a free compliance summary instantly, with an optional paid full report citing the exact law and a prioritised action plan. Covers Labour Codes, the DPDP Act 2023, the POSH Act 2013, food-business licensing, state-wise statutory requirements, and auto-dealer compliance.',
+    '> ComplianceCheck provides pay-as-you-go compliance assessments and free calculators for Indian small and medium businesses (SMEs). Answer a guided set of questions and get a free compliance summary instantly, with an optional paid full report citing the exact law and a prioritised action plan. Covers Labour Codes, the DPDP Act 2023, the POSH Act 2013, GST compliance, food-business licensing, state-wise statutory requirements, and auto-dealer compliance.',
   )
   lines.push('')
   lines.push(
@@ -54,6 +54,9 @@ function buildLlmsTxt(): string {
   )
   lines.push(
     `- [PF, ESI & Professional Tax Calculator](${SITE_URL}/calculator/pf-esi-pt): Check whether EPF and ESI apply to your business and see the monthly employee and employer contribution and Professional Tax per employee, by state. Free, no login.`,
+    `- [GST Calculator](${SITE_URL}/calculator/gst): Add or remove GST at GST 2.0 rates (5%, 18%, 40%, plus 0.25% and 3%), with the CGST + SGST or IGST split.`,
+    `- [GST Registration & Composition Checker](${SITE_URL}/calculator/gst-registration): State-wise GST registration threshold, composition eligibility, e-invoice and GSTR-9 / 9C applicability.`,
+    `- [GST Late Fee & Interest Calculator](${SITE_URL}/calculator/gst-late-fee): Late fee for GSTR-3B, GSTR-1, GSTR-4 and GSTR-9 with turnover caps, 18% interest under Section 50 and the three-year time-bar check.`,
   )
   lines.push('')
 

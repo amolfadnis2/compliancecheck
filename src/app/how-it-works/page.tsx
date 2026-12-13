@@ -739,6 +739,36 @@ export default function HowItWorksPage() {
                 </CardContent>
               </Card>
             </Link>
+
+            {/* GST Compliance Health Check */}
+            <Link href="/assessments/landing/gst-compliance-health-check" className="group">
+              <Card className="h-full border-2 border-gray-200 hover:border-teal-500 hover:shadow-lg transition-all duration-200">
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="px-3 py-1 bg-teal-100 text-teal-700 text-xs font-semibold rounded-full">
+                      🧾 GST
+                    </span>
+                    <span className="text-lg font-bold text-gray-900">{fullPriceLabel(ASSESSMENT_TYPES.GST_COMPLIANCE)}</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-teal-700 transition-colors">
+                    GST Compliance Health Check
+                  </h3>
+                  <p className="text-gray-600 text-sm mb-4">
+                    A guided check of your GST process: registration, invoicing and e-invoice, input tax credit and IMS,
+                    reverse charge, return filing, the annual return and notices. No portal login needed.
+                  </p>
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">ITC &amp; IMS</span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">GSTR-1 / 3B</span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">E-invoice</span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">Notices</span>
+                  </div>
+                  <div className="flex items-center text-teal-600 text-sm font-medium">
+                    Learn more <ArrowRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
 
           <div className="text-center mt-10">

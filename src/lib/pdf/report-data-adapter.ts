@@ -32,6 +32,8 @@ import { LABOUR_CODE_QUESTIONS, LABOUR_CODE_CATEGORIES } from '@/lib/assessments
 import { ALL_DPDP_QUESTIONS } from '@/lib/assessments/dpdp-questions'
 import { PHASE2_QUESTIONS } from '@/lib/assessments/state-wise-compliance-questions'
 import { ALL_FOOD_BUSINESS_QUESTIONS } from '@/lib/assessments/food-business-questions'
+import { GST_QUESTIONS, GST_CATEGORIES } from '@/lib/assessments/gst-compliance-questions'
+import { GST_COMPLIANCE_RULES } from '@/lib/assessments/gst-compliance-rules'
 import { RISK_LEVEL_INFO } from '@/lib/assessments/posh/posh-compliance-questions'
 import {
   POSH_STATE_LABELS,
@@ -46,6 +48,7 @@ import {
   STATE_WISE_CONFIG,
   FOOD_BUSINESS_CONFIG,
   POSH_CONFIG,
+  GST_COMPLIANCE_CONFIG,
 } from './report-configs'
 
 // ============================================================================
@@ -361,6 +364,18 @@ export function adaptLabourCode(data: AssessmentData): UnifiedReportData {
     categoryLabels: labelsFrom(LABOUR_CODE_CATEGORIES),
     classify: classifyLabourCode,
     config: LABOUR_CODE_CONFIG,
+  })
+}
+
+// calculateGstScore — every question is yes/no, "yes" compliant.
+export function adaptGstCompliance(data: AssessmentData): UnifiedReportData {
+  return buildReportFromAnswers(data, getAnswers(data), {
+    assessmentType: 'gst_compliance',
+    rules: GST_COMPLIANCE_RULES,
+    questions: indexQuestions(GST_QUESTIONS),
+    categoryLabels: labelsFrom(GST_CATEGORIES),
+    classify: classifyYesNo,
+    config: GST_COMPLIANCE_CONFIG,
   })
 }
 

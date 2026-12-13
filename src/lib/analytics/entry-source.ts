@@ -41,6 +41,7 @@ export const ASSESSMENT_SLUGS: Record<AssessmentType, string> = {
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: 'food-business',
   [ASSESSMENT_TYPES.POSH]: 'posh',
   [ASSESSMENT_TYPES.AUTO_DEALER]: 'auto-dealer',
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: 'gst-compliance',
 }
 
 export function assessmentSlug(type: AssessmentType): string {

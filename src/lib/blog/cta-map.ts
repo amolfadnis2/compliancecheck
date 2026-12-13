@@ -85,6 +85,7 @@ const SW = ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE
 const FOOD = ASSESSMENT_TYPES.FOOD_BUSINESS
 const POSH = ASSESSMENT_TYPES.POSH
 const AUTO = ASSESSMENT_TYPES.AUTO_DEALER
+const GST = ASSESSMENT_TYPES.GST_COMPLIANCE
 
 export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   '29-acts-into-4-codes-the-complete-mapping-table': { assessment: LC, cluster: 'labour-codes' },
@@ -199,7 +200,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'gratuity-vs-superannuation-vs-nps-how-they-actually-differ': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'gratuity' },
   'group-health-insurance-for-employees-mandate-or-myth': { assessment: SH, cluster: 'business-compliance' },
   'gst-and-tcs-on-vehicle-sales': { assessment: AUTO, cluster: 'auto-dealers' },
-  'gst-registration-thresholds-for-small-businesses': { assessment: SH, cluster: 'business-compliance' },
+  'gst-registration-thresholds-for-small-businesses': { assessment: GST, cluster: 'business-compliance' },
   'handling-a-complaint-found-to-be-false': { assessment: POSH, cluster: 'posh' },
   'handling-a-data-principal-rights-request-the-dsar-workflow': { assessment: DPDP, cluster: 'dpdp' },
   'hazardous-waste-rules-for-workshops-and-small-units': { assessment: SH, cluster: 'business-compliance' },
@@ -370,6 +371,7 @@ export const ASSESSMENT_DEFAULT_CLUSTER: Record<AssessmentType, BlogCluster> = {
   [FOOD]: 'food-business',
   [POSH]: 'posh',
   [AUTO]: 'auto-dealers',
+  [GST]: 'business-compliance',
 }
 
 /**

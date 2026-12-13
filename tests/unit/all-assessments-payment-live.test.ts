@@ -47,6 +47,7 @@ const EXPECTED_PRICES_INR: Record<AssessmentType, number> = {
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: 999,
   [ASSESSMENT_TYPES.POSH]: 1999,
   [ASSESSMENT_TYPES.AUTO_DEALER]: 2999,
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: 499,
 }
 
 describe('every assessment is paid and live', () => {
