@@ -1,0 +1,106 @@
+---
+title: "ITC Reconciliation: GSTR-2B, the Invoice Management System and Rule 88D"
+seoTitle: "GSTR-2B Reconciliation, IMS and Rule 88D Explained"
+description: "How to reconcile input tax credit with GSTR-2B, what to accept, reject or keep pending in the Invoice Management System, and how Rule 88D and DRC-01C notices work."
+seoDescription: "Claim ITC only if it is in GSTR-2B. How to use IMS (accept, reject, pending), what Rule 88D and DRC-01C mean, the 180-day rule and the Section 16(4) deadline."
+date: "2026-12-13"
+lastReviewed: "2026-12-13"
+author: "ComplianceCheck Team"
+tags: ["gst", "itc", "reconciliation"]
+related: ["gst-notices-asmt-10-drc-01-and-how-to-respond", "gst-late-fees-and-interest-gstr-3b-gstr-1-gstr-9", "e-invoicing-applicability-and-the-30-day-irp-rule"]
+relatedAssessment: "gst_compliance"
+draft: false
+faq:
+  - question: "Can I claim input tax credit that is not in my GSTR-2B?"
+    answer: "No. Since Section 16(2)(aa) of the CGST Act took effect, input tax credit can only be claimed if the supplier has reported the invoice and it appears in your GSTR-2B. Credit claimed outside GSTR-2B is the most common reason for DRC-01C intimations and scrutiny notices."
+  - question: "What is the Invoice Management System (IMS) on the GST portal?"
+    answer: "IMS is a GST portal feature that lets a buyer accept, reject or keep pending each invoice uploaded by suppliers before GSTR-2B is generated. Accepted invoices flow into GSTR-2B as eligible credit, rejected ones are left out, and pending ones are carried to a later period. Invoices with no action are treated as accepted."
+  - question: "What is Rule 88D of the CGST Rules?"
+    answer: "Rule 88D lets the GST system flag a taxpayer when the input tax credit claimed in GSTR-3B exceeds what GSTR-2B shows by more than the notified limit. The taxpayer receives Form DRC-01C and must either reverse or pay the excess with interest, or explain the difference, before they can file the next GSTR-1."
+  - question: "What is the deadline to claim input tax credit for a financial year?"
+    answer: "Under Section 16(4), credit for an invoice must be claimed by 30 November of the following financial year, or the date the annual return is filed if that is earlier. Credit not claimed by then is lost."
+  - question: "Do I have to reverse ITC if I have not paid my supplier?"
+    answer: "Yes. If you do not pay the supplier the value plus tax within 180 days of the invoice date, the credit must be reversed with interest. It can be re-claimed once you pay."
+  - question: "How often should a business reconcile ITC?"
+    answer: "Every month, before filing GSTR-3B. Waiting until the annual return means mismatches pile up, supplier corrections become harder, and the Section 16(4) deadline may already have passed for older invoices."
+---
+
+You can only claim input tax credit (ITC) that appears in your **GSTR-2B**. Before GSTR-2B is generated, the **Invoice Management System (IMS)** lets you accept, reject or keep pending each supplier invoice. If your GSTR-3B claim runs ahead of GSTR-2B by more than the allowed limit, **Rule 88D** triggers a DRC-01C intimation that has to be answered before you can file again.
+
+Monthly reconciliation is the single habit that prevents most GST notices.
+
+## Key facts at a glance
+
+- **Section 16(2)(aa):** ITC is available only if the invoice is in your **GSTR-2B**.
+- **IMS:** accept, reject or keep pending each inward invoice. **No action means deemed accepted.**
+- **Rule 88D / DRC-01C:** excess ITC in GSTR-3B over GSTR-2B gets flagged. You pay, reverse or explain.
+- **Rule 88C / DRC-01B:** the same idea for output tax, when GSTR-1 liability exceeds GSTR-3B.
+- **180-day rule:** unpaid supplier invoices older than 180 days mean the credit is reversed, with interest.
+- **Section 16(4):** last date to claim a year's credit is **30 November** of the next year, or the annual return date if earlier.
+
+## Why GSTR-2B is the only number that matters
+
+GSTR-2B is a static statement generated for each tax period from what your suppliers report in their GSTR-1 (or IFF). It does not change after it is generated. Since the law tied ITC eligibility to it, your purchase register is no longer enough. If a supplier has not uploaded an invoice, the credit is not yet yours, however genuine the purchase.
+
+Reconciling means matching three lists each month:
+
+1. Your **purchase register** (books),
+2. **GSTR-2B** for the period,
+3. The credit you are about to claim in **GSTR-3B**.
+
+Each mismatch falls into one of a few buckets: supplier has not uploaded yet, supplier uploaded with errors (wrong GSTIN, value or tax head), invoice is in 2B but not in your books, or the credit is blocked or ineligible anyway.
+
+## Using IMS: accept, reject, pending
+
+IMS sits between your suppliers' uploads and your GSTR-2B. For every invoice you can:
+
+- **Accept** it: it flows into GSTR-2B as credit.
+- **Reject** it: it is left out of GSTR-2B. Use this for invoices you never received, duplicates or wrong values. The supplier is expected to correct it.
+- **Keep it pending**: it is carried forward so you can decide later, for example when goods have not yet arrived. Pending is not available indefinitely, so track it.
+
+**Doing nothing counts as accepting.** That is convenient for clean invoices and dangerous for wrong ones. Review the IMS dashboard before each 3B, not after.
+
+A rejected invoice can lead to the supplier's output liability being adjusted, so expect them to ask why. Keep a short note of the reason for each rejection.
+
+## Rule 88D and DRC-01C: when your claim runs ahead of 2B
+
+If the ITC you claim in GSTR-3B is higher than what GSTR-2B supports, and the gap crosses the notified limit (an amount and a percentage set by the GST Council), the portal issues **Form DRC-01C**. You then have to either:
+
+- **pay or reverse** the excess with interest through DRC-03, or
+- **explain** the difference, for example credit from earlier periods that is genuinely available now.
+
+Until you respond, the portal can block your next GSTR-1. That is a filing problem as much as a tax one. **Rule 88C** works the same way for output tax: if the liability in GSTR-1 is higher than the tax paid in GSTR-3B, you receive **DRC-01B**.
+
+How to reply to these and to fuller notices is covered in [GST notices: ASMT-10, DRC-01 and how to respond](/blog/gst-notices-asmt-10-drc-01-and-how-to-respond).
+
+## The reversals people forget
+
+Even credit that is in GSTR-2B is not always yours to keep:
+
+- **180 days unpaid:** pay the supplier within 180 days of the invoice date or reverse the credit with interest. Re-claim it after paying.
+- **Blocked credits under Section 17(5):** for example most motor vehicles, food and beverages, club memberships and works contract services for building your own premises.
+- **Exempt and non-business use:** Rules 42 and 43 require a proportionate reversal where inputs or capital goods serve exempt supplies or personal use.
+- **Credit notes from suppliers:** when a supplier issues a credit note, the matching credit has to come down.
+
+## Deadlines
+
+Credit for an invoice must be claimed by **30 November** of the following financial year, or the date you file the annual return if that is earlier. Invoices missed in monthly reconciliation and found in December are usually lost. The [GSTR-9 guide](/blog/gstr-9-and-9c-annual-return-who-must-file) explains how the annual return reports what you claimed.
+
+## A monthly reconciliation routine
+
+1. After the 11th, download GSTR-2B (or the IMS view) and your purchase register.
+2. Match on supplier GSTIN, invoice number, date and tax amount.
+3. Chase suppliers for missing or wrong uploads. Mark wrong ones as rejected in IMS.
+4. Claim only what GSTR-2B supports, net of blocked and reversal items.
+5. Record pending items and re-check them next month.
+6. Before 30 November, sweep the previous year for anything still unclaimed.
+
+ITC and IMS are one of the seven areas in the [GST Compliance Health Check](/assessments/landing/gst-compliance-health-check), which flags reconciliation gaps with the rule behind each one and a fix.
+
+## Sources
+
+- CGST Act, 2017: Sections 16, 17 and 50 - cbic-gst.gov.in
+- CGST Rules, 2017: Rules 36, 37, 42, 43, 88C and 88D - cbic-gst.gov.in
+- GSTN advisories on the Invoice Management System - gst.gov.in
+
+*This guide is general information, not legal or tax advice. Thresholds and IMS functions are revised by notification and portal advisory - confirm the current position with your CA or on the GST portal.*
