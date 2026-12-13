@@ -36,6 +36,7 @@ const COMPLIES_WITH: Record<AssessmentType, string> = {
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: 'FSSAI and restaurant licensing rules',
   [ASSESSMENT_TYPES.POSH]: 'the POSH Act',
   [ASSESSMENT_TYPES.AUTO_DEALER]: 'dealership compliance rules',
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: 'GST registration, invoicing, ITC and return-filing rules',
 }
 
 export function assessmentCtaHref(landingPath: string, postSlug?: string): string {

@@ -92,9 +92,12 @@ describe('content freshness ("Content last reviewed")', () => {
 
   it('every unified PDF config carries the review date', async () => {
     const configs = await import('@/lib/pdf/report-configs')
-    for (const [name, cfg] of Object.entries(configs)) {
+    // GST was added later (13 December 2026) with its own review date.
+    const { GST_COMPLIANCE_CONFIG, ...reviewedNov22 } = configs
+    for (const [name, cfg] of Object.entries(reviewedNov22)) {
       expect((cfg as { lastReviewed?: string }).lastReviewed, name).toBe('22 November 2026')
     }
+    expect(GST_COMPLIANCE_CONFIG.lastReviewed).toBe('13 December 2026')
   })
 
   it('the paid PDF prints it', async () => {

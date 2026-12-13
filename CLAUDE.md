@@ -266,18 +266,18 @@ The `analytics` object in `src/lib/analytics/tracking.ts` wraps every event with
 
 Every assessment page MUST conform to all of the following:
 
-### Step 0 — Business details only; contact details last (all 7)
+### Step 0 — Business details only; contact details last (all 8)
 ```
 Step 0 (business + screening) → questions → <ContactDetailsStep> → <AssessmentSummary> → <PaymentGate> → paid report
 ```
-- **Step 0** asks only what changes which questions appear: `<BusinessDetailsFields>` (`state → employeeCount → industry`, from `INDIAN_STATES` / `EMPLOYEE_COUNT_OPTIONS` / `INDUSTRY_OPTIONS` — never hardcode dropdown lists) + the type's own screening, with `<PreparedForClientSection>` above it. Per type: Statutory Health, Labour Code = business fields; Food = business fields with industry pre-selected `Hospitality`; DPDP = business fields + revenue + the 4 data-processing yes/no; State-wise, POSH = **no** `<BusinessDetailsFields>` (size / state / industry are their own applicability questions with their own value sets); Auto Dealer = its applicability form (§14).
+- **Step 0** asks only what changes which questions appear: `<BusinessDetailsFields>` (`state → employeeCount → industry`, from `INDIAN_STATES` / `EMPLOYEE_COUNT_OPTIONS` / `INDUSTRY_OPTIONS` — never hardcode dropdown lists) + the type's own screening, with `<PreparedForClientSection>` above it. Per type: Statutory Health, Labour Code = business fields; Food = business fields with industry pre-selected `Hospitality`; DPDP = business fields + revenue + the 4 data-processing yes/no; GST = business fields + GST registered, turnover band, and (when registered) composition / e-commerce / inter-state goods yes/no; State-wise, POSH = **no** `<BusinessDetailsFields>` (size / state / industry are their own applicability questions with their own value sets); Auto Dealer = its applicability form (§14).
 - **Contact** comes from `<ContactDetailsStep>` (`@/components/assessment/contact-details-step`) after the last question and before the summary: heading "Your results are ready", sub-line "Where should we save your report?", fields `fullName → email → phone → companyName`, then consent. Validation (`validateContactDetails`, `@/lib/assessments/contact-details`): name ≥ 2, valid email, phone `/^[6-9]\d{9}$/` (required), company ≥ 2. No score teaser before the form. The row is saved here (Auto Dealer: `/contact`, §14).
 - **Consent:** `<ConsentFields>` (`@/components/identity/ConsentCheckboxes`) = one **required** box (`ASSESSMENT_CONSENT.requiredLabel`, `@/lib/constants/consent`, links to `/terms` + `/privacy`) + optional deadline-reminders / product-updates boxes. Client sends `consent` from `toConsentPayload`; every route rejects a body without `consent.required === true` with **400** `{ success: false, error: 'consent_required' }` (`parseConsentPayload` / `consentRequiredResponse`) and records purposes `terms`, `privacy_policy`, `report_delivery` (+ `deadline_reminders` / `marketing` when ticked) via `recordAssessmentConsent` (`@/lib/consent/assessment-consent`, never throws), `source` = the assessment type. Bump `ASSESSMENT_CONSENT.version` when the wording changes.
 - **Shared blocks — use them, don't hand-build:** `<ContactDetailsStep>`, `<ConsentFields>`, `<BusinessDetailsFields>`, `<YesNoButtons>`, `<AssessmentProgress>`, `useAssessmentSubmit(type, endpoint)` (POST with `partnerSubmitFields` + `consent` + `acquisition`, double-submit guard, `local_`/`temp_` copy to localStorage, `onPartnerSubmitted`, clears the draft only for a saved row (a `local_`/`temp_` id keeps it so the user can submit again), redirects to `/results/[id]`), `useAssessmentDraft(key, legacyStage)` (localStorage draft; no re-save after submit). Auto Dealer uses its own phase components (§14) but the same contact step.
 - Events `contact_step_viewed` / `_submitted` / `_abandoned` fire from `<ContactDetailsStep>` (props `assessment_type`, `is_partner`, `questions_answered`; no PII).
 - Calculators (incl. Gratuity) never gate results behind contact details.
 
-**Partner mode (all 7 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` (tick box + firm block). When ticked, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name". Leaving Step 0 runs `validatePartnerFirm()` (firm block + attestation; the message goes to `<PreparedForClientSection error>`), and `validatePartnerStep` (firm + the partner's contact) runs at the contact step's submit. Field order is unchanged.
+**Partner mode (all 8 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` (tick box + firm block). When ticked, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name". Leaving Step 0 runs `validatePartnerFirm()` (firm block + attestation; the message goes to `<PreparedForClientSection error>`), and `validatePartnerStep` (firm + the partner's contact) runs at the contact step's submit. Field order is unchanged.
 
 ### Yes/No Buttons
 ```typescript
@@ -311,8 +311,8 @@ Always `h-3`. Always `aria-label`. Always `[&>div]:bg-green-600`. Both applicabi
 - `<AssessmentHeader>` from `@/components/assessment/assessment-header`
 - `<ContactDetailsStep>`, `<ConsentFields>`, `<BusinessDetailsFields>`, `<YesNoButtons>`, `<AssessmentProgress>`, `useAssessmentSubmit`, `useAssessmentDraft` (see Step 0 above)
 - `<EmailGate>` from `@/components/identity/EmailGate` — only on the free OTP path, which runs for a type whose payment `live` flag is off (`<GatedResults>` on `/results/[id]`, POSH's in-page gate); no live paid assessment shows an OTP gate
-- `<FeedbackForm>` on all 7 paid report views (`<DownloadWithFeedback>` on `/results/[id]`; POSH and Auto Dealer open it from a "Share quick feedback" link)
-- `<AssessmentSummary>` from `@/components/results/assessment-summary` — the one pre-payment summary page for all 7 types (score, critical gaps, top 3 action headlines, category scores vs peers, legal references, checkout). Feed it `UnifiedSummaryData` via `buildSummaryData` / `toSummary` (POSH) / `toAutoDealerSummary`, overlaid with `withPeerAverages`. Never put remediation steps, section-level citations or penalties in the summary.
+- `<FeedbackForm>` on all 8 paid report views (`<DownloadWithFeedback>` on `/results/[id]`; POSH and Auto Dealer open it from a "Share quick feedback" link)
+- `<AssessmentSummary>` from `@/components/results/assessment-summary` — the one pre-payment summary page for all 8 types (score, critical gaps, top 3 action headlines, category scores vs peers, legal references, checkout). Feed it `UnifiedSummaryData` via `buildSummaryData` / `toSummary` (POSH) / `toAutoDealerSummary`, overlaid with `withPeerAverages`. Never put remediation steps, section-level citations or penalties in the summary.
 - `<WhatsAppShareButton>` from `@/components/results/whatsapp-share-button` on every paid report view (built into `<DownloadWithFeedback>`)
 
 ### PDF Generation
@@ -323,7 +323,7 @@ All assessments use `generateUnifiedReportBlob` from `src/lib/pdf/unified-report
 - "Content last reviewed" (summary + PDF + sitemap `lastModified`) comes from `ASSESSMENT_LAST_REVIEWED`. Bump a type's date whenever you re-check its questions/rules against the law.
 - Server-side PDF for any type: `generatePaidReportPdf` in `src/lib/report/paid-report.ts` (ownership + entitlement checked) — used by the email and share routes.
 
-### Payments (all 7 assessments are paid and live since 2026-10-27)
+### Payments (all 8 assessments are paid and live: the original 7 since 2026-10-27, GST Compliance since 2026-12-13)
 - Price + live switch: `ASSESSMENT_PRICES` in `@/lib/constants/assessment-types`. Copy (home cards, landing pricing cards, how-it-works, schema.org Offers) derives from it — never hardcode a price.
 - Flow: free `<AssessmentSummary>` teaser → `<PaymentGate>` (email + Razorpay or promo) → `/api/payment/create-order` → `/verify` (+ `/webhook` backstop) → `assessment_entitlements` row `paid`/`waived` → full report + gated PDF.
 - `assessment_entitlements` has **no** anon / authenticated grants or policies on purpose (`20261027000000`, `20261130000100`): it is the paywall, and only service-role API routes may read or write it.
@@ -478,7 +478,7 @@ src/
 
 Plan: `docs/superpowers/plans/2026-11-01-partner-white-label.md`. Migration: `20261101000000_partner_mode.sql`.
 
-- **Scope:** the 7 paid assessments only. Free calculators are untouched.
+- **Scope:** the 8 paid assessments only. Free calculators are untouched.
 - **Pricing:** none of its own — the partner pays the normal `ASSESSMENT_PRICES` price at `<PaymentGate>` (Razorpay `name` stays "ComplianceCheck": we are the merchant of record) and bills their client themselves.
 - **Client side:** `<PreparedForClientSection>` + `@/lib/partner/partner-store` (`validatePartnerFirm`, `validatePartnerStep`, `partnerSubmitFields`, `onPartnerSubmitted`). Each Step 0 checks the firm block with `validatePartnerFirm()` before leaving; the contact step checks everything with `validatePartnerStep` and the submit spreads `partnerSubmitFields(...)` into its body.
 - **Server side:** every submit route calls `resolvePartnerSubmission(supabase, body)` and spreads `partner.columns` into its insert. For a self-submission `columns` is `{}`, so normal assessments never depend on the migration. An invalid `preparedBy` silently means "self" — never a failed assessment.
@@ -491,5 +491,5 @@ Plan: `docs/superpowers/plans/2026-11-01-partner-white-label.md`. Migration: `20
 
 ---
 
-*Last updated: 2026-12-07 by Claude Code (assessment baseline: business-only Step 0, contact details + consent after the questions for all 7, shared blocks, consent at checkout and on the penalty calculator, Auto Dealer OTP check dropped; previous: 2026-11-30 Supabase data-capture overhaul)*  
+*Last updated: 2026-12-13 by Claude Code (8th paid assessment: GST Compliance Health Check at ₹499 + free ungated GST rate / registration / late-fee calculators in `src/lib/calculators/gst/`; previous: 2026-12-07 assessment baseline — business-only Step 0, contact details + consent after the questions, shared blocks)*  
 *This file supersedes any conflicting instructions in other docs.*

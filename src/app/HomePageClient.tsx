@@ -20,6 +20,7 @@ import {
   Menu,
   X,
   Car,
+  Receipt,
 } from 'lucide-react';
 
 // Trust strip data — honest, verifiable stats only
@@ -140,6 +141,19 @@ const assessments: {
     hoverBorder: 'hover:border-sky-500',
     badge: { text: 'NEW', color: 'bg-sky-600' }
   },
+  {
+    id: 'gst-compliance-health-check',
+    title: 'GST Compliance Health Check',
+    description: 'Registration, e-invoice, ITC & IMS reconciliation, reverse charge, GSTR-1/3B/9 and notices. Tailored to your turnover.',
+    questions: 'Up to 32',
+    fullPrice: fullPriceLabel(ASSESSMENT_TYPES.GST_COMPLIANCE),
+    isLive: isPaymentLive(ASSESSMENT_TYPES.GST_COMPLIANCE),
+    href: '/assessments/landing/gst-compliance-health-check',
+    icon: Receipt,
+    gradient: 'from-teal-600 to-emerald-600',
+    hoverBorder: 'hover:border-teal-600',
+    badge: { text: 'NEW', color: 'bg-teal-600' }
+  },
 ];
 
 // Free tools data
@@ -188,6 +202,33 @@ const freeTools = [
     icon: Calculator,
     gradient: 'from-emerald-500 to-emerald-600',
     tags: ['For employers', 'State-wise PT']
+  },
+  {
+    id: 'gst-late-fee-calculator',
+    title: 'GST Late Fee & Interest Calculator',
+    description: 'Late fee for GSTR-3B, GSTR-1, GSTR-4 and GSTR-9 with turnover-based caps, plus 18% interest on tax paid late and the 3-year time-bar check.',
+    href: '/calculator/gst-late-fee',
+    icon: Receipt,
+    gradient: 'from-teal-500 to-teal-600',
+    tags: ['Section 47 + Section 50', 'Multiple returns']
+  },
+  {
+    id: 'gst-registration-checker',
+    title: 'GST Registration & Composition Checker',
+    description: 'Do you need GST registration in your state? Are you eligible for composition, e-invoicing or GSTR-9? Thresholds for every state.',
+    href: '/calculator/gst-registration',
+    icon: Receipt,
+    gradient: 'from-teal-500 to-teal-600',
+    tags: ['State-wise thresholds', 'Composition & e-invoice']
+  },
+  {
+    id: 'gst-calculator',
+    title: 'GST Calculator (GST 2.0 rates)',
+    description: 'Add or remove GST at 0%, 5%, 18% or 40% (plus 0.25% and 3%), with the CGST / SGST or IGST split.',
+    href: '/calculator/gst',
+    icon: Calculator,
+    gradient: 'from-teal-500 to-teal-600',
+    tags: ['Inclusive & exclusive', 'CGST / SGST / IGST']
   }
 ];
 

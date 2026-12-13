@@ -20,6 +20,7 @@ import {
   adaptLabourCode,
   adaptStateWise,
   adaptFoodBusiness,
+  adaptGstCompliance,
   type POSHResultInput,
 } from './report-data-adapter'
 import { calculateStatutoryHealthScore } from '@/lib/assessments/statutory-health-questions'
@@ -35,6 +36,7 @@ import { getRuleByQuestionId } from '@/lib/assessments/posh/posh-compliance-rule
 import { getFilteredQuestions, calculateLabourCodeScore } from '@/lib/assessments/labour-code-questions'
 import { PHASE2_QUESTIONS, EMPLOYEE_RANGES, calculateComplianceScore } from '@/lib/assessments/state-wise-compliance-questions'
 import { ALL_FOOD_BUSINESS_QUESTIONS, calculateFoodBusinessScore } from '@/lib/assessments/food-business-questions'
+import { calculateGstScore, getApplicableGstQuestions, type GstProfile } from '@/lib/assessments/gst-compliance-questions'
 
 // ============================================================================
 // THE FICTIONAL COMPANY
@@ -293,6 +295,31 @@ function buildLabourCodeSample(): UnifiedReportData {
   }
 }
 
+function buildGstSample(): UnifiedReportData {
+  // A regular-scheme trader at Rs 5-10 crore who ships goods inter-state.
+  const profile: GstProfile = {
+    registered: true,
+    turnoverBand: '5cr_10cr',
+    composition: false,
+    ecommerce: false,
+    interstateGoods: true,
+  }
+  const answers = sampleYesNoAnswers(getApplicableGstQuestions(profile))
+  const { overallScore, categoryScores } = calculateGstScore(answers, profile)
+
+  return {
+    ...adaptGstCompliance({
+      id: 'SAMPLE',
+      assessment_type: ASSESSMENT_TYPES.GST_COMPLIANCE,
+      overall_score: overallScore,
+      category_scores: categoryScores,
+      responses: { answers },
+      userDetails: DEMO_COMPANY,
+    }),
+    isSample: true,
+  }
+}
+
 function buildStateWiseSample(): UnifiedReportData {
   // Single-state Maharashtra employer with ~75 staff and no industry-specific
   // obligations: keep only the questions that profile would be asked.
@@ -359,6 +386,7 @@ export const SAMPLE_REPORT_BUILDERS: Partial<Record<AssessmentType, () => Unifie
   [ASSESSMENT_TYPES.LABOUR_CODE]: buildLabourCodeSample,
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: buildStateWiseSample,
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: buildFoodBusinessSample,
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: buildGstSample,
 }
 
 export function buildSampleReport(type: AssessmentType): UnifiedReportData | null {

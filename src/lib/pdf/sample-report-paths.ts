@@ -16,6 +16,7 @@ export const SAMPLE_REPORT_SLUGS: Record<string, AssessmentType> = {
   'labour-code': ASSESSMENT_TYPES.LABOUR_CODE,
   'state-wise-compliance': ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE,
   'food-business': ASSESSMENT_TYPES.FOOD_BUSINESS,
+  'gst-compliance': ASSESSMENT_TYPES.GST_COMPLIANCE,
 }
 
 export function hasSampleReport(type: AssessmentType): boolean {

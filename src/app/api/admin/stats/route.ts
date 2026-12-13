@@ -273,6 +273,7 @@ function formatAssessmentType(type: string): string {
     ctc_calculator: 'CTC Calculator',
     gratuity_calculator: 'Gratuity Calculator',
     auto_dealer: 'Auto Dealer',
+    gst_compliance: 'GST Compliance',
     penalty_exposure: 'Penalty Calculator',
   }
   return map[type] || type

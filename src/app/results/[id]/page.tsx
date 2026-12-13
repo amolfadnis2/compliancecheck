@@ -7,6 +7,7 @@ import { CheckCircle, AlertTriangle, XCircle, ArrowLeft, Building } from 'lucide
 import { STATUTORY_HEALTH_QUESTIONS, CATEGORY_INFO } from '@/lib/assessments/statutory-health-questions'
 import { LABOUR_CODE_CATEGORIES, calculateLabourCodeScore, generateLabourCodeActionItems, getComplianceStatus } from '@/lib/assessments/labour-code-questions'
 import { DPDP_CATEGORIES, calculateDPDPScore, generateDPDPActionItems, getDPDPComplianceStatus, getDaysUntilDeadline } from '@/lib/assessments/dpdp-questions'
+import { GST_CATEGORIES } from '@/lib/assessments/gst-compliance-questions'
 import { DownloadWithFeedback } from '@/components/results/download-with-feedback'
 import { LocalStorageResultsPage, type LocalAssessmentData } from '@/components/results/local-storage-results'
 import { GatedResults } from '@/components/results/gated-results'
@@ -150,6 +151,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps) {
     )
     : effectiveType === ASSESSMENT_TYPES.DPDP ? <DPDPResultsView assessment={assessment} />
     : effectiveType === ASSESSMENT_TYPES.LABOUR_CODE ? <LabourCodeResultsView assessment={assessment} />
+    : effectiveType === ASSESSMENT_TYPES.GST_COMPLIANCE ? <GstComplianceResultsView assessment={assessment} />
     : effectiveType === ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE ? <StateWiseResultsView assessment={assessment} />
     : <StatutoryHealthResultsView assessment={assessment} />
 
@@ -419,6 +421,148 @@ function LabourCodeResultsView({ assessment }: { assessment: AssessmentData }) {
             </Link>
           </CardContent>
         </Card>
+      </div>
+    </div>
+  )
+}
+
+// GST Compliance Health Check Results Component
+// Scores and action items always come from the stored row (written by
+// /api/assessment/gst-compliance-submit); only applicable categories are scored.
+function GstComplianceResultsView({ assessment }: { assessment: AssessmentData }) {
+  const companyDetails = assessment.company_details || assessment.responses?.userDetails || {}
+  const overallScore = assessment.overall_score ?? 0
+  const categoryScores = assessment.category_scores || {}
+  const actionItems = assessment.action_items || []
+  const categoryName = (id?: string) => GST_CATEGORIES.find((c) => c.id === id)?.name ?? 'General'
+  const tone = overallScore >= 90 ? 'green' : overallScore >= 70 ? 'amber' : 'red'
+  const statusLabel = tone === 'green' ? 'Compliant' : tone === 'amber' ? 'Needs Attention' : 'At Risk'
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="max-w-3xl mx-auto">
+        <ReportViewTracker assessmentType={ASSESSMENT_TYPES.GST_COMPLIANCE} complianceScore={overallScore} assessmentId={assessment.id} />
+        <div className="mb-8">
+          <Link href="/" className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 print:hidden">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Home
+          </Link>
+          <div className="flex items-center gap-2 mb-2">
+            <Badge className="bg-blue-100 text-blue-700">GST Compliance Health Check</Badge>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900">Your GST Compliance Report</h1>
+          {companyDetails.company_name && (
+            <div className="flex items-center gap-2 text-gray-600 mt-1">
+              <Building className="w-4 h-4" />
+              <span>{companyDetails.company_name}</span>
+            </div>
+          )}
+        </div>
+
+        <Card className="mb-6">
+          <CardContent className="pt-6">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="text-center md:text-left">
+                <h2 className="text-lg font-semibold text-gray-900 mb-2">Overall GST Compliance Score</h2>
+                <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${
+                  tone === 'green' ? 'bg-green-100' : tone === 'amber' ? 'bg-amber-100' : 'bg-red-100'
+                }`}>
+                  {tone === 'green' && <CheckCircle className="w-5 h-5 text-green-600" />}
+                  {tone === 'amber' && <AlertTriangle className="w-5 h-5 text-amber-600" />}
+                  {tone === 'red' && <XCircle className="w-5 h-5 text-red-600" />}
+                  <span className={`font-semibold ${
+                    tone === 'green' ? 'text-green-600' : tone === 'amber' ? 'text-amber-600' : 'text-red-600'
+                  }`}>{statusLabel}</span>
+                </div>
+              </div>
+              <div className="text-center">
+                <div className={`text-6xl font-bold ${
+                  tone === 'green' ? 'text-green-600' : tone === 'amber' ? 'text-amber-600' : 'text-red-600'
+                }`}>{overallScore}%</div>
+                <div className="text-gray-500 text-sm">Compliance Score</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Breakdown by Area</CardTitle>
+            <CardDescription>Only the areas that apply to your business are scored</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {GST_CATEGORIES.filter((cat) => categoryScores[cat.id] !== undefined).map((cat) => {
+              const score = categoryScores[cat.id] ?? 0
+              const catStatus = score >= 90 ? 'ready' : score >= 70 ? 'attention' : 'risk'
+              return (
+                <div key={cat.id} className="p-4 bg-gray-50 rounded-lg">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-medium">{cat.name}</span>
+                    <div className="flex items-center gap-2">
+                      {catStatus === 'ready' && <CheckCircle className="w-5 h-5 text-green-600" />}
+                      {catStatus === 'attention' && <AlertTriangle className="w-5 h-5 text-amber-600" />}
+                      {catStatus === 'risk' && <XCircle className="w-5 h-5 text-red-600" />}
+                      <span className={`font-bold ${
+                        catStatus === 'ready' ? 'text-green-600' : catStatus === 'attention' ? 'text-amber-600' : 'text-red-600'
+                      }`}>{score}%</span>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-500 mb-2">{cat.description}</p>
+                  <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all ${
+                        catStatus === 'ready' ? 'bg-green-500' : catStatus === 'attention' ? 'bg-amber-500' : 'bg-red-500'
+                      }`}
+                      style={{ width: `${score}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+
+        {actionItems.length > 0 && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Action Items</CardTitle>
+              <CardDescription>Prioritised fixes; the PDF adds legal references, portal links and step-by-step remediation</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {actionItems.map((item: ActionItem, index: number) => (
+                <div key={index} className="flex items-start gap-3 p-3 border rounded-lg">
+                  <div className={`px-2 py-1 rounded text-xs font-medium ${
+                    item.priority === 'high' ? 'bg-red-100 text-red-700' :
+                    item.priority === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
+                  }`}>
+                    {(item.priority ?? 'low').toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="text-gray-900">{item.text}</p>
+                    <p className="text-sm text-gray-500">{categoryName(item.category)}</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        <Card className="print:hidden">
+          <CardContent className="pt-6">
+            <DownloadWithFeedback assessmentType="gst_compliance" {...ownerContact(assessment)} />
+            <p className="text-center text-sm text-gray-500 mt-4">
+              Report generated on {new Date().toLocaleDateString('en-IN', {
+                day: 'numeric', month: 'long', year: 'numeric'
+              })}
+            </p>
+          </CardContent>
+        </Card>
+
+        <div className="mt-8 p-4 bg-amber-50 rounded-lg text-sm text-amber-800 print:bg-transparent print:border print:border-amber-300">
+          <strong>Disclaimer:</strong> This report is for informational purposes only and does not
+          constitute tax or legal advice. Please review it with your Chartered Accountant or GST
+          practitioner before acting on it.
+        </div>
       </div>
     </div>
   )

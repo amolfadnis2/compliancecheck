@@ -25,6 +25,22 @@ import {
   PAYROLL_THRESHOLDS,
   calculatePayrollStatutory,
 } from '@/lib/calculators/payroll-statutory-calculator'
+import {
+  ANNUAL_RETURN,
+  COMPOSITION_75_LAKH_STATES,
+  COMPOSITION_LIMITS,
+  E_INVOICE,
+  GST_RATES,
+  INTEREST_RATE_PERCENT,
+  LATE_FEE,
+  REGISTRATION_THRESHOLDS,
+  TEN_LAKH_STATES,
+  TIME_BAR_YEARS,
+  TWENTY_LAKH_GOODS_STATES,
+  calculateGst,
+  calculateLateReturn,
+  checkRegistration,
+} from '@/lib/calculators/gst'
 
 export interface CalculatorGuideContent {
   /** Steps of the formula, in order. */
@@ -383,7 +399,164 @@ function pfEsiPtGuide(): CalculatorGuideContent {
   }
 }
 
-export type CalculatorGuideId = 'gratuity' | 'ctc' | 'pf-esi-pt'
+// ---------------------------------------------------------------------------
+// GST
+// ---------------------------------------------------------------------------
+
+const crore = (n: number) => `${formatCurrency(n / 10_000_000)} crore`
+const GST_RELATED_SLUGS = [
+  'gst-registration-thresholds-for-small-businesses',
+  'crossing-rs-1-5-cr-rs-5-cr-rs-40-cr-turnover-what-triggers-what',
+]
+const GST_TOOLS = {
+  rate: { href: '/calculator/gst', label: 'GST calculator', description: 'Add or remove GST at GST 2.0 rates, with the CGST / SGST or IGST split.' },
+  registration: { href: '/calculator/gst-registration', label: 'GST registration and composition checker', description: 'Registration threshold for your state, composition, e-invoice and GSTR-9 applicability.' },
+  lateFee: { href: '/calculator/gst-late-fee', label: 'GST late fee and interest calculator', description: 'Late fee and 18% interest across several returns, with the 3-year time-bar check.' },
+}
+
+function gstRateGuide(): CalculatorGuideContent {
+  const ex = calculateGst({ amount: 10000, rate: 18, mode: 'exclusive', supply: 'intra' })
+  const inc = calculateGst({ amount: 11800, rate: 18, mode: 'inclusive', supply: 'inter' })
+  return {
+    howItWorks: [
+      'GST exclusive: GST = taxable value × rate ÷ 100; the invoice total is taxable value + GST.',
+      'GST inclusive: taxable value = amount ÷ (1 + rate ÷ 100); GST is the difference.',
+      'Within one state (intra-state) the tax is split equally into CGST and SGST / UTGST. Between states (inter-state) the whole amount is IGST.',
+      `Rates after GST 2.0 (from 22 September 2025): ${GST_RATES.map((r) => `${r}%`).join(', ')}. Most goods and services are now at 5% or 18%; 40% applies to sin and luxury goods.`,
+    ],
+    example: {
+      intro: 'A supplier in Maharashtra bills a Maharashtra buyer ₹10,000 plus GST at 18%.',
+      rows: [
+        { label: 'Taxable value', value: inr(ex.taxableValue) },
+        { label: 'CGST (9%)', value: inr(ex.cgst) },
+        { label: 'SGST (9%)', value: inr(ex.sgst) },
+        { label: 'Invoice total', value: inr(ex.grossAmount) },
+      ],
+      result: `Billed to a buyer in another state instead, ${inr(inc.grossAmount)} inclusive of 18% GST is ${inr(inc.taxableValue)} + ${inr(inc.igst)} IGST.`,
+    },
+    eligibility: [
+      'Only a GST-registered supplier may charge GST on an invoice.',
+      'Composition dealers cannot collect GST from customers; they issue a bill of supply and pay tax on turnover.',
+      'This calculator does not look up rates by HSN / SAC code: check the rate for your item on the CBIC rate schedule.',
+    ],
+    faqs: [
+      {
+        question: 'What are the GST rates after GST 2.0?',
+        answer: `From 22 September 2025 the main slabs are 5% and 18%, with 40% for sin and luxury goods and 0% for exempt items. Special rates of ${GST_RATES.filter((r) => r > 0 && r < 5).join('% and ')}% remain for precious metals and stones.`,
+      },
+      {
+        question: 'How do I remove GST from an inclusive price?',
+        answer: 'Divide the price by (1 + rate ÷ 100). For 18%, divide by 1.18: ₹11,800 ÷ 1.18 = ₹10,000 taxable value and ₹1,800 GST.',
+      },
+      {
+        question: 'When is CGST + SGST charged and when is IGST charged?',
+        answer: 'CGST + SGST when the supplier and the place of supply are in the same state; IGST when they are in different states, and on imports and exports.',
+      },
+    ],
+    relatedSlugs: GST_RELATED_SLUGS,
+    relatedTools: [GST_TOOLS.registration, GST_TOOLS.lateFee],
+    assessment: ASSESSMENT_TYPES.GST_COMPLIANCE,
+  }
+}
+
+function gstRegistrationGuide(): CalculatorGuideContent {
+  const sample = checkRegistration({ state: 'Karnataka', supplyType: 'goods', turnover: 6_000_000, triggers: [] })
+  return {
+    howItWorks: [
+      'Aggregate turnover is the all-India value of taxable, exempt, export and inter-state supplies of all branches on the same PAN, excluding GST itself.',
+      `Registration is required once aggregate turnover exceeds ${lakh(REGISTRATION_THRESHOLDS.goodsStandard)} for businesses supplying only goods, or ${lakh(REGISTRATION_THRESHOLDS.servicesStandard)} for services or mixed supplies.`,
+      `Lower limits: ${lakh(REGISTRATION_THRESHOLDS.goodsReduced)} for goods in ${TWENTY_LAKH_GOODS_STATES.join(', ')}; ${lakh(REGISTRATION_THRESHOLDS.specialCategory)} for goods and services in ${TEN_LAKH_STATES.join(', ')}.`,
+      'Some businesses must register whatever their turnover (Section 24), e.g. inter-state suppliers of goods, sellers on e-commerce marketplaces and casual taxable persons.',
+    ],
+    example: {
+      intro: `A trader in Karnataka that sells only goods, with aggregate turnover of ${lakh(6_000_000)}.`,
+      rows: [
+        { label: 'Registration threshold', value: lakh(sample.threshold) },
+        { label: 'Registration required?', value: sample.registrationRequired ? 'Yes' : 'No' },
+        { label: 'Composition eligible?', value: sample.composition.eligible ? `Yes (limit ${crore(sample.composition.limit)})` : 'No' },
+        { label: 'E-invoicing mandatory?', value: sample.eInvoiceMandatory ? 'Yes' : 'No' },
+      ],
+      result: 'The trader must register within 30 days of crossing the threshold, and can choose the composition scheme.',
+    },
+    eligibility: [
+      `Composition (goods, manufacturers, restaurants): turnover up to ${crore(COMPOSITION_LIMITS.goodsStandard)}, or ${lakh(COMPOSITION_LIMITS.goodsReduced)} in ${COMPOSITION_75_LAKH_STATES.join(', ')}. No inter-state outward supplies, no sales through TCS-collecting e-commerce operators, no ITC.`,
+      `Composition for services (Section 10(2A)): turnover up to ${lakh(COMPOSITION_LIMITS.services)}, tax at ${COMPOSITION_LIMITS.servicesRatePercent}%.`,
+      `E-invoicing: mandatory when aggregate turnover exceeded ${crore(E_INVOICE.mandatoryAboveAato)} in any year; invoices must reach the IRP within 30 days from ${crore(E_INVOICE.thirtyDayLimitFromAato)}.`,
+      `Annual return: GSTR-9 is optional up to ${crore(ANNUAL_RETURN.gstr9ExemptUpTo)}; GSTR-9C is required above ${crore(ANNUAL_RETURN.gstr9cAbove)}.`,
+    ],
+    faqs: [
+      {
+        question: 'What is the GST registration limit in 2026?',
+        answer: `${lakh(REGISTRATION_THRESHOLDS.goodsStandard)} for businesses supplying only goods and ${lakh(REGISTRATION_THRESHOLDS.servicesStandard)} for services in most states. ${TEN_LAKH_STATES.join(', ')} have a ${lakh(REGISTRATION_THRESHOLDS.specialCategory)} limit, and ${TWENTY_LAKH_GOODS_STATES.join(', ')} keep ${lakh(REGISTRATION_THRESHOLDS.goodsReduced)} for goods.`,
+      },
+      {
+        question: 'Do I need GST registration to sell on Amazon or Flipkart?',
+        answer: 'Sellers of goods through e-commerce operators that collect TCS must register whatever their turnover. The 57th GST Council recommended a simplified registration route for small e-commerce sellers, but it has not been notified yet.',
+      },
+      {
+        question: 'Does turnover include exempt supplies?',
+        answer: 'Yes. Aggregate turnover includes exempt, nil-rated and export supplies, and is counted across all branches with the same PAN.',
+      },
+    ],
+    relatedSlugs: GST_RELATED_SLUGS,
+    relatedTools: [GST_TOOLS.lateFee, GST_TOOLS.rate],
+    assessment: ASSESSMENT_TYPES.GST_COMPLIANCE,
+  }
+}
+
+function gstLateFeeGuide(): CalculatorGuideContent {
+  const sample = calculateLateReturn(
+    { returnType: 'GSTR-3B', dueDate: '2026-10-20', filingDate: '2026-11-19', nilReturn: false, priorYearTurnover: 10_000_000, cashTaxPaidLate: 200_000 },
+    '2026-12-13'
+  )
+  const [small, mid, large] = LATE_FEE.monthlyCaps
+  return {
+    howItWorks: [
+      `Late fee (Section 47) = ${inr(LATE_FEE.perDay)} per day of delay (${inr(LATE_FEE.perDay / 2)} CGST + ${inr(LATE_FEE.perDay / 2)} SGST), or ${inr(LATE_FEE.perDayNil)} per day for a nil return.`,
+      `GSTR-3B and GSTR-1 caps by previous-year turnover: ${inr(small.cap)} up to ${crore(small.upTo)}, ${inr(mid.cap)} up to ${crore(mid.upTo)}, ${inr(large.cap)} above that; ${inr(LATE_FEE.nilCap)} for nil returns. GSTR-4 is capped at ${inr(LATE_FEE.gstr4Cap)}.`,
+      `GSTR-9: ${LATE_FEE.gstr9.map((b) => `${inr(b.perDay)}/day capped at ${b.capPercentOfTurnover}% of state turnover${Number.isFinite(b.upTo) ? ` (up to ${crore(b.upTo)})` : ' (above that)'}`).join('; ')}.`,
+      `Interest (Section 50(1)) = ${INTEREST_RATE_PERCENT}% a year on the tax paid in cash late, for each day of delay. Interest has no cap.`,
+      `A return cannot be filed more than ${TIME_BAR_YEARS} years after its due date.`,
+    ],
+    example: {
+      intro: `A business with previous-year turnover of ${crore(10_000_000)} files its September GSTR-3B (due 20 October 2026) on 19 November 2026, paying ${inr(200_000)} of tax in cash.`,
+      rows: [
+        { label: 'Days late', value: String(sample.daysLate) },
+        { label: 'Late fee', value: `${inr(sample.lateFee)} (${inr(sample.lateFeeCgst)} CGST + ${inr(sample.lateFeeSgst)} SGST)` },
+        { label: `Interest at ${INTEREST_RATE_PERCENT}%`, value: inr(sample.interest) },
+      ],
+      result: `Total cost of the delay: ${inr(sample.total)}.`,
+    },
+    eligibility: [
+      'Late fee applies to every registered person who files GSTR-1, GSTR-3B, GSTR-4 or GSTR-9 after the due date, including nil returns.',
+      'Interest applies only to tax paid in cash after the due date, not to ITC set-off.',
+      'Proposed, not law: the 57th GST Council (8 October 2026) recommended waiving the GSTR-3B late fee for businesses with previous-year turnover up to ₹5 crore that file within the due month. It has not been notified, does not cover GSTR-1, GSTR-4 or GSTR-9, and is not applied in the calculator unless you switch it on to see the effect.',
+    ],
+    faqs: [
+      {
+        question: 'What is the late fee for GSTR-3B?',
+        answer: `${inr(LATE_FEE.perDay)} per day (${inr(LATE_FEE.perDayNil)} for nil returns), capped at ${inr(small.cap)}, ${inr(mid.cap)} or ${inr(large.cap)} depending on your previous-year turnover (${inr(LATE_FEE.nilCap)} for nil returns).`,
+      },
+      {
+        question: 'How is GST interest calculated?',
+        answer: `${INTEREST_RATE_PERCENT}% a year, simple, on the tax paid in cash after the due date, from the day after the due date to the date of payment.`,
+      },
+      {
+        question: 'Can I still file a GST return from three years ago?',
+        answer: `No. Since the July 2025 tax period, the portal does not accept a return more than ${TIME_BAR_YEARS} years after its due date. The tax can still be demanded through assessment.`,
+      },
+      {
+        question: 'Has the GSTR-3B late fee been waived?',
+        answer: 'Not yet. The 57th GST Council recommended a waiver for small taxpayers who file within the due month, but as of December 2026 it had not been notified, so the late fee still applies.',
+      },
+    ],
+    relatedSlugs: GST_RELATED_SLUGS,
+    relatedTools: [GST_TOOLS.registration, GST_TOOLS.rate],
+    assessment: ASSESSMENT_TYPES.GST_COMPLIANCE,
+  }
+}
+
+export type CalculatorGuideId = 'gratuity' | 'ctc' | 'pf-esi-pt' | 'gst' | 'gst-registration' | 'gst-late-fee'
 
 export function getCalculatorGuide(id: CalculatorGuideId): CalculatorGuideContent {
   switch (id) {
@@ -393,6 +566,12 @@ export function getCalculatorGuide(id: CalculatorGuideId): CalculatorGuideConten
       return ctcGuide()
     case 'pf-esi-pt':
       return pfEsiPtGuide()
+    case 'gst':
+      return gstRateGuide()
+    case 'gst-registration':
+      return gstRegistrationGuide()
+    case 'gst-late-fee':
+      return gstLateFeeGuide()
   }
 }
 

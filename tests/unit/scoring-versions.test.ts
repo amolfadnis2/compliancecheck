@@ -13,6 +13,7 @@ import { LABOUR_CODE_QUESTIONS, calculateLabourCodeScore } from '@/lib/assessmen
 import { ALL_DPDP_QUESTIONS, calculateDPDPScore } from '@/lib/assessments/dpdp-questions'
 import { ALL_FOOD_BUSINESS_QUESTIONS, calculateFoodBusinessScore } from '@/lib/assessments/food-business-questions'
 import { ALL_POSH_QUESTIONS, calculatePOSHScore } from '@/lib/assessments/posh/posh-compliance-questions'
+import { GST_QUESTIONS, calculateGstScore, type GstProfile } from '@/lib/assessments/gst-compliance-questions'
 import {
   EMPLOYEE_RANGES,
   calculateComplianceScore,
@@ -39,6 +40,8 @@ const stateWiseQuestions = getFilteredPhase2Questions([], {
   APP_06: EMPLOYEE_RANGES[2].value,
 } as Parameters<typeof getFilteredPhase2Questions>[1])
 
+const gstProfile: GstProfile = { registered: true, turnoverBand: '10cr_20cr', composition: false, ecommerce: true, interstateGoods: true }
+
 const SCORERS: Record<string, () => unknown> = {
   [ASSESSMENT_TYPES.STATUTORY_HEALTH]: () => calculateStatutoryHealthScore(answers(STATUTORY_HEALTH_QUESTIONS)),
   [ASSESSMENT_TYPES.LABOUR_CODE]: () => calculateLabourCodeScore(answers(LABOUR_CODE_QUESTIONS)),
@@ -47,6 +50,7 @@ const SCORERS: Record<string, () => unknown> = {
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: () => calculateFoodBusinessScore(ALL_FOOD_BUSINESS_QUESTIONS, answers(ALL_FOOD_BUSINESS_QUESTIONS)),
   [ASSESSMENT_TYPES.POSH]: () => calculatePOSHScore(ALL_POSH_QUESTIONS, answers(ALL_POSH_QUESTIONS)),
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: () => calculateComplianceScore(answers(stateWiseQuestions), stateWiseQuestions),
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: () => calculateGstScore(answers(GST_QUESTIONS), gstProfile),
 }
 
 /** type -> scoring_version -> fingerprint of the scorer's output on the fixed answers. */
@@ -57,6 +61,7 @@ const KNOWN: Record<string, Record<string, string>> = {
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: { '1': '6627064df1829db1' },
   [ASSESSMENT_TYPES.POSH]: { '1': 'f46395ca68499f1c' },
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: { '1': '24e3dc4f4ebcdb88' },
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: { '1': '3a6ee28cc843b025' },
 }
 
 describe('scoring versions', () => {
