@@ -296,7 +296,7 @@ export default function GstComplianceAssessmentPage() {
 
   const yesNoChoice = (field: keyof GstScreening, label: string) => (
     <div key={field} className="space-y-2">
-      <Label className="text-sm font-medium text-slate-800">{label}</Label>
+      <Label className="text-sm font-medium text-foreground">{label}</Label>
       <YesNoButtons
         onYes={() => setScreeningField(field, 'yes')}
         onNo={() => setScreeningField(field, 'no')}
@@ -351,19 +351,19 @@ export default function GstComplianceAssessmentPage() {
                 <PreparedForClientSection assessmentType={ASSESSMENT_TYPES.GST_COMPLIANCE} error={partnerError} />
                 <BusinessDetailsFields value={business} onChange={setBusiness} errors={businessErrors} />
 
-                <div className="space-y-5 rounded-lg border border-slate-200 p-4">
-                  <h3 className="font-semibold text-slate-900">About your GST set-up</h3>
+                <div className="space-y-5 rounded-lg border border-border p-4">
+                  <h3 className="font-semibold text-foreground">About your GST set-up</h3>
                   {yesNoChoice('gstRegistered', GST_SCREENING_QUESTIONS[0].text)}
 
                   <div className="space-y-2">
-                    <Label htmlFor="gst-turnover" className="text-sm font-medium text-slate-800">
+                    <Label htmlFor="gst-turnover" className="text-sm font-medium text-foreground">
                       Aggregate turnover last financial year (all branches on the same PAN)
                     </Label>
                     <select
                       id="gst-turnover"
                       value={screening.gstTurnoverBand}
                       onChange={(e) => setScreeningField('gstTurnoverBand', e.target.value)}
-                      className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-gray-900"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
                     >
                       <option value="">Select turnover</option>
                       {GST_TURNOVER_BANDS.map((b) => (

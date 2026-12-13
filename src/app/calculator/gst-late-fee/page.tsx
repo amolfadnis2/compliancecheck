@@ -95,17 +95,17 @@ export default function GstLateFeeCalculatorPage() {
               <div className="space-y-2">
                 <Label htmlFor="lf-turnover">Previous-year aggregate turnover (₹ lakh)</Label>
                 <Input id="lf-turnover" type="number" inputMode="decimal" min="0" placeholder="e.g. 120" value={turnoverLakh} onChange={(e) => setTurnoverLakh(e.target.value)} />
-                <p className="text-xs text-gray-500">Sets the late-fee cap. For GSTR-9 it is used as your turnover in the state.</p>
+                <p className="text-xs text-muted-foreground">Sets the late-fee cap. For GSTR-9 it is used as your turnover in the state.</p>
               </div>
 
               {rows.map((r, i) => (
-                <fieldset key={r.key} className="space-y-3 rounded-lg border border-gray-200 p-4">
+                <fieldset key={r.key} className="space-y-3 rounded-lg border border-border p-4">
                   <legend className="px-1 text-sm font-semibold">Return {i + 1}</legend>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
                       <Label htmlFor={`rt-${r.key}`}>Return</Label>
                       <select id={`rt-${r.key}`} value={r.returnType} onChange={(e) => update(r.key, { returnType: e.target.value as ReturnType })}
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground">
                         {RETURN_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
                       </select>
                     </div>
@@ -141,7 +141,7 @@ export default function GstLateFeeCalculatorPage() {
                 <Plus className="mr-1 h-4 w-4" aria-hidden /> Add another return
               </Button>
 
-              <label className="flex items-start gap-2 text-sm text-gray-700">
+              <label className="flex items-start gap-2 text-sm text-foreground">
                 <input type="checkbox" className="mt-1" checked={showWaiver} onChange={(e) => setShowWaiver(e.target.checked)} />
                 <span>Also show the effect of the <strong>proposed</strong> GSTR-3B late-fee waiver (57th GST Council, not notified — not law)</span>
               </label>
@@ -157,8 +157,8 @@ export default function GstLateFeeCalculatorPage() {
             <CardHeader><CardTitle>Your exposure: {formatPrice(summary.total)}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <dl className="grid grid-cols-2 gap-4 text-sm">
-                <div className="rounded-lg bg-gray-50 p-3"><dt className="text-gray-600">Late fee</dt><dd className="text-xl font-bold">{formatPrice(summary.totalLateFee)}</dd></div>
-                <div className="rounded-lg bg-gray-50 p-3"><dt className="text-gray-600">Interest at {INTEREST_RATE_PERCENT}%</dt><dd className="text-xl font-bold">{formatPrice(summary.totalInterest)}</dd></div>
+                <div className="rounded-lg bg-muted p-3"><dt className="text-muted-foreground">Late fee</dt><dd className="text-xl font-bold">{formatPrice(summary.totalLateFee)}</dd></div>
+                <div className="rounded-lg bg-muted p-3"><dt className="text-muted-foreground">Interest at {INTEREST_RATE_PERCENT}%</dt><dd className="text-xl font-bold">{formatPrice(summary.totalInterest)}</dd></div>
               </dl>
               <table className="w-full text-left text-sm">
                 <thead><tr className="border-b"><th className="py-2">Return</th><th>Days late</th><th>Late fee</th><th>Interest</th></tr></thead>
@@ -167,7 +167,7 @@ export default function GstLateFeeCalculatorPage() {
                     <tr key={rows[i]?.key ?? i} className="border-b last:border-0">
                       <td className="py-2">{rows[i]?.returnType}</td>
                       <td>{r.daysLate}</td>
-                      <td>{formatPrice(r.lateFee)}<span className="block text-xs text-gray-500">cap {formatPrice(r.cap)}</span></td>
+                      <td>{formatPrice(r.lateFee)}<span className="block text-xs text-muted-foreground">cap {formatPrice(r.cap)}</span></td>
                       <td>{formatPrice(r.interest)}</td>
                     </tr>
                   ))}
@@ -185,7 +185,7 @@ export default function GstLateFeeCalculatorPage() {
                   (GSTR-3B only, previous-year turnover up to ₹5 crore, filed within the due month). Until it is notified, the full late fee applies.
                 </p>
               )}
-              <p className="text-xs text-gray-500">Late fee per Notifications 19/2021, 20/2021, 21/2021 and 07/2023-Central Tax. Interest is simple interest on tax paid in cash. Estimates only; confirm with your CA.</p>
+              <p className="text-xs text-muted-foreground">Late fee per Notifications 19/2021, 20/2021, 21/2021 and 07/2023-Central Tax. Interest is simple interest on tax paid in cash. Estimates only; confirm with your CA.</p>
             </CardContent>
           </Card>
         )}

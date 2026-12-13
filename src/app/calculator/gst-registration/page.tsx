@@ -79,7 +79,7 @@ export default function GstRegistrationCheckerPage() {
               <div className="space-y-2">
                 <Label htmlFor="reg-state">State of your principal place of business</Label>
                 <select id="reg-state" value={state} onChange={(e) => setState(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground">
                   <option value="">Select state</option>
                   {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
@@ -89,7 +89,7 @@ export default function GstRegistrationCheckerPage() {
                 <div className="grid grid-cols-3 gap-2">
                   {([['goods', 'Only goods'], ['services', 'Only services'], ['mixed', 'Both']] as const).map(([v, l]) => (
                     <button key={v} type="button" aria-pressed={supplyType === v} onClick={() => setSupplyType(v)}
-                      className={`rounded-md border px-3 py-2 text-sm font-medium ${supplyType === v ? 'border-teal-700 bg-teal-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`}>
+                      className={`rounded-md border px-3 py-2 text-sm font-medium ${supplyType === v ? 'border-teal-700 bg-teal-700 text-white' : 'border-input bg-background text-foreground hover:bg-muted'}`}>
                       {l}
                     </button>
                   ))}
@@ -98,7 +98,7 @@ export default function GstRegistrationCheckerPage() {
               <div className="space-y-2">
                 <Label htmlFor="reg-turnover">Aggregate turnover this financial year (₹ lakh)</Label>
                 <Input id="reg-turnover" type="number" inputMode="decimal" min="0" placeholder="e.g. 35" value={turnoverLakh} onChange={(e) => setTurnoverLakh(e.target.value)} />
-                <p className="text-xs text-gray-500">All branches on the same PAN, including exempt and inter-state supplies, excluding GST.</p>
+                <p className="text-xs text-muted-foreground">All branches on the same PAN, including exempt and inter-state supplies, excluding GST.</p>
               </div>
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">Tick any that apply</legend>
@@ -121,7 +121,7 @@ export default function GstRegistrationCheckerPage() {
               <CardTitle>{result.registrationRequired ? 'You need GST registration' : 'GST registration is not mandatory yet'}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="divide-y divide-gray-200">
+              <ul className="divide-y divide-border">
                 <Row ok={result.registrationRequired} label={`Registration threshold in ${state}: ${formatPrice(result.threshold / LAKH)} lakh`}
                   detail={result.reason === 'turnover'
                     ? 'Your turnover is above the threshold. Apply in REG-01 within 30 days of crossing it.'
@@ -136,7 +136,7 @@ export default function GstRegistrationCheckerPage() {
                   ? `Mandatory, due 31 December.${result.gstr9cRequired ? ' GSTR-9C reconciliation is also required.' : ''}`
                   : 'Optional at this turnover (up to ₹2 crore).'} />
               </ul>
-              <p className="mt-4 text-xs text-gray-500">Based on thresholds under Sections 10, 22 and 24 of the CGST Act and CBIC notifications. Confirm with your CA before acting.</p>
+              <p className="mt-4 text-xs text-muted-foreground">Based on thresholds under Sections 10, 22 and 24 of the CGST Act and CBIC notifications. Confirm with your CA before acting.</p>
             </CardContent>
           </Card>
         )}

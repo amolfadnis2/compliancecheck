@@ -23,9 +23,12 @@ import {
   Receipt,
 } from 'lucide-react';
 
+// One per priced assessment, so the copy can't drift when a type is added
+const ASSESSMENT_COUNT = Object.keys(ASSESSMENT_PRICES).length;
+
 // Trust strip data — honest, verifiable stats only
 const TRUST_SIGNALS = [
-  { stat: '7', label: 'compliance domains covered' },
+  { stat: String(ASSESSMENT_COUNT), label: 'compliance domains covered' },
   { stat: '18+', label: 'Indian laws referenced' },
   { stat: '250+', label: 'compliance questions across all tools' },
   { stat: '15 min', label: 'average to complete' },
@@ -542,7 +545,7 @@ function AssessmentsSection() {
             id="assessments-heading"
             className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4"
           >
-            7 Assessments. Every major compliance domain.
+            {ASSESSMENT_COUNT} Assessments. Every major compliance domain.
           </h2>
 
           {/* Subtitle */}
@@ -729,7 +732,7 @@ function HowItWorksSection() {
     {
       number: '1',
       title: 'Choose Your Assessment',
-      description: 'Pick from 7 domains: labour law, data protection, food safety, POSH, and more.'
+      description: `Pick from ${ASSESSMENT_COUNT} domains: labour law, data protection, food safety, POSH, GST and more.`
     },
     {
       number: '2',

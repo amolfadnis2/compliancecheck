@@ -1,5 +1,5 @@
 /**
- * One entry point for the paid PDF of any of the seven assessments — used by
+ * One entry point for the paid PDF of any of the eight assessments — used by
  * the email route and the share-link routes so every delivery channel sends
  * the same file the download button produces.
  *

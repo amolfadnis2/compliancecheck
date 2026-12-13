@@ -39,7 +39,7 @@ function Toggle<T extends string>({ value, options, onChange, label }: {
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
             className={`rounded-md border px-3 py-2 text-sm font-medium ${
-              value === o.value ? 'border-teal-700 bg-teal-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+              value === o.value ? 'border-teal-700 bg-teal-700 text-white' : 'border-input bg-background text-foreground hover:bg-muted'
             }`}
           >
             {o.label}
@@ -90,7 +90,7 @@ export default function GstCalculatorPage() {
                 id="gst-rate"
                 value={rate}
                 onChange={(e) => setRate(Number(e.target.value) as GstRate)}
-                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               >
                 {GST_RATES.map((r) => <option key={r} value={r}>{GST_RATE_LABELS[r]}</option>)}
               </select>
@@ -106,7 +106,7 @@ export default function GstCalculatorPage() {
           <Card className="mt-6" aria-live="polite">
             <CardHeader><CardTitle>Result</CardTitle></CardHeader>
             <CardContent>
-              <dl className="divide-y divide-gray-200 text-sm">
+              <dl className="divide-y divide-border text-sm">
                 <div className="flex justify-between py-2"><dt>Taxable value</dt><dd className="font-medium">{money(result.taxableValue)}</dd></div>
                 {supply === 'intra' ? (
                   <>
