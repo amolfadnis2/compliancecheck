@@ -21,7 +21,7 @@ function buildLlmsTxt(): string {
   lines.push('# ComplianceCheck')
   lines.push('')
   lines.push(
-    '> ComplianceCheck provides pay-as-you-go compliance assessments and free calculators for Indian small and medium businesses (SMEs). Answer a guided set of questions and get a free compliance summary instantly, with an optional paid full report citing the exact law and a prioritised action plan. Covers Labour Codes, the DPDP Act 2023, the POSH Act 2013, food-business licensing, state-wise statutory requirements, and auto-dealer compliance.',
+    '> ComplianceCheck provides pay-as-you-go compliance assessments and free calculators for Indian small and medium businesses (SMEs). Answer a guided set of questions and get a free compliance summary instantly, with an optional paid full report citing the exact law and a prioritised action plan. Covers Labour Codes, the DPDP Act 2023, the POSH Act 2013, GST compliance, food-business licensing, state-wise statutory requirements, and auto-dealer compliance.',
   )
   lines.push('')
   lines.push(

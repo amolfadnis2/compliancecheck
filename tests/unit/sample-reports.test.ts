@@ -25,6 +25,7 @@ describe('sample reports', () => {
     expect(hasSampleReport(ASSESSMENT_TYPES.LABOUR_CODE)).toBe(true)
     expect(hasSampleReport(ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE)).toBe(true)
     expect(hasSampleReport(ASSESSMENT_TYPES.FOOD_BUSINESS)).toBe(true)
+    expect(hasSampleReport(ASSESSMENT_TYPES.GST_COMPLIANCE)).toBe(true)
   })
 
   /**

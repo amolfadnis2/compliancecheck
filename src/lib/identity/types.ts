@@ -20,6 +20,7 @@ export type Source =
   | 'assessment_posh'
   | 'assessment_food_business'
   | 'assessment_state_wise'
+  | 'assessment_gst_compliance'
   | 'unknown'
 
 export type EmployeeCountRange =

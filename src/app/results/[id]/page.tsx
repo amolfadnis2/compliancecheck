@@ -549,7 +549,7 @@ function GstComplianceResultsView({ assessment }: { assessment: AssessmentData }
 
         <Card className="print:hidden">
           <CardContent className="pt-6">
-            <DownloadWithFeedback assessmentType="gst_compliance" {...ownerContact(assessment)} />
+            <DownloadWithFeedback assessmentType={ASSESSMENT_TYPES.GST_COMPLIANCE} {...ownerContact(assessment)} />
             <p className="text-center text-sm text-gray-500 mt-4">
               Report generated on {new Date().toLocaleDateString('en-IN', {
                 day: 'numeric', month: 'long', year: 'numeric'
