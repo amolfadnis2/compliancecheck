@@ -1,7 +1,7 @@
 /**
  * POST /api/partner/logo — upload a partner (report preparer) logo.
  *
- * Partner mode only (7 paid assessments). Accepts one PNG or JPEG of at most
+ * Partner mode only (8 paid assessments). Accepts one PNG or JPEG of at most
  * 300 KB as multipart field `file`, checks the magic bytes (not just the
  * declared type), stores it in the public `report-logos` bucket under a random
  * name and returns its public URL. The URL is what the browser later sends as

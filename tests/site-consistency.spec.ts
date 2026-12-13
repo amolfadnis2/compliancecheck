@@ -13,6 +13,7 @@ const LANDING_SLUGS = [
   'restaurant-food-business',
   'posh-act-compliance',
   'auto-dealer-compliance',
+  'gst-compliance-health-check',
 ]
 
 const meta = (html: string, attr: string, key: string) =>

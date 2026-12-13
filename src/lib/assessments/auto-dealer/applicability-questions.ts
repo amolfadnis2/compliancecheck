@@ -492,7 +492,7 @@ export const APPLICABILITY_QUESTIONS: AutoDealerQuestion[] = [
     id: 'AD_APP_020',
     phase: 1,
     text: 'Do you engage contract labour (e.g., vehicle washers, security, canteen, valet)? If yes, approximately how many?',
-    helpText: 'Contract Labour (R&A) Act applies when the principal employer (dealership) has >=20 contract workers. Contractors with >=50 workers need their own licence. Contract workers must be covered for EPF/ESI.',
+    helpText: 'Under the OSH Code 2020 (which replaced the Contract Labour Act), the contract labour rules apply once 50 or more contract workers were engaged on any day in the past 12 months. Contract workers must still be covered for EPF/ESI at any headcount.',
     type: 'single_choice',
     options: [
       { value: 'no',       label: 'No — all workers are on direct rolls' },

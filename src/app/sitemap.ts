@@ -6,6 +6,7 @@ import { ASSESSMENT_LAST_REVIEWED } from '@/lib/constants/assessment-types'
 import { SITE_URL } from '@/lib/seo/site'
 import { PAYROLL_RULES_LAST_REVIEWED } from '@/lib/calculators/payroll-statutory-calculator'
 import { GRATUITY_RULES_LAST_REVIEWED } from '@/lib/calculators/gratuity-calculator'
+import { GST_RULES_LAST_REVIEWED } from '@/lib/calculators/gst/constants'
 import { loadEpfParams } from '@/lib/calculators/epf/params.server'
 import { CLUSTER_HUBS, getClusterPosts, hubPath } from '@/lib/blog/clusters'
 import { getPublishedPtStates } from '@/lib/content/professional-tax'
@@ -44,6 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/calculator/pf`, lastModified: epf.verifiedAt, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/calculator/pf-esi-pt`, lastModified: PAYROLL_RULES_LAST_REVIEWED, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/calculators/compliance-penalty-calculator`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE_URL}/calculator/gst`, lastModified: GST_RULES_LAST_REVIEWED, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE_URL}/calculator/gst-registration`, lastModified: GST_RULES_LAST_REVIEWED, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE_URL}/calculator/gst-late-fee`, lastModified: GST_RULES_LAST_REVIEWED, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/calculators/compliance-penalty-calculator/methodology`, changeFrequency: 'monthly', priority: 0.8 },
     // Utility / legal
     { url: `${SITE_URL}/about`, changeFrequency: 'monthly', priority: 0.6 },

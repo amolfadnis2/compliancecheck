@@ -51,6 +51,7 @@ const ASSESSMENTS: { type: AssessmentType; path: string; blurb: string; featured
   { type: ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE, path: '/assessment/state-wise-compliance', blurb: 'Shops & Establishments and other state laws that apply.' },
   { type: ASSESSMENT_TYPES.FOOD_BUSINESS, path: '/assessment/food-business', blurb: 'FSSAI licensing and food safety for restaurants and food businesses.' },
   { type: ASSESSMENT_TYPES.AUTO_DEALER, path: '/assessment/auto-dealer', blurb: 'Dealership-specific compliance for automobile dealers.' },
+  { type: ASSESSMENT_TYPES.GST_COMPLIANCE, path: '/assessment/gst-compliance', blurb: 'GST process check: registration, e-invoice, ITC and IMS, reverse charge, returns and notices.' },
 ]
 
 const SAMPLES = [

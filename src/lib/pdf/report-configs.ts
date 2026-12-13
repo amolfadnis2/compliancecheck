@@ -166,7 +166,7 @@ export const POSH_CONFIG: ReportConfig = {
   legislationLine2: 'Prevention, Prohibition and Redressal',
   filenamePrefix: 'POSH-Compliance-Report',
   resources: [
-    { name: 'WCD Ministry (POSH)', url: 'https://wcd.nic.in' },
+    { name: 'POSH Act, 2013 (Gazette copy, WCD Ministry)', url: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf' },
     { name: 'SHe-Box Portal', url: 'https://shebox.nic.in' },
     { name: 'State Labour Dept Portals', url: 'Check your state government website' },
     { name: 'National Commission for Women', url: 'https://ncw.nic.in' },
@@ -227,5 +227,41 @@ export const FOOD_BUSINESS_CONFIG: ReportConfig = {
     { item: 'Fire NOC Renewal', date: 'Annually (state-specific)' },
     { item: 'Trade License Renewal', date: 'March 31 annually' },
     { item: 'POSH Annual Report', date: 'January 31' },
+  ],
+}
+
+// ============================================================================
+// GST COMPLIANCE HEALTH CHECK
+// ============================================================================
+
+export const GST_COMPLIANCE_CONFIG: ReportConfig = {
+  lastReviewed: getLastReviewedLabel(ASSESSMENT_TYPES.GST_COMPLIANCE),
+  assessmentTitle: 'GST Compliance Health Check',
+  assessmentSubtitle: 'Assessment Report',
+  legislationDescription: 'Goods and Services Tax: Registration, Invoicing, ITC, Returns & Notices',
+  legislationLine2: 'CGST Act 2017 | IGST Act 2017 | CGST Rules 2017',
+  filenamePrefix: 'GST-Compliance-Health-Check',
+  resources: [
+    { name: 'GST Portal', url: 'https://www.gst.gov.in' },
+    { name: 'CBIC GST (Acts, Rules, Notifications, Rates)', url: 'https://cbic-gst.gov.in' },
+    { name: 'E-invoice Portal (IRP)', url: 'https://einvoice1.gst.gov.in' },
+    { name: 'E-way Bill Portal', url: 'https://ewaybillgst.gov.in' },
+    { name: 'GST Search Taxpayer', url: 'https://services.gst.gov.in/services/searchtp' },
+  ],
+  legislation: [
+    'Central Goods and Services Tax Act, 2017',
+    'Integrated Goods and Services Tax Act, 2017',
+    'Central Goods and Services Tax Rules, 2017',
+    'State / UT Goods and Services Tax Acts',
+    'GST rate notifications (GST 2.0, effective 22 September 2025)',
+  ],
+  deadlines: [
+    { item: 'GSTR-1 (monthly / QRMP)', date: '11th of next month / 13th after quarter' },
+    { item: 'IMS action and GSTR-2B review', date: 'Before the 14th of next month' },
+    { item: 'GSTR-3B (monthly / QRMP)', date: '20th of next month / 22nd-24th after quarter' },
+    { item: 'CMP-08 (composition)', date: '18th after each quarter' },
+    { item: 'GSTR-4 (composition annual)', date: '30 June' },
+    { item: 'GSTR-9 / GSTR-9C', date: '31 December' },
+    { item: 'Credit notes for the year', date: '30 November after the financial year' },
   ],
 }

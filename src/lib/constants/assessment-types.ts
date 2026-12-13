@@ -22,6 +22,7 @@ export const ASSESSMENT_TYPES = {
   FOOD_BUSINESS: 'food_business',
   POSH: 'posh',
   AUTO_DEALER: 'auto_dealer',
+  GST_COMPLIANCE: 'gst_compliance',
 } as const;
 
 // Type for assessment type values
@@ -37,6 +38,7 @@ export const ASSESSMENT_PRICING: Record<AssessmentType, PricingTier> = {
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: 'paid',
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: 'paid',
   [ASSESSMENT_TYPES.AUTO_DEALER]: 'paid',
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: 'paid',
 };
 
 export function isPaidAssessment(type: AssessmentType): boolean {
@@ -58,6 +60,7 @@ export const ASSESSMENT_PRICES: Record<AssessmentType, AssessmentPriceConfig> = 
   [ASSESSMENT_TYPES.FOOD_BUSINESS]:         { amountPaise: 99900,  live: true },
   [ASSESSMENT_TYPES.POSH]:                  { amountPaise: 199900, live: true },
   [ASSESSMENT_TYPES.AUTO_DEALER]:           { amountPaise: 299900, live: true },
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]:        { amountPaise: 49900,  live: true },
 };
 
 /**
@@ -73,7 +76,8 @@ export const ASSESSMENT_LAST_REVIEWED: Record<AssessmentType, string> = {
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: '2026-11-22',
   [ASSESSMENT_TYPES.FOOD_BUSINESS]:         '2026-11-22',
   [ASSESSMENT_TYPES.POSH]:                  '2026-11-22',
-  [ASSESSMENT_TYPES.AUTO_DEALER]:           '2026-11-22',
+  [ASSESSMENT_TYPES.AUTO_DEALER]:           '2026-12-11',
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]:        '2026-12-13',
 };
 
 const MONTH_NAMES = [
@@ -118,6 +122,7 @@ export function getAssessmentDisplayName(type: AssessmentType): string {
     [ASSESSMENT_TYPES.FOOD_BUSINESS]: 'Restaurant & Food Business Compliance',
     [ASSESSMENT_TYPES.POSH]: 'POSH Act 2013 Compliance',
     [ASSESSMENT_TYPES.AUTO_DEALER]: 'Auto Dealer Compliance Assessment',
+    [ASSESSMENT_TYPES.GST_COMPLIANCE]: 'GST Compliance Health Check',
   };
   return displayNames[type] || type;
 }

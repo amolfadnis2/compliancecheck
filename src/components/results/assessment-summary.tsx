@@ -22,7 +22,7 @@ const PRIORITY_STYLES: Record<string, string> = {
 
 /**
  * Shared summary page for every paid assessment, shown before payment. Same
- * sections, same order, for all seven assessments:
+ * sections, same order, for all eight assessments:
  *   1. Overall score            4. Category scores vs other companies
  *   2. Critical gaps            5. Relevant legal references (Acts)
  *   3. Top three actions        6. Pay for the detailed report

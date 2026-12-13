@@ -10,7 +10,7 @@ PSQL=(psql -X -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d postgres -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"
 "${PSQL[@]}" -d "$DB" -f supabase/tests/shim.sql
 "${PSQL[@]}" -d "$DB" -f supabase/baseline/20261130_live_schema.sql
-for f in $(ls supabase/migrations/2026113*.sql supabase/migrations/2026120*.sql 2>/dev/null | sort); do
+for f in $(ls supabase/migrations/2026113*.sql supabase/migrations/202612*.sql 2>/dev/null | sort); do
   echo "migrate: $f"
   "${PSQL[@]}" -d "$DB" -f "$f"
   # Every migration must be re-runnable (idempotent).

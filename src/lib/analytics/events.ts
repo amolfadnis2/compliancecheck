@@ -72,6 +72,15 @@ export interface BlogCtaClickedProps {
   assessment_slug: string;
   assessment_type: AssessmentType;
   variant: 'top' | 'inline' | 'end';
+  /** 'post_specific' when the CTA used the post's own hook copy (see BLOG_CTA_MAP), else 'generic'. */
+  copy?: 'generic' | 'post_specific';
+}
+
+/** A link on one assessment's landing page that offers a shorter assessment instead. */
+export interface AssessmentCrossLinkClickedProps {
+  from_type: AssessmentType;
+  to_type: AssessmentType;
+  placement: 'landing_hero';
 }
 
 export interface AssessmentProgressProps {
@@ -323,6 +332,7 @@ export const ANALYTICS_EVENTS = {
   ASSESSMENT_LANDING_VIEW: 'assessment_landing_view',
   ASSESSMENT_STARTED: 'assessment_started',
   BLOG_CTA_CLICKED: 'blog_cta_clicked',
+  ASSESSMENT_CROSS_LINK_CLICKED: 'assessment_cross_link_clicked',
   ASSESSMENT_PROGRESS: 'assessment_progress',
   ASSESSMENT_ABANDONED: 'assessment_abandoned',
   ASSESSMENT_COMPLETED: 'assessment_completed',
@@ -368,7 +378,7 @@ export const ANALYTICS_EVENTS = {
   BRANDED_REPORT_GENERATED: 'branded_report_generated',
   BRANDED_REPORT_EMAILED: 'branded_report_emailed',
 
-  // Contact step (end of the 7 paid assessments)
+  // Contact step (end of the 8 paid assessments)
   CONTACT_STEP_VIEWED: 'contact_step_viewed',
   CONTACT_STEP_SUBMITTED: 'contact_step_submitted',
   CONTACT_STEP_ABANDONED: 'contact_step_abandoned',

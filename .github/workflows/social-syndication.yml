@@ -18,6 +18,9 @@ permissions:
 jobs:
   syndicate:
     runs-on: ubuntu-latest
+    # `secrets` is not allowed in a step-level `if:`, so expose it via env.
+    env:
+      SOCIAL_WEBHOOK_URL: ${{ secrets.SOCIAL_WEBHOOK_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,9 +50,7 @@ jobs:
           fi
 
       - name: Notify scheduler (optional)
-        if: ${{ secrets.SOCIAL_WEBHOOK_URL != '' }}
-        env:
-          SOCIAL_WEBHOOK_URL: ${{ secrets.SOCIAL_WEBHOOK_URL }}
+        if: ${{ env.SOCIAL_WEBHOOK_URL != '' }}
         run: |
           curl -fsS -X POST "$SOCIAL_WEBHOOK_URL" \
             -H "Content-Type: application/json" \

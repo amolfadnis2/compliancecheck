@@ -259,7 +259,7 @@ export default function StatutoryHealthAssessmentPage() {
                 </div>
               </div>
               <CardTitle className="text-2xl">Statutory Health Check</CardTitle>
-              <CardDescription>Quick 10-minute assessment for PF, ESI, PT, Gratuity &amp; Bonus compliance</CardDescription>
+              <CardDescription>12 yes/no questions, about 5 minutes: PF, ESI, PT, Gratuity &amp; Bonus compliance</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={onBusinessSubmit} className="space-y-4" noValidate>

@@ -620,21 +620,21 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
   {
     id: 'AD_P2_029',
     phase: 2,
-    text: 'Is the Contract Labour Registration Certificate (RC) from the Labour Commissioner current and does it name all current contractors and their headcount?',
-    helpText: 'Under Contract Labour (R&A) Act, the principal employer (dealership) must hold an RC if it employs >=20 contract workers. The RC must be updated when contractors or headcount changes.',
+    text: 'Is the dealership\'s registration with the Labour Department current, and does it list all current contractors and their contract labour headcount?',
+    helpText: 'Under the OSH Code 2020, the contract labour rules apply once 50 or more contract workers were engaged on any day in the past 12 months. The principal employer (dealership) must keep its registration updated when contractors or headcount change, and use only licensed contractors.',
     type: 'yes_no',
     weight: 7,
     complianceArea: 'contract_labour',
-    source: 'Research §4.4, Contract Labour (R&A) Act 1970 §7',
+    source: 'Research §4.4, OSH Code 2020 §3 and §45',
     gapTemplate: {
       finding: 'RC for contract labour not current or not covering all contractors.',
-      recommendation: 'Apply for RC from Labour Commissioner (Form I); update when contractors change; display RC at premises.',
+      recommendation: 'Update the establishment registration on the Labour Department portal with all contractors and headcount; check each contractor holds a licence; keep the registration displayed at premises.',
       timeline: '30_days',
       penaltyExposure: 'Rs.500 to Rs.1,000 per default; prosecution; denial of contract work',
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) =>
-      p.hasContractLabour && p.contractWorkerCount >= 20,
+      p.hasContractLabour && p.contractWorkerCount >= 50,
   },
   {
     id: 'AD_P2_030',

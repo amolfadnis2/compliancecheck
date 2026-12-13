@@ -77,8 +77,8 @@ export default function BlogPostPage({ params }: Params) {
   ]
   const components = {
     ...blogMdxComponents(post.slug),
-    [TOP_SLOT]: () => <AssessmentCTA assessment={cta.assessment} variant="top" postSlug={post.slug} />,
-    [INLINE_SLOT]: () => <AssessmentCTA assessment={cta.assessment} variant="inline" postSlug={post.slug} />,
+    [TOP_SLOT]: () => <AssessmentCTA assessment={cta.assessment} variant="top" postSlug={post.slug} hook={cta.hook} />,
+    [INLINE_SLOT]: () => <AssessmentCTA assessment={cta.assessment} variant="inline" postSlug={post.slug} hook={cta.hook} />,
   }
 
   return (

@@ -19,6 +19,7 @@ import {
   adaptDPDP,
   adaptStateWise,
   adaptFoodBusiness,
+  adaptGstCompliance,
 } from './report-data-adapter'
 
 type ReportAdapter = (data: AssessmentData) => UnifiedReportData
@@ -29,6 +30,7 @@ export const REPORT_ADAPTERS: Record<string, ReportAdapter> = {
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: adaptStateWise,
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: adaptFoodBusiness,
   [ASSESSMENT_TYPES.STATUTORY_HEALTH]: adaptStatutoryHealth,
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: adaptGstCompliance,
 }
 
 /**

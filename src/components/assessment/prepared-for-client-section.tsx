@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Partner mode block for Step 0 of the 7 paid assessments.
+ * Partner mode block for Step 0 of the 8 paid assessments.
  *
  * A tick box — "I'm a CA / CS / lawyer / consultant filling this in for a
  * client" — that reveals the partner's details to show on the report (firm,

@@ -40,6 +40,11 @@ export const LANDING_RELATED_LINKS: Record<AssessmentType, RelatedLink[]> = {
     { href: '/blog/fssai-penalties-improvement-notices-and-product-recalls', label: 'FSSAI penalties, improvement notices and recalls' },
     { href: '/blog/the-complete-compliance-checklist-for-restaurants-and-qsrs-in-india', label: 'Restaurant and QSR compliance checklist' },
   ],
+  [ASSESSMENT_TYPES.GST_COMPLIANCE]: [
+    { href: '/calculator/gst-late-fee', label: 'GST late fee and interest calculator' },
+    { href: '/calculator/gst-registration', label: 'GST registration and composition limit checker' },
+    { href: '/blog/gst-registration-thresholds-for-small-businesses', label: 'GST registration thresholds for small businesses' },
+  ],
   [ASSESSMENT_TYPES.AUTO_DEALER]: [
     { href: '/blog/misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance', label: 'MISP in insurance: full form, meaning and IRDAI guidelines' },
     { href: '/blog/dealer-trade-certificate-and-cmvr-obligations', label: 'Dealer trade certificate and CMVR obligations' },

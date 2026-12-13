@@ -146,6 +146,7 @@ export const CLUSTER_HUBS: ClusterHub[] = [
  * Update when the traffic mix changes.
  */
 export const FEATURED_POST_SLUGS = [
+  'the-2027-master-compliance-calendar-all-laws-one-page',
   'leave-rules-under-the-labour-codes-el-cl-sl-and-encashment',
   'posh-act-icc-requirements',
   'professional-tax-state-wise-guide',

@@ -7,6 +7,7 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { QuickCheckLink } from '@/components/site/QuickCheckLink'
 
 export const metadata: Metadata = {
   title: 'State-wise Compliance Check: Professional Tax, LWF, S&E',
@@ -60,6 +61,7 @@ export default function StateWiseCompliancePage() {
               <Link href="/assessment/state-wise-compliance" className={styles.btnPrimary} style={{ background: accentColor, boxShadow: `0 4px 14px ${accentColor}50` }}>
                 Check My State →
               </Link>
+              <QuickCheckLink fromType={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} color={accentColor} />
             </div>
             <div className={styles.heroVisual}>
               <div className={styles.visualHeader}>

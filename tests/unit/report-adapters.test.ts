@@ -15,6 +15,8 @@ import { ALL_DPDP_QUESTIONS } from '@/lib/assessments/dpdp-questions'
 import { PHASE2_QUESTIONS } from '@/lib/assessments/state-wise-compliance-questions'
 import { STATUTORY_HEALTH_QUESTIONS } from '@/lib/assessments/statutory-health-questions'
 import { LABOUR_CODE_QUESTIONS } from '@/lib/assessments/labour-code-questions'
+import { GST_QUESTIONS } from '@/lib/assessments/gst-compliance-questions'
+import { GST_COMPLIANCE_RULES } from '@/lib/assessments/gst-compliance-rules'
 import { AREA_OFFICIAL_LINKS } from '@/lib/assessments/auto-dealer/rules-engine'
 import type { ComplianceRule } from '@/types/compliance'
 
@@ -31,6 +33,7 @@ describe('compliance rule coverage', () => {
     ['dpdp', ALL_DPDP_QUESTIONS, DPDP_COMPLIANCE_RULES],
     ['state_wise_compliance', PHASE2_QUESTIONS, STATE_WISE_COMPLIANCE_RULES],
     ['food_business', ALL_FOOD_BUSINESS_QUESTIONS, FOOD_COMPLIANCE_RULES],
+    ['gst_compliance', GST_QUESTIONS, GST_COMPLIANCE_RULES],
   ]
 
   it.each(banks)('%s: every compliance question has a rule', (_type, questions, rules) => {
