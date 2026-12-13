@@ -127,6 +127,19 @@ export const CLUSTER_HUBS: ClusterHub[] = [
     calculators: ['penalty'],
   },
   {
+    key: 'gst',
+    name: 'GST',
+    title: 'GST Compliance Guides for Businesses',
+    description:
+      'Guides to GST for Indian businesses: registration, composition, e-invoicing, ITC and GSTR-2B, returns, late fees, annual returns and notices.',
+    intro: [
+      'GST touches every sale and purchase, so small process gaps repeat every month and surface later as interest, blocked input tax credit or a notice.',
+      'These guides cover when you must register, the composition scheme, e-invoicing and e-way bills, input tax credit reconciliation, return filing, late fees, the annual return and how to answer GST notices.',
+    ],
+    assessment: ASSESSMENT_TYPES.GST_COMPLIANCE,
+    calculators: ['gst-registration', 'gst-late-fee', 'gst'],
+  },
+  {
     key: 'business-compliance',
     name: 'Licences, safety & business compliance',
     title: 'Licences, Safety & Business Compliance',

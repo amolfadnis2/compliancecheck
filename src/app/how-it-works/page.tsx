@@ -1,14 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, type AssessmentType } from '@/lib/constants/assessment-types'
-import { 
-  Building2, 
-  ClipboardCheck, 
-  FileCheck2, 
-  Download, 
-  ArrowRight, 
-  CheckCircle2, 
+import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, getAssessmentDisplayName, type AssessmentType } from '@/lib/constants/assessment-types'
+import { getSampleReportPath, SAMPLE_REPORT_SLUGS } from '@/lib/pdf/sample-report-paths'
+import { GST_CATEGORIES } from '@/lib/assessments/gst-compliance-questions'
+import {
+  Building2,
+  ClipboardCheck,
+  FileCheck2,
+  Download,
+  ArrowRight,
+  CheckCircle,
+  CheckCircle2,
+  Receipt,
   AlertTriangle, 
   XCircle,
   Clock,
@@ -21,6 +25,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 const fullPriceLabel = (type: AssessmentType) =>
   `₹${Math.round(ASSESSMENT_PRICES[type].amountPaise / 100).toLocaleString('en-IN')}`
+
+const gstSamplePath = getSampleReportPath(ASSESSMENT_TYPES.GST_COMPLIANCE)
 
 export default function HowItWorksPage() {
   return (
@@ -466,6 +472,148 @@ export default function HowItWorksPage() {
             </div>
           </div>
 
+        </div>
+      </section>
+
+      {/* Worked example: GST Compliance Health Check + real sample PDF */}
+      <section className="py-16 px-4 bg-white border-t border-gray-100" id="gst-example">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <span className="inline-flex items-center gap-2 bg-teal-50 border border-teal-100 rounded-full px-4 py-1.5 text-sm text-teal-700 font-medium mb-4">
+              <Receipt className="h-4 w-4" />
+              Worked example
+            </span>
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">
+              Example: the GST Compliance Health Check
+            </h2>
+            <p className="text-gray-600 max-w-3xl mx-auto">
+              The same five steps, applied to GST. You only answer the questions that fit your
+              registration, turnover and set-up, and you can download the full sample report below
+              before you pay anything.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-4 mb-10">
+            {[
+              {
+                title: 'Your GST set-up',
+                desc: 'Registered or not, turnover band, and (if registered) composition, marketplace sales and inter-state goods.',
+              },
+              {
+                title: 'Tailored questions',
+                desc: `Yes / No checks across ${GST_CATEGORIES.length} areas. E-invoice questions only appear if your turnover needs them.`,
+              },
+              {
+                title: 'Free score',
+                desc: 'Area-wise score, critical gaps and your top three actions, after you tell us where to send the report.',
+              },
+              {
+                title: `Full PDF for ${fullPriceLabel(ASSESSMENT_TYPES.GST_COMPLIANCE)}`,
+                desc: 'Dated action plan with legal references, penalties and a GST portal link for every fix.',
+              },
+            ].map((step, i) => (
+              <div key={step.title} className="bg-gray-50 border border-gray-200 rounded-xl p-5">
+                <div className="w-9 h-9 rounded-lg bg-teal-700 text-white flex items-center justify-center font-bold mb-3">
+                  {i + 1}
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-1">{step.title}</h3>
+                <p className="text-sm text-gray-600">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <Card className="bg-white text-gray-900 border-2 border-teal-200 shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-teal-800 to-teal-600 text-white">
+              <CardTitle className="text-white text-lg flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                What&apos;s inside the sample GST report
+              </CardTitle>
+              <CardDescription className="text-teal-100">
+                A real PDF from our report generator, filled in for a fictional company.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 className="font-semibold text-gray-900 mb-3">Areas checked</h4>
+                  <ul className="space-y-2">
+                    {GST_CATEGORIES.map((cat) => (
+                      <li key={cat.id} className="flex items-start gap-2 text-sm text-gray-700">
+                        <CheckCircle className="h-4 w-4 text-teal-600 mt-0.5 flex-shrink-0" />
+                        <span>
+                          <span className="font-medium">{cat.name}</span>
+                          <span className="text-gray-500">: {cat.description}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-gray-900 mb-3">In every report</h4>
+                  <ul className="space-y-2 text-sm text-gray-700">
+                    {[
+                      'Overall score and a score for each area, next to the average for similar businesses',
+                      'Critical gaps that carry notice or demand risk, flagged first',
+                      'Action plan split into 0-30, 31-90 and 90+ days',
+                      'The section, rule or notification behind each finding, with the penalty',
+                      'A GST portal link or office to approach for every action',
+                      'Legal references appendix you can hand to your CA',
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                {gstSamplePath && (
+                  <Button asChild className="bg-teal-700 hover:bg-teal-800 text-white w-full sm:w-auto">
+                    <a href={gstSamplePath} target="_blank" rel="noopener noreferrer">
+                      <Download className="h-4 w-4 mr-2" />
+                      Download the sample GST report (PDF)
+                    </a>
+                  </Button>
+                )}
+                <Button asChild variant="outline" className="bg-white text-gray-900 border-gray-300 hover:bg-gray-50 w-full sm:w-auto">
+                  <Link href="/assessments/landing/gst-compliance-health-check">
+                    About the GST Health Check
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Link>
+                </Button>
+              </div>
+
+              <div className="mt-6 border-t pt-4">
+                <p className="text-sm text-gray-600 mb-2">Not ready for the full check? Try the free GST calculators:</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                  <Link href="/calculator/gst-registration" className="text-teal-700 hover:underline">GST registration &amp; composition checker</Link>
+                  <Link href="/calculator/gst-late-fee" className="text-teal-700 hover:underline">GST late fee &amp; interest calculator</Link>
+                  <Link href="/calculator/gst" className="text-teal-700 hover:underline">GST calculator</Link>
+                  <Link href="/guides/gst" className="text-teal-700 hover:underline">GST guides</Link>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="mt-10 text-center">
+            <h3 className="font-semibold text-gray-900 mb-3">Sample reports for every assessment</h3>
+            <div className="flex flex-wrap justify-center gap-3">
+              {Object.entries(SAMPLE_REPORT_SLUGS).map(([slug, type]) => (
+                <a
+                  key={slug}
+                  href={`/api/sample-report/${slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-full text-sm text-gray-700 hover:border-blue-300 hover:text-blue-700"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  {getAssessmentDisplayName(type)}
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

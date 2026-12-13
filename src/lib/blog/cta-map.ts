@@ -6,8 +6,8 @@
  *
  * Built from these topic rules (first match wins), then hand-reviewed:
  *   POSH posts -> POSH; auto-dealer posts -> Auto Dealer; restaurant / food
- *   posts -> Food Business; DPDP posts -> DPDP; Professional Tax and
- *   state-specific posts -> State-wise; factory licence, canteen / creche,
+ *   posts -> Food Business; GST posts -> GST Compliance; DPDP posts -> DPDP;
+ *   Professional Tax and state-specific posts -> State-wise; factory licence, canteen / creche,
  *   DG sets, BOCW -> Statutory Health; leave, PF/ESI, gratuity, standing
  *   orders, contract labour, registers, Labour Code mapping -> Labour Code;
  *   everything else -> Statutory Health.
@@ -28,8 +28,17 @@ export type BlogCluster =
   | 'food-business'
   | 'auto-dealers'
   | 'business-compliance'
+  | 'gst'
 
-export type BlogCalculator = 'gratuity' | 'pf' | 'pf-esi-pt' | 'ctc' | 'penalty'
+export type BlogCalculator =
+  | 'gratuity'
+  | 'pf'
+  | 'pf-esi-pt'
+  | 'ctc'
+  | 'penalty'
+  | 'gst'
+  | 'gst-registration'
+  | 'gst-late-fee'
 
 /**
  * Post-specific CTA copy, tied to the question the reader searched for.
@@ -75,6 +84,21 @@ export const BLOG_CALCULATORS: Record<BlogCalculator, { href: string; name: stri
     href: '/calculators/compliance-penalty-calculator',
     name: 'Compliance Penalty Calculator',
     blurb: 'Estimate your penalty exposure across DPDP, the Labour Codes, PF/ESI, POSH and more.',
+  },
+  gst: {
+    href: '/calculator/gst',
+    name: 'GST Calculator',
+    blurb: 'Add or remove GST at any slab and split it into CGST + SGST or IGST.',
+  },
+  'gst-registration': {
+    href: '/calculator/gst-registration',
+    name: 'GST Registration & Composition Checker',
+    blurb: 'Check whether you must register in your state, whether composition fits, and whether e-invoice and GSTR-9 / 9C apply.',
+  },
+  'gst-late-fee': {
+    href: '/calculator/gst-late-fee',
+    name: 'GST Late Fee & Interest Calculator',
+    blurb: 'Work out the late fee and interest on a delayed GSTR-3B, GSTR-1, GSTR-4 or GSTR-9, and whether it is time-barred.',
   },
 }
 
@@ -155,6 +179,15 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'dpdp-readiness-in-30-days-the-sme-sprint-plan': { assessment: DPDP, cluster: 'dpdp' },
   'dpdp-vs-gdpr-a-side-by-side-for-companies-that-do-both': { assessment: DPDP, cluster: 'dpdp' },
   'dpdp-vs-the-old-spdi-rules-what-actually-changed': { assessment: DPDP, cluster: 'dpdp' },
+  'e-invoicing-applicability-and-the-30-day-irp-rule': {
+    assessment: GST,
+    cluster: 'gst',
+    calculator: 'gst-registration',
+    hook: {
+      question: 'Crossed the e-invoice threshold? Check IRN generation, e-way bills and the rest of your GST process in one guided check.',
+      action: 'Run the GST Health Check',
+    },
+  },
   'edli-vs-term-life-what-your-pf-already-covers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf' },
   'emergency-drills-and-evacuation-records-inspectors-ask-for': { assessment: SH, cluster: 'business-compliance' },
   'employee-records-what-to-keep-and-for-how-long': { assessment: SH, cluster: 'business-compliance' },
@@ -200,7 +233,42 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'gratuity-vs-superannuation-vs-nps-how-they-actually-differ': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'gratuity' },
   'group-health-insurance-for-employees-mandate-or-myth': { assessment: SH, cluster: 'business-compliance' },
   'gst-and-tcs-on-vehicle-sales': { assessment: AUTO, cluster: 'auto-dealers' },
-  'gst-registration-thresholds-for-small-businesses': { assessment: GST, cluster: 'business-compliance' },
+  'gst-composition-scheme-who-qualifies-and-when-it-hurts': {
+    assessment: GST,
+    cluster: 'gst',
+    calculator: 'gst-registration',
+    hook: {
+      question: 'On composition, or thinking of it? Check your scheme choice alongside invoicing, ITC and return filing in one guided GST check.',
+      action: 'Run the GST Health Check',
+    },
+  },
+  'gst-late-fees-and-interest-gstr-3b-gstr-1-gstr-9': {
+    assessment: GST,
+    cluster: 'gst',
+    calculator: 'gst-late-fee',
+    hook: {
+      question: 'Paying late fees or interest more than once a year? Find the filing gaps behind them before they turn into a notice.',
+      action: 'Check your GST filing',
+    },
+  },
+  'gst-notices-asmt-10-drc-01-and-how-to-respond': {
+    assessment: GST,
+    cluster: 'gst',
+    hook: {
+      question: 'Most GST notices start with a mismatch you could have caught. Check your returns, ITC and records for the usual triggers.',
+      action: 'Find your notice risks',
+    },
+  },
+  'gst-registration-thresholds-for-small-businesses': { assessment: GST, cluster: 'gst', calculator: 'gst-registration' },
+  'gstr-9-and-9c-annual-return-who-must-file': {
+    assessment: GST,
+    cluster: 'gst',
+    calculator: 'gst-late-fee',
+    hook: {
+      question: 'Does your GSTR-9 match your books, your GSTR-1 and your 3B? Check the whole year before the annual return locks it in.',
+      action: 'Run the GST Health Check',
+    },
+  },
   'handling-a-complaint-found-to-be-false': { assessment: POSH, cluster: 'posh' },
   'handling-a-data-principal-rights-request-the-dsar-workflow': { assessment: DPDP, cluster: 'dpdp' },
   'hazardous-waste-rules-for-workshops-and-small-units': { assessment: SH, cluster: 'business-compliance' },
@@ -215,6 +283,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'in-house-vs-outsourced-payroll-what-actually-changes': { assessment: SH, cluster: 'payroll-pf-esi' },
   'insurance-wont-save-you-from-these-five-compliance-failures': { assessment: SH, cluster: 'business-compliance' },
   'interns-apprentices-and-consultants-do-you-owe-pf-and-esi': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
+  'itc-reconciliation-gstr-2b-ims-and-rule-88d': {
+    assessment: GST,
+    cluster: 'gst',
+    hook: {
+      question: 'Claiming ITC that is not in your GSTR-2B? Check your reconciliation, IMS actions and reversals before the department does.',
+      action: 'Check your ITC process',
+    },
+  },
   'labour-codes-2025-employer-checklist': { assessment: LC, cluster: 'labour-codes' },
   'labour-codes-9-things-hr-must-fix-in-the-next-90-days': { assessment: LC, cluster: 'labour-codes' },
   'labour-codes-state-tracker-which-states-have-notified-rules': { assessment: SW, cluster: 'state-compliance' },
@@ -371,7 +447,7 @@ export const ASSESSMENT_DEFAULT_CLUSTER: Record<AssessmentType, BlogCluster> = {
   [FOOD]: 'food-business',
   [POSH]: 'posh',
   [AUTO]: 'auto-dealers',
-  [GST]: 'business-compliance',
+  [GST]: 'gst',
 }
 
 /**

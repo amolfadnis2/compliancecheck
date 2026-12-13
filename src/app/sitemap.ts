@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next'
 import { ASSESSMENT_META, describeAssessment } from '@/lib/seo/assessment-meta'
 import { getAllPosts } from '@/lib/blog/posts'
 import { getAllStateSlugs, getStateBySlug, getStateCompliance } from '@/lib/content/state-compliance'
-import { ASSESSMENT_LAST_REVIEWED } from '@/lib/constants/assessment-types'
+import { ASSESSMENT_LAST_REVIEWED, ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { SITE_URL } from '@/lib/seo/site'
 import { PAYROLL_RULES_LAST_REVIEWED } from '@/lib/calculators/payroll-statutory-calculator'
 import { GRATUITY_RULES_LAST_REVIEWED } from '@/lib/calculators/gratuity-calculator'
@@ -36,7 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // calculator rules review date). Never use the build time.
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1.0 },
-    { url: `${SITE_URL}/how-it-works`, changeFrequency: 'monthly', priority: 0.9 },
+    // Shows the GST walkthrough + sample report, so it changes when GST content is reviewed.
+    { url: `${SITE_URL}/how-it-works`, lastModified: ASSESSMENT_LAST_REVIEWED[ASSESSMENT_TYPES.GST_COMPLIANCE], changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/for-professionals`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/blog`, lastModified: latest(posts.map((p) => p.lastReviewed ?? p.date)), changeFrequency: 'weekly', priority: 0.9 },
     // Calculators - high-traffic free tools
