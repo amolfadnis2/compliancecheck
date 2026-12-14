@@ -6,6 +6,7 @@ import { Download, Mail, Loader2, Check } from 'lucide-react'
 import { createBrowserClient } from '@supabase/ssr'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { analytics, type AssessmentType } from '@/lib/analytics'
+import { reportDeliveryPath } from '@/lib/report/delivery-path'
 
 // Helper to detect UUID format
 function isValidUUID(id: string): boolean {
@@ -70,6 +71,8 @@ interface DownloadButtonsProps {
   assessmentType?: string
   autoTrigger?: 'download' | 'email' | null
   complianceScore?: number
+  /** Owner email from the server-rendered results page (the browser cannot read the row). */
+  ownerEmail?: string
 }
 
 // ============================================================================
@@ -103,63 +106,23 @@ function getStatusColour(score: number): [number, number, number] {
 // DATA RESOLUTION HELPERS (shared by download + email handlers)
 // ============================================================================
 
-// Map an API row into the AssessmentData shape used here.
-function mapApiData(apiData: Record<string, unknown>): AssessmentData {
-  return {
-    id: apiData.id as string,
-    assessment_type: apiData.assessment_type as string,
-    overall_score: apiData.overall_score as number | undefined,
-    category_scores: apiData.category_scores as AssessmentData['category_scores'],
-    responses: apiData.responses as AssessmentData['responses'],
-    userDetails: apiData.userDetails as AssessmentData['userDetails'],
-  }
-}
-
-// Resolve assessment data for an id: localStorage/state for local/temp ids,
-// API fetch for database ids. Returns null when nothing is found so callers
-// can apply their own fallback.
-async function resolveAssessmentData(
+// Resolve a local_/temp_ fallback assessment (no server copy) from state or
+// localStorage. Null when nothing is stored on this device.
+function resolveLocalAssessmentData(
   id: string,
   stateData: AssessmentData | null
-): Promise<AssessmentData | null> {
-  if (id.startsWith('local_') || id.startsWith('temp_')) {
-    if (stateData) return stateData
-    try {
-      const stored = localStorage.getItem(`assessment_${id}`)
-      if (stored) return JSON.parse(stored)
-    } catch (e) {
-      console.error('Error loading from localStorage:', e)
-    }
-    return null
-  }
-
+): AssessmentData | null {
+  if (stateData) return stateData
   try {
-    const response = await fetch('/api/assessment/' + id)
-    if (response.ok) {
-      return mapApiData(await response.json())
-    }
-  } catch (fetchError) {
-    console.error('Error fetching assessment:', fetchError)
+    const stored = localStorage.getItem(`assessment_${id}`)
+    if (stored) return JSON.parse(stored)
+  } catch (e) {
+    console.error('Error loading from localStorage:', e)
   }
   return null
 }
 
-// Minimal demo fallback used when no assessment data could be resolved.
-function fallbackAssessmentData(id: string): AssessmentData {
-  return {
-    id,
-    assessment_type: ASSESSMENT_TYPES.STATUTORY_HEALTH,
-    overall_score: 65,
-    category_scores: {
-      pf: { percentage: 70 },
-      esi: { percentage: 60 },
-      pt: { percentage: 65 },
-      gratuity: { percentage: 55 },
-      bonus: { percentage: 70 },
-    },
-    userDetails: { companyName: 'Demo Company' },
-  }
-}
+const LOCAL_REPORT_MISSING = 'Report data was not found on this device. Please retake the assessment.'
 
 // Email can live in many places depending on assessment type. Check them all.
 function resolveEmail(data: AssessmentData): string | undefined {
@@ -203,7 +166,7 @@ function filenameFromDisposition(header: string | null, fallback: string): strin
 // MAIN COMPONENT
 // ============================================================================
 
-export function DownloadButtons({ assessmentId, assessmentType: propAssessmentType, autoTrigger, complianceScore }: DownloadButtonsProps) {
+export function DownloadButtons({ assessmentId, assessmentType: propAssessmentType, autoTrigger, complianceScore, ownerEmail }: DownloadButtonsProps) {
   const [isDownloading, setIsDownloading] = useState(false)
   const [downloadSuccess, setDownloadSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -304,46 +267,55 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
     setDownloadSuccess(false)
 
     try {
-      const id = assessmentId || window.location.pathname.split('/').pop() || 'demo'
+      const id = assessmentId || window.location.pathname.split('/').pop() || ''
+      const email = emailOverride || ownerEmail || (assessmentData ? resolveEmail(assessmentData) : undefined)
+      const path = reportDeliveryPath(id, email)
 
-      // DB-backed assessments (UUID) generate the PDF server-side so the file is
-      // built from the stored row, not client state. POSH and local/temp ids
-      // fall through to the client-side path below.
-      if (isValidUUID(id)) {
-        const email = emailOverride || (assessmentData ? resolveEmail(assessmentData) : undefined)
-        if (email) {
-          const res = await fetch(`/api/report/${id}/pdf?email=${encodeURIComponent(email)}`)
-          if (res.ok) {
-            const blob = await res.blob()
-            const filename = filenameFromDisposition(
-              res.headers.get('content-disposition'),
-              'ComplianceCheck-Report-' + new Date().toISOString().split('T')[0] + '.pdf'
-            )
-            triggerBlobDownload(blob, filename)
-
-            analytics.reportDownloaded({
-              assessment_type: (assessmentData?.assessment_type || ASSESSMENT_TYPES.STATUTORY_HEALTH) as AssessmentType,
-              format: 'pdf',
-              compliance_score: assessmentData?.overall_score ?? complianceScore ?? 0,
-              assessment_id: id,
-              user_tier: 'free',
-            })
-
-            setDownloadSuccess(true)
-            setTimeout(() => setDownloadSuccess(false), 3000)
-            return
-          }
-          // 402 = live paywall says unpaid. Never downgrade to client-side
-          // generation here — that would sidestep the entitlement gate.
-          if (res.status === 402) {
-            setError('Payment required — unlock the full report to download it.')
-            return
-          }
-          // Other non-OK responses: fall through to client-side generation.
+      // Saved assessments (UUID) are only ever rendered server-side from the
+      // stored row (ownership + entitlement checked). Never build them in the
+      // browser: it cannot read the row, so the PDF would be empty / wrong.
+      if (path === 'ask_email') {
+        setError('Enter the email you used for this assessment, then try again.')
+        setEditEmailDraft('')
+        setIsEditingEmail(true)
+        return
+      }
+      if (path === 'server') {
+        const res = await fetch(`/api/report/${id}/pdf?email=${encodeURIComponent(email!)}`)
+        if (!res.ok) {
+          setError(
+            res.status === 402 ? 'Payment required — unlock the full report to download it.' :
+            res.status === 403 ? 'That email does not match this assessment. Use the email you entered with your details.' :
+            'Download failed. Please try again.'
+          )
+          return
         }
+        const blob = await res.blob()
+        const filename = filenameFromDisposition(
+          res.headers.get('content-disposition'),
+          'ComplianceCheck-Report-' + new Date().toISOString().split('T')[0] + '.pdf'
+        )
+        triggerBlobDownload(blob, filename)
+
+        analytics.reportDownloaded({
+          assessment_type: (assessmentData?.assessment_type || propAssessmentType || ASSESSMENT_TYPES.STATUTORY_HEALTH) as AssessmentType,
+          format: 'pdf',
+          compliance_score: assessmentData?.overall_score ?? complianceScore ?? 0,
+          assessment_id: id,
+          user_tier: 'free',
+        })
+
+        setDownloadSuccess(true)
+        setTimeout(() => setDownloadSuccess(false), 3000)
+        return
       }
 
-      const data = (await resolveAssessmentData(id, assessmentData)) || fallbackAssessmentData(id)
+      // local_/temp_ fallback ids: build from what this device stored.
+      const data = resolveLocalAssessmentData(id, assessmentData)
+      if (!data) {
+        setError(LOCAL_REPORT_MISSING)
+        return
+      }
 
       const assessmentType = data.assessment_type || ASSESSMENT_TYPES.STATUTORY_HEALTH
 
@@ -382,7 +354,7 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
     } finally {
       setIsDownloading(false)
     }
-  }, [assessmentId, assessmentData, complianceScore, emailOverride])
+  }, [assessmentId, assessmentData, complianceScore, emailOverride, ownerEmail, propAssessmentType])
 
   // ==========================================================================
   // EMAIL HANDLER
@@ -394,66 +366,68 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
     setEmailSuccess(false)
 
     try {
-      const id = assessmentId || window.location.pathname.split('/').pop() || 'demo'
+      const id = assessmentId || window.location.pathname.split('/').pop() || ''
+      const email = emailOverride || ownerEmail || (assessmentData ? resolveEmail(assessmentData) : undefined)
+      const path = reportDeliveryPath(id, email)
 
-      // DB-backed assessments (UUID) generate the PDF server-side in-process, so
-      // the emailed attachment matches the download exactly. No client-side PDF
-      // build and no base64 round-trip. POSH and local/temp ids fall through.
-      if (isValidUUID(id)) {
-        const email = emailOverride || (assessmentData ? resolveEmail(assessmentData) : undefined)
-        if (email) {
-          const assessmentType = assessmentData?.assessment_type || propAssessmentType || ASSESSMENT_TYPES.STATUTORY_HEALTH
-          const companyName =
-            assessmentData?.userDetails?.companyName ||
-            assessmentData?.responses?.userDetails?.companyName ||
-            'Your Company'
-
-          const response = await fetch('/api/email/send-report', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              email,
-              assessmentId: id,
-              companyName,
-              score: assessmentData?.overall_score ?? 0,
-              assessmentType,
-            }),
-          })
-          const result = await response.json()
-          if (response.status === 402) {
-            // Live paywall says unpaid — do not fall through to the client-side
-            // path (it would sidestep the entitlement gate).
-            setEmailError('Payment required — unlock the full report to email it.')
-            return
-          }
-          if (!response.ok || !result.success) {
-            throw new Error(result.error || 'Failed to send email')
-          }
-
-          analytics.trackEvent('report_emailed', {
-            assessment_type: assessmentType as AssessmentType,
-            compliance_score: assessmentData?.overall_score ?? complianceScore ?? 0,
-            assessment_id: id,
-            user_tier: 'free',
-          })
-
-          setEmailSuccess(true)
-          setTimeout(() => setEmailSuccess(false), 5000)
-          return
-        }
-        // Email unknown: fall through to client-side path below.
+      if (path === 'ask_email') {
+        setEmailError('Enter the email you used for this assessment, then try again.')
+        setEditEmailDraft('')
+        setIsEditingEmail(true)
+        return
       }
 
-      const data =
-        (await resolveAssessmentData(id, assessmentData)) ||
-        assessmentData ||
-        fallbackAssessmentData(id)
+      // Saved assessments (UUID): the server renders the attachment from the
+      // stored row, so the email matches the download exactly.
+      if (path === 'server') {
+        const assessmentType = assessmentData?.assessment_type || propAssessmentType || ASSESSMENT_TYPES.STATUTORY_HEALTH
+        const response = await fetch('/api/email/send-report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            assessmentId: id,
+            // Omitted when unknown so the server uses the row's company name.
+            companyName: assessmentData?.userDetails?.companyName || assessmentData?.responses?.userDetails?.companyName,
+            // Omitted when unknown so the server uses the row's score.
+            score: assessmentData?.overall_score,
+            assessmentType,
+          }),
+        })
+        const result = await response.json()
+        if (response.status === 402) {
+          setEmailError('Payment required — unlock the full report to email it.')
+          return
+        }
+        if (response.status === 403) {
+          setEmailError('That email does not match this assessment. Use the email you entered with your details.')
+          return
+        }
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || 'Failed to send email')
+        }
 
-      // Email can live in many places depending on assessment type.
+        analytics.trackEvent('report_emailed', {
+          assessment_type: assessmentType as AssessmentType,
+          compliance_score: assessmentData?.overall_score ?? complianceScore ?? 0,
+          assessment_id: id,
+          user_tier: 'free',
+        })
+
+        setEmailSuccess(true)
+        setTimeout(() => setEmailSuccess(false), 5000)
+        return
+      }
+
+      // local_/temp_ fallback ids: build from what this device stored.
+      const data = resolveLocalAssessmentData(id, assessmentData)
+      if (!data) {
+        setEmailError(LOCAL_REPORT_MISSING)
+        return
+      }
+
       const resolvedEmail = emailOverride || resolveEmail(data)
-
       if (!resolvedEmail) {
-        console.error('Email lookup failed. Data keys:', Object.keys(data || {}))
         setEmailError('No email address found. Please download the report instead.')
         return
       }
@@ -526,7 +500,7 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
     } finally {
       setIsEmailing(false)
     }
-  }, [assessmentId, assessmentData, propAssessmentType, complianceScore, emailOverride])
+  }, [assessmentId, assessmentData, propAssessmentType, complianceScore, emailOverride, ownerEmail])
 
   // Auto-trigger download or email after feedback completion
   useEffect(() => {
@@ -608,7 +582,7 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
         const userDetails = assessmentData?.userDetails || assessmentData?.responses?.userDetails || {}
         const storedEmail = (userDetails as Record<string, string | undefined>).email ||
                             (userDetails as Record<string, string | undefined>).contactEmail || ''
-        const displayEmail = emailOverride ?? storedEmail
+        const displayEmail = emailOverride ?? (storedEmail || ownerEmail || '')
         if (!displayEmail && !isEditingEmail) return null
         return (
           <div className="text-sm text-gray-500 text-center">
@@ -624,7 +598,11 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
                 />
                 <button
                   onClick={() => {
-                    if (editEmailDraft.trim()) setEmailOverride(editEmailDraft.trim())
+                    if (editEmailDraft.trim()) {
+                      setEmailOverride(editEmailDraft.trim())
+                      setError(null)
+                      setEmailError(null)
+                    }
                     setIsEditingEmail(false)
                   }}
                   className="text-blue-600 hover:underline"

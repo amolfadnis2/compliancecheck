@@ -138,6 +138,7 @@ export function DownloadWithFeedback({
           assessmentType={assessmentType} 
           autoTrigger={pendingAction}
           complianceScore={score}
+          ownerEmail={ownerEmail}
         />
         {whatsapp}
       </>
