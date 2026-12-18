@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import crypto from 'crypto'
+import { ASSESSMENT_PRICES } from '@/lib/constants/assessment-types'
 
 // Generic chainable Supabase mock: every builder method returns the chain,
 // maybeSingle() resolves to the row configured for the table, and awaiting the
@@ -9,6 +10,11 @@ const mock = vi.hoisted(() => {
     rows: {} as Record<string, unknown>,
     writes: [] as { table: string; op: string; values: unknown }[],
     orders: 0,
+    // supabase.rpc(): results by function name (default: redeem succeeds) + calls made.
+    rpc: {} as Record<string, { data: unknown; error: unknown }>,
+    rpcCalls: [] as { fn: string; args: unknown }[],
+    // Tables whose writes resolve with an error.
+    failWrites: {} as Record<string, unknown>,
   }
   function chain(table: string) {
     const c: Record<string, unknown> = {}
@@ -22,13 +28,25 @@ const mock = vi.hoisted(() => {
     })
     c.maybeSingle = async () => ({ data: state.rows[table] ?? null, error: null })
     c.single = c.maybeSingle
-    c.then = (resolve: (v: unknown) => void) => resolve({ error: null })
+    c.then = (resolve: (v: unknown) => void) => resolve({ error: state.failWrites[table] ?? null })
     return c
   }
-  return { state, client: { from: (table: string) => chain(table) } }
+  const rpc = async (fn: string, args: unknown) => {
+    state.rpcCalls.push({ fn, args })
+    return state.rpc[fn] ?? { data: fn === 'redeem_promo_code' ? 'ok' : true, error: null }
+  }
+  return { state, client: { from: (table: string) => chain(table), rpc } }
 })
 
+const serverEvents = vi.hoisted(() => [] as { event: string; props: Record<string, unknown> }[])
+
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => mock.client }))
+vi.mock('@/lib/analytics/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/analytics/server')>()),
+  captureServerEvent: async (event: string, _id: string, props: Record<string, unknown>) => {
+    serverEvents.push({ event, props })
+  },
+}))
 vi.mock('razorpay', () => ({
   default: class {
     orders = {
@@ -80,6 +98,10 @@ beforeEach(() => {
   mock.state.rows = {}
   mock.state.writes = []
   mock.state.orders = 0
+  mock.state.rpc = {}
+  mock.state.rpcCalls = []
+  mock.state.failWrites = {}
+  serverEvents.length = 0
 })
 
 describe('POST /api/payment/webhook', () => {
@@ -175,6 +197,64 @@ describe('POST /api/payment/redeem-waiver', () => {
     const res = await redeemWaiver(jsonRequest('http://localhost/api/payment/redeem-waiver', body))
     expect(res.status).toBe(200)
     expect(entitlementWrites()[0]).toMatchObject({ op: 'upsert', values: { status: 'waived', promo_code: 'TESTFREE' } })
+  })
+
+  it('checks and counts the code in one database call, after the assessment checks', async () => {
+    mock.state.rows.assessments = { id: 'a1' }
+    await redeemWaiver(jsonRequest('http://localhost/api/payment/redeem-waiver', { ...body, code: '  testfree ' }))
+    expect(mock.state.rpcCalls).toEqual([{
+      fn: 'redeem_promo_code',
+      args: { p_code: 'TESTFREE', p_assessment_id: 'a1', p_assessment_type: 'state_wise_compliance', p_email: 'a@b.com' },
+    }])
+    // The use is counted by the database function, never by a separate update.
+    expect(mock.state.writes.filter((w) => w.table === 'promo_codes' || w.table === 'promo_redemptions')).toHaveLength(0)
+  })
+
+  it.each([
+    ['invalid', 'Invalid or inactive promo code'],
+    ['expired', 'Promo code has expired'],
+    ['exhausted', 'Promo code usage limit reached'],
+    ['wrong_type', 'Promo code is not valid for this assessment'],
+  ])('refuses a %s code with a clear message and no unlock', async (status, message) => {
+    mock.state.rows.assessments = { id: 'a1' }
+    mock.state.rpc.redeem_promo_code = { data: status, error: null }
+    const res = await redeemWaiver(jsonRequest('http://localhost/api/payment/redeem-waiver', body))
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: message })
+    expect(entitlementWrites()).toHaveLength(0)
+  })
+
+  it('does not spend a use on a missing assessment', async () => {
+    await redeemWaiver(jsonRequest('http://localhost/api/payment/redeem-waiver', body))
+    expect(mock.state.rpcCalls).toHaveLength(0)
+  })
+
+  it('fails without unlocking when the database call errors', async () => {
+    mock.state.rows.assessments = { id: 'a1' }
+    mock.state.rpc.redeem_promo_code = { data: null, error: { message: 'boom' } }
+    const res = await redeemWaiver(jsonRequest('http://localhost/api/payment/redeem-waiver', body))
+    expect(res.status).toBe(500)
+    expect(entitlementWrites()).toHaveLength(0)
+  })
+
+  it('gives the use back when the entitlement cannot be saved', async () => {
+    mock.state.rows.assessments = { id: 'a1' }
+    mock.state.failWrites.assessment_entitlements = { message: 'write failed' }
+    const res = await redeemWaiver(jsonRequest('http://localhost/api/payment/redeem-waiver', body))
+    expect(res.status).toBe(500)
+    expect(mock.state.rpcCalls.map((c) => c.fn)).toEqual(['redeem_promo_code', 'release_promo_code'])
+    expect(mock.state.rpcCalls[1].args).toEqual({ p_code: 'TESTFREE', p_assessment_id: 'a1' })
+    expect(serverEvents).toHaveLength(0)
+  })
+
+  it('records a waiver as payment_succeeded at zero, with the list price kept separately', async () => {
+    mock.state.rows.assessments = { id: 'a1' }
+    await redeemWaiver(jsonRequest('http://localhost/api/payment/redeem-waiver', { ...body, assessmentType: 'dpdp' }))
+    expect(serverEvents).toHaveLength(1)
+    expect(serverEvents[0]).toMatchObject({
+      event: 'payment_succeeded',
+      props: { payment_method: 'waiver', amount_inr: 0, list_price_inr: ASSESSMENT_PRICES.dpdp.amountPaise / 100, assessment_type: 'dpdp' },
+    })
   })
 })
 

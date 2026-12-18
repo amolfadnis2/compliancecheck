@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { captureServerException } from '@/lib/analytics/server'
 
 const MAX_LOGO_BYTES = 300 * 1024
 const BUCKET = 'report-logos'
@@ -58,14 +59,14 @@ export async function POST(request: NextRequest) {
       upsert: false,
     })
     if (error) {
-      console.error('[partner/logo] upload failed:', error.message)
+      await captureServerException(new Error(error.message), { route: 'partner/logo', stage: 'upload' })
       return NextResponse.json({ error: 'Upload failed. Please try again.' }, { status: 500 })
     }
 
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
     return NextResponse.json({ url: data.publicUrl, sizeKb: Math.round(file.size / 1024), fileType: kind })
   } catch (err) {
-    console.error('[partner/logo] error:', err)
+    await captureServerException(err, { route: 'partner/logo' })
     return NextResponse.json({ error: 'Upload failed. Please try again.' }, { status: 500 })
   }
 }

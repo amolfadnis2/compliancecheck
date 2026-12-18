@@ -4,6 +4,7 @@ import { isPaymentLive, isValidAssessmentType } from '@/lib/constants/assessment
 import { getEntitlement } from '@/lib/payment/entitlement'
 import { getAssessmentPartner } from '@/lib/partner/server'
 import { partnerEmailHtml, partnerFromAddress } from '@/lib/partner/email'
+import { captureServerException } from '@/lib/analytics/server'
 
 // Lazy initialization - only create client when needed
 let resend: Resend | null = null
@@ -596,7 +597,14 @@ export async function POST(request: NextRequest) {
     })
 
     if (error) {
-      console.error('Resend error:', error)
+      // Name + status only: Resend messages can quote the recipient address.
+      await captureServerException(new Error(`Resend: ${error.name}`), {
+        route: 'email/send-report',
+        stage: 'resend',
+        status_code: (error as { statusCode?: number }).statusCode ?? null,
+        assessment_type: resolvedAssessmentType,
+        is_partner: !!preparedBy,
+      })
       return NextResponse.json(
         { success: false, error: error.message || 'Failed to send email' },
         { status: 500 }

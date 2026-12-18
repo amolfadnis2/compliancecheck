@@ -12,7 +12,9 @@ const mock = vi.hoisted(() => {
     c.then = (resolve: (v: unknown) => void) => resolve({ error: null })
     return c
   }
-  return { state, client: { from: (table: string) => chain(table) } }
+  // redeem_promo_code() succeeds; release_promo_code() is never reached here.
+  const rpc = async () => ({ data: 'ok', error: null })
+  return { state, client: { from: (table: string) => chain(table), rpc } }
 })
 
 const recordAssessmentConsent = vi.hoisted(() => vi.fn(async () => {}))
