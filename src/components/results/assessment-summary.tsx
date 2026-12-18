@@ -322,6 +322,7 @@ export function AssessmentSummary({
             priceINR={priceINR}
             defaultEmail={defaultEmail ?? preparedBy?.email}
             defaultPhone={defaultPhone}
+            penaltyExposure={overallScore < 70 ? penaltyRange : undefined}
             onPaid={handleUnlocked}
           />
         )}
