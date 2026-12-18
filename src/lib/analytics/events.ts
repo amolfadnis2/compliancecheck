@@ -188,6 +188,8 @@ export type CheckoutAbandonedProps = PaymentFunnelProps;
 
 export interface PaymentSucceededProps extends PaymentFunnelProps {
   payment_method: 'razorpay' | 'waiver';
+  /** Waivers only: the normal price of the report given away (amount_inr is 0). */
+  list_price_inr?: number;
   /** 'client' = browser after verify; 'server' = verify/webhook backstop. */
   source?: 'client' | 'server' | 'webhook';
 }
@@ -308,15 +310,6 @@ export interface PartnerDetailsSubmittedProps {
   has_website: boolean;
 }
 
-export interface BrandedReportGeneratedProps {
-  assessment_type: AssessmentType;
-  channel: 'client' | 'server';
-}
-
-export interface BrandedReportEmailedProps {
-  assessment_type: AssessmentType;
-}
-
 // =============================================================================
 // EVENT NAMES (for consistent naming across codebase)
 // =============================================================================
@@ -369,8 +362,6 @@ export const ANALYTICS_EVENTS = {
   PARTNER_DETAILS_PREFILLED: 'partner_details_prefilled',
   PARTNER_LOGO_UPLOADED: 'partner_logo_uploaded',
   PARTNER_DETAILS_SUBMITTED: 'partner_details_submitted',
-  BRANDED_REPORT_GENERATED: 'branded_report_generated',
-  BRANDED_REPORT_EMAILED: 'branded_report_emailed',
 
   // Contact step (end of the 8 paid assessments)
   CONTACT_STEP_VIEWED: 'contact_step_viewed',

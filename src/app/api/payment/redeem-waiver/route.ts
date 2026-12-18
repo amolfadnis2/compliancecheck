@@ -10,6 +10,14 @@ import { normaliseEmail } from '@/lib/persistence/legacy-user'
 import { recordOrder } from '@/lib/payment/orders'
 import { parseConsentPayload, recordAssessmentConsent } from '@/lib/consent/assessment-consent'
 
+// redeem_promo_code() refusal -> message shown under the promo box.
+const PROMO_REFUSALS: Record<string, string> = {
+  invalid: 'Invalid or inactive promo code',
+  expired: 'Promo code has expired',
+  exhausted: 'Promo code usage limit reached',
+  wrong_type: 'Promo code is not valid for this assessment',
+}
+
 export async function POST(request: Request) {
   try {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -35,32 +43,6 @@ export async function POST(request: Request) {
     )
 
     const normalizedCode = (code as string).toUpperCase().trim()
-
-    // Validate promo code — promo_codes has no anonymous SELECT policy so this
-    // only succeeds via the service_role client used here.
-    const { data: promo, error: promoError } = await supabase
-      .from('promo_codes')
-      .select('*')
-      .eq('code', normalizedCode)
-      .eq('active', true)
-      .maybeSingle()
-
-    if (promoError || !promo) {
-      return NextResponse.json({ error: 'Invalid or inactive promo code' }, { status: 400 })
-    }
-
-    if (promo.expires_at && new Date(promo.expires_at) < new Date()) {
-      return NextResponse.json({ error: 'Promo code has expired' }, { status: 400 })
-    }
-
-    if (promo.max_uses !== null && promo.used_count >= promo.max_uses) {
-      return NextResponse.json({ error: 'Promo code usage limit reached' }, { status: 400 })
-    }
-
-    const appliesToAll = promo.applies_to.includes('all')
-    if (!appliesToAll && !promo.applies_to.includes(assessmentType as AssessmentType)) {
-      return NextResponse.json({ error: 'Promo code is not valid for this assessment' }, { status: 400 })
-    }
 
     const { data: assessmentRow } = await supabase
       .from(assessmentTableFor(assessmentType))
@@ -90,6 +72,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, assessmentId, alreadyPaid: true })
     }
 
+    // Check the code and count the use in one locked transaction, so two
+    // requests can never both spend the last use (and the audit row is
+    // written with it). promo_codes is service-role only.
+    const { data: redeemStatus, error: redeemError } = await supabase.rpc('redeem_promo_code', {
+      p_code: normalizedCode,
+      p_assessment_id: assessmentId,
+      p_assessment_type: assessmentType,
+      p_email: email,
+    })
+    if (redeemError) {
+      await captureServerException(redeemError, { route: 'payment/redeem-waiver', stage: 'redeem_promo_code' })
+      return NextResponse.json({ error: 'Failed to apply promo code' }, { status: 500 })
+    }
+    if (redeemStatus !== 'ok') {
+      const message = PROMO_REFUSALS[redeemStatus as string] ?? PROMO_REFUSALS.invalid
+      return NextResponse.json({ error: message }, { status: 400 })
+    }
+
     const partner = await getAssessmentPartner(assessmentType as AssessmentType, assessmentId, supabase)
     const { error: entitlementError } = await supabase
       .from('assessment_entitlements')
@@ -111,6 +111,14 @@ export async function POST(request: Request) {
 
     if (entitlementError) {
       await captureServerException(entitlementError, { route: 'payment/redeem-waiver', stage: 'entitlement_upsert' })
+      // Give the use back so the buyer can try again with the same code.
+      const { error: releaseError } = await supabase.rpc('release_promo_code', {
+        p_code: normalizedCode,
+        p_assessment_id: assessmentId,
+      })
+      if (releaseError) {
+        await captureServerException(releaseError, { route: 'payment/redeem-waiver', stage: 'release_promo_code' })
+      }
       return NextResponse.json({ error: 'Failed to apply promo code' }, { status: 500 })
     }
 
@@ -119,24 +127,12 @@ export async function POST(request: Request) {
       status: 'waived', paymentMethod: 'waiver', promoCode: normalizedCode,
     }, 'payment/redeem-waiver')
 
-    // Increment usage count and write audit row (best-effort — non-fatal)
-    await Promise.allSettled([
-      supabase
-        .from('promo_codes')
-        .update({ used_count: promo.used_count + 1 })
-        .eq('id', promo.id),
-      supabase.from('promo_redemptions').insert({
-        promo_code: normalizedCode,
-        assessment_id: assessmentId,
-        assessment_type: assessmentType,
-        email,
-      }),
-    ])
-
     await captureServerEvent(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, email, {
       assessment_type: assessmentType as AssessmentType,
       assessment_id: assessmentId,
-      amount_inr: Math.round(ASSESSMENT_PRICES[assessmentType as AssessmentType].amountPaise / 100),
+      // Nothing was charged; list_price_inr keeps the value given away.
+      amount_inr: 0,
+      list_price_inr: Math.round(ASSESSMENT_PRICES[assessmentType as AssessmentType].amountPaise / 100),
       payment_method: 'waiver',
       source: 'server',
       ...partnerEventProps(partner),

@@ -39,8 +39,6 @@ import {
   PartnerDetailsPrefilledProps,
   PartnerLogoUploadedProps,
   PartnerDetailsSubmittedProps,
-  BrandedReportGeneratedProps,
-  BrandedReportEmailedProps,
   PartnerSubmissionMode,
   UserTier,
   OrganizationSize,
@@ -320,14 +318,6 @@ export const trackPartnerDetailsSubmitted = (props: PartnerDetailsSubmittedProps
   safeCapture(ANALYTICS_EVENTS.PARTNER_DETAILS_SUBMITTED, props);
 };
 
-export const trackBrandedReportGenerated = (props: BrandedReportGeneratedProps) => {
-  safeCapture(ANALYTICS_EVENTS.BRANDED_REPORT_GENERATED, props);
-};
-
-export const trackBrandedReportEmailed = (props: BrandedReportEmailedProps) => {
-  safeCapture(ANALYTICS_EVENTS.BRANDED_REPORT_EMAILED, props);
-};
-
 export const trackContactStepViewed = (props: ContactStepProps) => {
   safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_VIEWED, props);
 };
@@ -433,8 +423,6 @@ export const analytics = {
   partnerDetailsPrefilled: trackPartnerDetailsPrefilled,
   partnerLogoUploaded: trackPartnerLogoUploaded,
   partnerDetailsSubmitted: trackPartnerDetailsSubmitted,
-  brandedReportGenerated: trackBrandedReportGenerated,
-  brandedReportEmailed: trackBrandedReportEmailed,
 
   // Contact step
   contactStepViewed: trackContactStepViewed,
