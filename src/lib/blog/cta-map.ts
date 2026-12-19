@@ -112,7 +112,14 @@ const AUTO = ASSESSMENT_TYPES.AUTO_DEALER
 const GST = ASSESSMENT_TYPES.GST_COMPLIANCE
 
 export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
-  '29-acts-into-4-codes-the-complete-mapping-table': { assessment: LC, cluster: 'labour-codes' },
+  '29-acts-into-4-codes-the-complete-mapping-table': {
+    assessment: LC,
+    cluster: 'labour-codes',
+    hook: {
+      question: 'Mapped the 29 Acts? Now check which Labour Code rules your business meets: wages, PF, ESI, gratuity, working hours, standing orders.',
+      action: 'Run the free Labour Code check',
+    },
+  },
   'anti-bribery-obligations-when-you-deal-with-government-buyers': { assessment: SH, cluster: 'business-compliance' },
   'anti-retaliation-the-posh-obligation-nobody-documents': { assessment: POSH, cluster: 'posh' },
   'appointment-letters-are-now-mandatory-for-every-employee': { assessment: LC, cluster: 'labour-codes' },
@@ -190,7 +197,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   },
   'edli-vs-term-life-what-your-pf-already-covers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf' },
   'emergency-drills-and-evacuation-records-inspectors-ask-for': { assessment: SH, cluster: 'business-compliance' },
-  'employee-records-what-to-keep-and-for-how-long': { assessment: SH, cluster: 'business-compliance' },
+  'employee-records-what-to-keep-and-for-how-long': {
+    assessment: SH,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'Are your PF, ESI, gratuity and bonus in order before an inspector asks? Check them, plus Professional Tax, in 12 yes/no questions.',
+      action: 'Check your records, free',
+    },
+  },
   'employee-vs-consultant-vs-contractor-how-india-draws-the-line': { assessment: SH, cluster: 'business-compliance' },
   'employee-vs-contractor-misclassification-the-real-exposure': { assessment: SH, cluster: 'business-compliance' },
   'employee-transport-compliance-checklist-under-the-labour-codes': {
@@ -211,7 +225,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'ev-dealerships-charging-infrastructure-and-battery-compliance': { assessment: AUTO, cluster: 'auto-dealers' },
   'every-labour-law-penalty-in-one-table': { assessment: SH, cluster: 'business-compliance', calculator: 'penalty' },
   'extended-warranties-and-service-contracts-are-you-selling-insurance': { assessment: AUTO, cluster: 'auto-dealers' },
-  'factory-licence-under-the-osh-code-thresholds-and-process': { assessment: SH, cluster: 'business-compliance' },
+  'factory-licence-under-the-osh-code-thresholds-and-process': {
+    assessment: SH,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'Crossed 20 workers? That is also when PF applies. Check PF, ESI, Professional Tax, gratuity and bonus in 12 yes/no questions.',
+      action: 'Check your statutory basics, free',
+    },
+  },
   'fema-and-fdi-reporting-for-funded-startups': { assessment: SH, cluster: 'business-compliance' },
   'fidelity-and-crime-insurance-employee-fraud-cover': { assessment: SH, cluster: 'business-compliance' },
   'final-central-rules-vs-the-december-draft-what-changed': { assessment: LC, cluster: 'labour-codes' },
@@ -410,12 +431,26 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'the-new-definition-of-wages-the-one-change-that-moves-everything': { assessment: LC, cluster: 'labour-codes', calculator: 'ctc' },
   'the-new-rs-1-5-cr-rs-50-cr-thresholds-which-fssai-licence-do-you-need-now': { assessment: FOOD, cluster: 'food-business' },
   'the-osh-code-what-changed-for-factories-and-sites': { assessment: LC, cluster: 'labour-codes' },
-  'the-posh-inquiry-step-by-step-the-90-day-timeline': { assessment: POSH, cluster: 'posh' },
+  'the-posh-inquiry-step-by-step-the-90-day-timeline': {
+    assessment: POSH,
+    cluster: 'posh',
+    hook: {
+      question: 'Could your Internal Committee finish an inquiry in 90 days? Check its constitution, training and how you track the timeline.',
+      action: 'Check your IC for free',
+    },
+  },
   'the-real-cost-of-non-compliance-in-india': { assessment: SH, cluster: 'business-compliance', calculator: 'penalty' },
   'the-supreme-courts-district-wise-posh-survey-what-it-means-for-you': { assessment: POSH, cluster: 'posh' },
   'uan-kyc-and-pf-portability-the-employers-half-of-the-job': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
   'udyam-registration-what-it-actually-gets-you': { assessment: SH, cluster: 'business-compliance' },
-  'under-10-employees-you-still-have-posh-obligations-the-lcc-route': { assessment: POSH, cluster: 'posh' },
+  'under-10-employees-you-still-have-posh-obligations-the-lcc-route': {
+    assessment: POSH,
+    cluster: 'posh',
+    hook: {
+      question: 'Under 10 employees? Check what POSH still asks of you, from the Local Committee details you must display to when your own IC becomes mandatory.',
+      action: 'Check your POSH duties, free',
+    },
+  },
   'vehicle-scrappage-and-rvsf-registration': { assessment: AUTO, cluster: 'auto-dealers' },
   'vendor-and-processor-contracts-under-dpdp': { assessment: DPDP, cluster: 'dpdp' },
   'vendor-contracts-indemnity-insurance-certificates-and-back-to-back-risk': { assessment: SH, cluster: 'business-compliance' },
