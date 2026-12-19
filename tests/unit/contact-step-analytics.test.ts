@@ -30,6 +30,17 @@ describe('contact step analytics', () => {
     analytics.contactStepViewed(props)
     analytics.contactStepAbandoned(props)
     expect(capture).toHaveBeenCalledWith('contact_step_viewed', props)
-    expect(capture).toHaveBeenCalledWith('contact_step_abandoned', props)
+    expect(capture).toHaveBeenCalledWith('contact_step_abandoned', props, expect.anything())
+  })
+
+  // Abandoned fires from a `pagehide` listener, which runs after posthog-js has
+  // already flushed its queue on that same event. A queued capture is lost, so
+  // it must go out straight away by sendBeacon (week 2026-51: 0 events ever).
+  it('sends abandoned instantly by sendBeacon, so it survives the page closing', () => {
+    analytics.contactStepAbandoned(props)
+    expect(capture).toHaveBeenCalledWith('contact_step_abandoned', props, {
+      transport: 'sendBeacon',
+      send_instantly: true,
+    })
   })
 })

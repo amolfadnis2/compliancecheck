@@ -3,7 +3,7 @@
  * Type-safe wrappers for all analytics events
  */
 
-import posthog from 'posthog-js';
+import posthog, { type CaptureOptions } from 'posthog-js';
 import {
   ANALYTICS_EVENTS,
   AssessmentStartedProps,
@@ -54,9 +54,10 @@ const isPostHogReady = (): boolean => {
 };
 
 // Use generic type to accept our typed props while satisfying posthog.capture
-const safeCapture = <T extends object>(event: string, properties?: T) => {
+const safeCapture = <T extends object>(event: string, properties?: T, options?: CaptureOptions) => {
   if (isPostHogReady()) {
-    posthog.capture(event, properties as Record<string, unknown>);
+    if (options) posthog.capture(event, properties as Record<string, unknown>, options);
+    else posthog.capture(event, properties as Record<string, unknown>);
   } else if (process.env.NODE_ENV === 'development') {
     console.log(`[Analytics] ${event}`, properties);
   }
@@ -326,8 +327,11 @@ export const trackContactStepSubmitted = (props: ContactStepProps) => {
   safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_SUBMITTED, props);
 };
 
+// Fired from a `pagehide` listener. posthog-js flushes its queue on that same
+// event before our listener runs, so a normal (queued) capture never leaves the
+// page. Send it straight away by sendBeacon instead.
 export const trackContactStepAbandoned = (props: ContactStepProps) => {
-  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props);
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props, { transport: 'sendBeacon', send_instantly: true });
 };
 
 // Compliance Penalty calculator (no PII in props)
