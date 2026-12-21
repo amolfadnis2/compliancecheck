@@ -47,6 +47,8 @@ export interface Question {
   applicableIndustries?: IndustryType[];
   // Minimum employee count for this question to appear
   minEmployeeCount?: EmployeeCountRange;
+  // Multiple choice: options other than the first that also score as compliant
+  compliantOptions?: string[];
 }
 
 export interface AssessmentCategory {
@@ -464,7 +466,14 @@ export const LABOUR_CODE_QUESTIONS: Question[] = [
     text: 'For retrenchments, do you follow LIFO (Last-In-First-Out) principle within worker categories?',
     type: 'multiple_choice',
     category: 'industrial_relations',
-    options: ['Yes, LIFO followed', 'No, different criteria used', 'Not applicable - no retrenchments done'],
+    options: [
+      'Yes, LIFO followed',
+      'Different criteria, under an agreement with the workers or with reasons recorded in writing',
+      'Different criteria, with no agreement and no recorded reasons',
+      'Not applicable - no retrenchments done',
+    ],
+    // IR Code s.71: departing from LIFO is lawful under an agreement or for reasons recorded
+    compliantOptions: ['Different criteria, under an agreement with the workers or with reasons recorded in writing'],
     weight: 7,
     helpText: 'Last-in-first-out is the default rule (IR Code s.71) unless an agreement says otherwise or you record reasons. Retrenchment compensation: 15 days\' average pay per year of service, plus a Re-skilling Fund contribution.',
     minEmployeeCount: '50-99',
@@ -613,7 +622,7 @@ export function calculateLabourCodeScore(
       }
     } else if (question.type === 'multiple_choice') {
       // First option is typically the compliant answer
-      if (question.options && response === question.options[0]) {
+      if (question.options && (response === question.options[0] || question.compliantOptions?.includes(response))) {
         categoryScores[question.category] += question.weight;
       } else if (question.options && response === question.options[question.options.length - 1]) {
         // Last option is typically "Not applicable" - give full score

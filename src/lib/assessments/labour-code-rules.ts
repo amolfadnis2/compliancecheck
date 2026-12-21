@@ -656,7 +656,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
 
   ir_7: {
     questionId: 'ir_7',
-    requirement: 'Follow LIFO (Last-In-First-Out) for retrenchment',
+    requirement: 'Follow LIFO (Last-In-First-Out) for retrenchment, or record the agreement or reasons for departing from it',
     governmentRef: 'Industrial Relations Code 2020, Sections 70-71 and 83 (Chapter X, ss.77-79, for factories, mines and plantations with 300+ workers)',
     officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Before any retrenchment exercise',
@@ -669,7 +669,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
       'Closure (s.74): 60 days\' notice to the government if 50 or more workers were employed on any day in the last 12 months',
       'Factories, mines and plantations with 300+ workers (Chapter X, s.77; a state may notify a higher number): three months\' notice and prior government permission before retrenchment (s.79), lay-off or closure'
     ],
-    actionIfCompliant: 'LIFO documented in policy. Retrenchment procedure formalized. HR trained.',
+    actionIfCompliant: 'Keep the selection rule documented, with the agreement or written reasons for any departure from LIFO on file. Retrenchment procedure formalized. HR trained.',
     applicabilityNote: 'Applies to any retrenchment of workers'
   }
 };
