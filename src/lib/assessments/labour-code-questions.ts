@@ -466,13 +466,13 @@ export const LABOUR_CODE_QUESTIONS: Question[] = [
     category: 'industrial_relations',
     options: ['Yes, LIFO followed', 'No, different criteria used', 'Not applicable - no retrenchments done'],
     weight: 7,
-    helpText: 'LIFO is mandatory. Retrenchment compensation: 15 days\' pay per year + Reskilling Fund contribution.',
+    helpText: 'Last-in-first-out is the default rule (IR Code s.71) unless an agreement says otherwise or you record reasons. Retrenchment compensation: 15 days\' average pay per year of service, plus a Re-skilling Fund contribution.',
     minEmployeeCount: '50-99',
     dynamicHelpText: {
-      '50-99': 'General retrenchment rules apply at 50+. LIFO principle is mandatory.',
-      '100-299': 'Retrenchment requires proper procedure. 60 days notice for closure.',
-      '300-499': 'At 300+, prior government permission required for retrenchment/closure.',
-      '500+': 'Enterprise retrenchment requires extensive planning and government approval.',
+      '50-99': 'Last-in-first-out is the default rule (s.71); depart from it only with recorded reasons. With 50+ workers, closure needs 60 days\' notice to the government.',
+      '100-299': 'Retrenchment needs one month\'s notice, compensation and notice to the government (s.70). Closure needs 60 days\' notice.',
+      '300-499': 'Factories, mines and plantations with 300+ workers need prior government permission for retrenchment, lay-off and closure (IR Code Chapter X).',
+      '500+': 'Factories, mines and plantations at this size need prior government permission for retrenchment, lay-off and closure (IR Code Chapter X).',
     },
   },
 ];

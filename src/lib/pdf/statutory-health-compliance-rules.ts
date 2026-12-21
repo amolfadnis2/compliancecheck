@@ -7,6 +7,7 @@
  */
 
 import type { ComplianceRule } from '@/types/compliance';
+import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
 
 export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
   // PF Rules
@@ -155,10 +156,10 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'gratuity_1',
     category: 'Gratuity',
     requirement: 'Gratuity Liability Tracking',
-    governmentRef: 'Payment of Gratuity Act, 1972 - Section 4',
-    officialLink: 'https://labour.gov.in/sites/default/files/ThePaymentofGratuityAct1972.pdf',
+    governmentRef: 'Code on Social Security, 2020 - Section 53 (replaced the Payment of Gratuity Act, 1972 from 21 Nov 2025)',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous tracking; payment within 30 days of becoming due',
-    penalty: 'Simple interest at 10% p.a. from due date + up to 6 months imprisonment for default',
+    penalty: 'Simple interest from the due date (Code on Social Security s.56(4)); non-payment: imprisonment up to 1 year and/or fine up to Rs.50,000 (s.133(g))',
     actionIfNonCompliant: [
       'Calculate gratuity liability: (15 x Last drawn salary x Years of service) / 26',
       'Create gratuity register with all employees having 4+ years service',
@@ -192,10 +193,10 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'bonus_1',
     category: 'Statutory Bonus',
     requirement: 'Minimum Bonus Payment',
-    governmentRef: 'Payment of Bonus Act, 1965 - Section 10 | Bonus ceiling notification 2016',
-    officialLink: 'https://labour.gov.in/sites/default/files/payment_of_bonus_act_1702.pdf',
+    governmentRef: 'Code on Wages, 2019 - Section 26 (replaced the Payment of Bonus Act, 1965 from 21 Nov 2025)',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Within 8 months of closing the accounting year',
-    penalty: 'Imprisonment up to 6 months and/or fine up to Rs.1,000',
+    penalty: 'Fine up to Rs.50,000 for paying less than is due (Code on Wages s.54(1)(a)); a repeat within 5 years: imprisonment up to 3 months and/or fine up to Rs.1 lakh',
     actionIfNonCompliant: [
       'Identify eligible employees: Worked 30+ days, earning up to Rs.21,000/month (basic + DA)',
       'Calculate minimum bonus: 8.33% of salary or Rs.100, whichever is higher',
