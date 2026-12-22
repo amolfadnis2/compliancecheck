@@ -138,6 +138,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
     },
   },
   'cctv-biometric-attendance-and-employee-monitoring-under-dpdp': { assessment: DPDP, cluster: 'dpdp' },
+  'cgst-amendment-bill-2026-clause-by-clause-for-tax-professionals': {
+    assessment: GST,
+    cluster: 'gst',
+    hook: {
+      question: 'Reviewing a client before April 2027? Check past returns, open notices, ITC and reverse charge in one guided GST check.',
+      action: 'Run the GST Health Check',
+    },
+  },
   'childrens-data-and-age-verification-under-dpdp': { assessment: DPDP, cluster: 'dpdp' },
   'cloud-kitchen-compliance-from-day-one': { assessment: FOOD, cluster: 'food-business' },
   'company-vehicle-fleets-insurance-and-driver-liability': { assessment: AUTO, cluster: 'auto-dealers' },
@@ -253,6 +261,15 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'gratuity-calculation-explained-with-the-labour-code-formula': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'gratuity' },
   'gratuity-vs-superannuation-vs-nps-how-they-actually-differ': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'gratuity' },
   'group-health-insurance-for-employees-mandate-or-myth': { assessment: SH, cluster: 'business-compliance' },
+  'gst-amendment-bills-2026-what-changes-for-small-businesses': {
+    assessment: GST,
+    cluster: 'gst',
+    calculator: 'gst-late-fee',
+    hook: {
+      question: 'Any old GSTR-1 or GSTR-3B still unfiled? Check your returns, ITC and notices before the filing window gets shorter.',
+      action: 'Check your GST filing',
+    },
+  },
   'gst-and-tcs-on-vehicle-sales': { assessment: AUTO, cluster: 'auto-dealers' },
   'gst-composition-scheme-who-qualifies-and-when-it-hurts': {
     assessment: GST,
@@ -299,6 +316,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'how-the-labour-codes-change-your-employees-take-home-pay': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'ctc' },
   'hygiene-rating-and-third-party-fssai-audits': { assessment: FOOD, cluster: 'food-business' },
   'icc-vs-local-committee-which-one-handles-your-posh-complaint': { assessment: POSH, cluster: 'posh' },
+  'igst-amendment-bill-2026-export-of-services': {
+    assessment: GST,
+    cluster: 'gst',
+    hook: {
+      question: 'Buying or selling services across borders? Check reverse charge, e-invoicing, ITC and return filing in one guided GST check.',
+      action: 'Run the GST Health Check',
+    },
+  },
   'importing-or-exporting-food-licences-and-clearances': { assessment: FOOD, cluster: 'food-business' },
   'in-force-vs-not-yet-what-actually-applies-to-you-today': { assessment: LC, cluster: 'labour-codes' },
   'in-house-vs-outsourced-payroll-what-actually-changes': { assessment: SH, cluster: 'payroll-pf-esi' },
