@@ -123,6 +123,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'anti-bribery-obligations-when-you-deal-with-government-buyers': { assessment: SH, cluster: 'business-compliance' },
   'anti-retaliation-the-posh-obligation-nobody-documents': { assessment: POSH, cluster: 'posh' },
   'appointment-letters-are-now-mandatory-for-every-employee': { assessment: LC, cluster: 'labour-codes' },
+  'apprentices-act-penalties-2026-what-employers-must-do': {
+    assessment: LC,
+    cluster: 'labour-codes',
+    hook: {
+      question: 'Counting apprentices? Check wages, social security and working conditions for the rest of your team too.',
+      action: 'Check your Labour Code readiness',
+    },
+  },
   'are-you-a-significant-data-fiduciary': { assessment: DPDP, cluster: 'dpdp' },
   'bocw-cess-and-construction-worker-registration': { assessment: SH, cluster: 'business-compliance' },
   'boilers-lifts-and-pressure-vessels-certification-and-renewals': { assessment: SH, cluster: 'business-compliance' },
@@ -337,6 +345,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
       action: 'Check your ITC process',
     },
   },
+  'jan-vishwas-act-2026-what-is-in-force-for-your-business': {
+    assessment: SH,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'The Jan Vishwas Act does not relax PF, ESI or gratuity. Check where your business stands on those.',
+      action: 'Check your statutory health',
+    },
+  },
   'labour-codes-2025-employer-checklist': { assessment: LC, cluster: 'labour-codes' },
   'labour-codes-9-things-hr-must-fix-in-the-next-90-days': { assessment: LC, cluster: 'labour-codes' },
   'labour-codes-state-tracker-which-states-have-notified-rules': { assessment: SW, cluster: 'state-compliance' },
@@ -350,10 +366,26 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
       action: 'See what applies to you, free',
     },
   },
+  'legal-metrology-penalties-2026-for-packaged-goods-sellers': {
+    assessment: SH,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'Labels are one part of running a shop or brand. Check your staff side too: PF, ESI, Professional Tax and gratuity.',
+      action: 'Check your statutory health',
+    },
+  },
   'liquor-licence-a-state-by-state-reality-check': { assessment: FOOD, cluster: 'food-business' },
   'maternity-benefit-act-26-weeks-creche-rules-and-what-employers-miss': { assessment: LC, cluster: 'labour-codes' },
   'minimum-wages-under-the-code-on-wages-a-state-wise-overview': { assessment: SW, cluster: 'state-compliance' },
   'misp-rules-what-dealers-can-and-cannot-do-when-selling-insurance': { assessment: AUTO, cluster: 'auto-dealers' },
+  'motor-vehicles-act-changes-2026-for-dealers-and-fleets': {
+    assessment: AUTO,
+    cluster: 'auto-dealers',
+    hook: {
+      question: 'Run a dealership? Check your Trade Certificate, insurance selling, labour and data protection duties in one place.',
+      action: 'Check your dealership',
+    },
+  },
   'multi-state-employers-surviving-28-different-rule-timelines': { assessment: SW, cluster: 'state-compliance' },
   'notice-pay-garden-leave-and-enforceable-notice-periods': { assessment: LC, cluster: 'labour-codes' },
   'old-labour-acts-vs-new-labour-codes-clause-by-clause': { assessment: LC, cluster: 'labour-codes' },
