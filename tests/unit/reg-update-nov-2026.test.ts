@@ -97,7 +97,7 @@ describe('content freshness ("Content last reviewed")', () => {
     for (const [name, cfg] of Object.entries(reviewedNov22)) {
       expect((cfg as { lastReviewed?: string }).lastReviewed, name).toBe('22 November 2026')
     }
-    expect(GST_COMPLIANCE_CONFIG.lastReviewed).toBe('13 December 2026')
+    expect(GST_COMPLIANCE_CONFIG.lastReviewed).toBe('23 December 2026')
   })
 
   it('the paid PDF prints it', async () => {

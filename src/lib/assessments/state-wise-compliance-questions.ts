@@ -718,7 +718,7 @@ export const PHASE2_QUESTIONS: Question[] = [
       { value: 'na', label: 'N/A - Turnover below Rs.5 crore' },
     ],
     complianceAnswer: 'yes',
-    helpText: 'E-invoicing mandatory for turnover above Rs.5 crore.',
+    helpText: 'E-invoicing mandatory for turnover above Rs.5 crore. From 1 January 2027 it also covers self-invoices for reverse-charge purchases from unregistered suppliers and import of services.',
   },
   // MSME PAYMENT QUESTIONS (2 questions)
   {

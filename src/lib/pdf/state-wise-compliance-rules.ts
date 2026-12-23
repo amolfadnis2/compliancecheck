@@ -566,7 +566,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     questionId: 'GST_03',
     category: 'Goods & Services Tax',
     requirement: 'E-Invoicing for Turnover Above Rs.5 Crore',
-    governmentRef: 'CGST Notification 13/2020 (as amended) | Rule 48(4)',
+    governmentRef: 'CGST Notification 13/2020 (as amended, incl. Notification 04/2026) | Rule 48(4)',
     officialLink: 'https://einvoice.gst.gov.in',
     deadline: 'Mandatory from respective applicability date based on turnover',
     penalty: 'Invoice treated as invalid; denial of ITC to recipient; Rs.10,000 penalty per invoice',
@@ -575,10 +575,11 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
       'Integrate billing software with GST e-Invoice API',
       'Generate IRN (Invoice Reference Number) before printing invoice',
       'Print QR code on all B2B invoices',
+      'From 1 January 2027, also generate an IRN for self-invoices on reverse-charge purchases from unregistered suppliers and for import of services',
       'Cannot upload invoice to e-invoice portal after 30 days',
       'Train accounts team on e-invoicing workflow',
     ],
-    actionIfCompliant: 'E-invoicing implemented. Ensure 100% compliance for all B2B invoices. Monitor for threshold changes.',
+    actionIfCompliant: 'E-invoicing implemented. Ensure 100% compliance for all B2B invoices. From 1 January 2027, extend it to self-invoices on reverse-charge purchases from unregistered suppliers and to import of services.',
   },
 
   // ==========================================================================
