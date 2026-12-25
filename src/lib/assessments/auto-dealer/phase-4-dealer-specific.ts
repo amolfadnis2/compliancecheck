@@ -396,7 +396,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Overcharging above MRP on accessories/oils or MRP not displayed.',
       recommendation: 'Audit all shelf prices vs. MRP; strictly enforce no overcharging policy; train sales/service staff; display "We charge only MRP" notice at service counter.',
       timeline: '30_days',
-      penaltyExposure: 'Legal Metrology Act s.36(1): improvement notice for the first offence, penalty up to Rs.5 lakh for the second, fine of Rs.25 lakh to Rs.50 lakh from the third',
+      penaltyExposure: 'Usually charged under Legal Metrology Act s.36(1): improvement notice for the first offence, penalty up to Rs.5 lakh for the second, fine of Rs.25 lakh to Rs.50 lakh from the third',
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => p.sellsAccessories,

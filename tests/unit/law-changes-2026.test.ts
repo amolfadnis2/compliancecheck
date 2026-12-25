@@ -2,6 +2,7 @@
  * Penalties and scope changed by the Jan Vishwas Act 2026 and GST Notification
  * 04/2026. Guards against the superseded wording coming back.
  */
+import { readFileSync } from 'fs'
 import { describe, it, expect } from 'vitest'
 import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicability-questions'
 import { PHASE2_STATUTORY_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-2-statutory'
@@ -34,6 +35,12 @@ describe('2026 law changes', () => {
       q('AD_P2_025').gapTemplate.recommendation,
     ]
     for (const t of texts) expect(t).toMatch(/1 Jan(uary)? 2027.*import of services|import of services.*1 Jan(uary)? 2027/)
+  })
+
+  it('the e-invoicing post agrees with the reports on self-invoices and import of services', () => {
+    const post = readFileSync('content/blog/e-invoicing-applicability-and-the-30-day-irp-rule.mdx', 'utf8')
+    expect(post).toMatch(/Self-invoice for a reverse-charge purchase.*Yes, from 1 January 2027/)
+    expect(post).toMatch(/Import of services \|.*Yes, from 1 January 2027/)
   })
 
   it('old-return advice warns that ITC for 2025-26 and earlier has lapsed', () => {
