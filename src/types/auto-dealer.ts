@@ -253,34 +253,19 @@ export interface ComplianceCalendarEntry {
 // State Reference Tables (from DB)
 // ----------------------------------------------------------------------------
 
-export interface PTSlab {
-  stateCode: string
-  slabMin: number
-  slabMax: number | null
-  monthlyTax: number
-  effectiveFrom: string
-  notes: string | null
-}
-
-export interface StateAndE {
+export interface PTReference {
   stateCode: string
   stateName: string
-  registrationWindowDays: number | null
-  maxHoursPerDay: number | null
-  weeklyOff: string | null
-  womenClosingTime: string | null
-  portalUrl: string | null
+  /** 'check' = we hold no verified slab for this state */
+  status: 'applies' | 'none' | 'check'
+  slabs: { salary: string; tax: string }[]
+  effectiveDate: string | null
 }
 
 export interface GSTRate {
   hsn: string
   description: string
-  vehicleCategory: string
-  rate: number
-  cess: number
   totalRate: number
-  effectiveFrom: string
-  notes: string | null
 }
 
 // ----------------------------------------------------------------------------
