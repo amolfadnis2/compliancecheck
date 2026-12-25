@@ -591,12 +591,24 @@
       "applicable": true,
       "slabs": [
         {
-          "salary": "Up to Rs 10,000 a month",
+          "salary": "Up to Rs 20,000 a month",
           "tax": "Nil"
         },
         {
-          "salary": "Above Rs 10,000 a month",
-          "tax": "PT applies as per the state slab, up to Rs 2,500 a year"
+          "salary": "Above Rs 20,000 and up to Rs 30,000 a month",
+          "tax": "Rs 100 a month"
+        },
+        {
+          "salary": "Above Rs 30,000 and up to Rs 50,000 a month",
+          "tax": "Rs 140 a month"
+        },
+        {
+          "salary": "Above Rs 50,000 and up to Rs 1,00,000 a month",
+          "tax": "Rs 170 a month"
+        },
+        {
+          "salary": "Above Rs 1,00,000 a month",
+          "tax": "Rs 208 a month"
         }
       ],
       "annual_max": "Rs 2,500",
@@ -606,12 +618,12 @@
       ],
       "employer_registration": "Register with the state for Professional Tax: a registration certificate to deduct PT from employees (PTRC) and, where the state requires it, an enrolment certificate for the business itself (PTEC). There is no central PT registration.",
       "penalty_summary": "Penalties are set by the state. They generally cover late or non-registration, interest on late payment, late or non-filing of returns, and non-deduction (usually the tax plus interest).",
-      "source_url": "https://compliancecheck.co.in/blog/professional-tax-state-wise-guide",
-      "source_name": "ComplianceCheck Professional Tax guide (sources: state commercial tax / Professional Tax portals)",
-      "effective_date": null,
-      "last_verified": "2026-07-03",
+      "source_url": "https://kolkatacustoms.gov.in/storage/uploads/custom_notice_order/20261014141858.pdf",
+      "source_name": "Office of the Commissioner of Customs (Airport & ACC), Kolkata: circular of 13 October 2026 setting out West Bengal Notification No. 1607-F.T. dated 16 September 2026",
+      "effective_date": "2026-10-01",
+      "last_verified": "2026-12-25",
       "verified": true,
-      "verification_note": "Pre-filled from the Professional Tax guide (reviewed 3 July 2026). source_url points to that guide: replace it with the official state portal URL and set effective_date when you next verify."
+      "verification_note": "Slabs checked 25 Dec 2026 against a government circular that restates Notification No. 1607-F.T., and against the gazette draft (No. 1407-F.T., 18 Aug 2026). The state's own notification PDF could not be opened from the build session: replace source_url with it when found. The due date, registration and penalty text come from the July 2026 guide and were not re-checked."
     },
     {
       "state": "Andaman and Nicobar Islands",

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ConsentFields, type ConsentFieldsValue } from '@/components/identity/ConsentCheckboxes'
 import { analytics } from '@/lib/analytics'
+import { watchContactStepExit } from '@/lib/analytics/contact-step-exit'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import type { ConsentPayload } from '@/lib/consent/assessment-consent'
 import {
@@ -56,20 +57,20 @@ export function ContactDetailsStep({
   const eventProps = { assessment_type: assessmentType, is_partner: isPartner, questions_answered: questionsAnswered }
   const propsRef = useRef(eventProps)
   propsRef.current = eventProps
-  // Read at pagehide, so they must be current without re-binding the listener
+  // Read when the visitor leaves, so they must be current without re-binding the watcher
   const progressRef = useRef({ fields_filled: 0, consent_ticked: false })
   progressRef.current = { fields_filled: countFilledContactFields(contact), consent_ticked: consent.required }
   const promise = contactStepPromise(assessmentType)
-  const submittedRef = useRef(false)
+  const exitRef = useRef<ReturnType<typeof watchContactStepExit> | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     analytics.contactStepViewed(propsRef.current)
-    const onPageHide = () => {
-      if (!submittedRef.current) analytics.contactStepAbandoned({ ...propsRef.current, ...progressRef.current })
-    }
-    window.addEventListener('pagehide', onPageHide)
-    return () => window.removeEventListener('pagehide', onPageHide)
+    const watch = watchContactStepExit((exit) =>
+      analytics.contactStepAbandoned({ ...propsRef.current, ...progressRef.current, exit })
+    )
+    exitRef.current = watch
+    return watch.stop
   }, [])
 
   const set = (key: keyof ContactDetails) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -80,6 +81,7 @@ export function ContactDetailsStep({
     const errs = validateContactDetails(contact, { isPartner, consentGiven: consent.required })
     setErrors(errs)
     if (Object.keys(errs).length > 0) {
+      analytics.contactStepBlocked({ ...propsRef.current, invalid_fields: Object.keys(errs) })
       const first = (['fullName', 'email', 'phone', 'companyName'] as const).find((k) => errs[k])
       const target = first
         ? document.getElementById(`contact-${first}`)
@@ -91,7 +93,7 @@ export function ContactDetailsStep({
     }
     const payload = toConsentPayload(consent)
     if (!payload) return
-    submittedRef.current = true
+    exitRef.current?.submitted()
     analytics.contactStepSubmitted(propsRef.current)
     onSubmit(normalizeContact(contact), payload)
   }

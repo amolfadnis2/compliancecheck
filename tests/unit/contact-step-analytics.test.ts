@@ -11,7 +11,7 @@ import { analytics } from '@/lib/analytics/tracking'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 
 const props = { assessment_type: 'dpdp' as const, is_partner: false, questions_answered: 12 }
-const abandonedProps = { ...props, fields_filled: 2, consent_ticked: false }
+const abandonedProps = { ...props, fields_filled: 2, consent_ticked: false, exit: 'page_closed' as const }
 
 describe('contact step analytics', () => {
   beforeEach(() => capture.mockClear())
@@ -32,6 +32,12 @@ describe('contact step analytics', () => {
     analytics.contactStepAbandoned(abandonedProps)
     expect(capture).toHaveBeenCalledWith('contact_step_viewed', props)
     expect(capture).toHaveBeenCalledWith('contact_step_abandoned', abandonedProps, expect.anything())
+  })
+
+  it('captures a blocked submit with field names only', () => {
+    const blocked = { ...props, invalid_fields: ['email', 'consent'] }
+    analytics.contactStepBlocked(blocked)
+    expect(capture).toHaveBeenCalledWith('contact_step_blocked', blocked)
   })
 
   // Abandoned fires from a `pagehide` listener, which runs after posthog-js has
