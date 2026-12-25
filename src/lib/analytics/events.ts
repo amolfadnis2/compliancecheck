@@ -288,6 +288,13 @@ export interface ContactStepProps {
   questions_answered: number;
 }
 
+// Abandoned also says how far the visitor got with the form: a count of the
+// four fields with something typed (never the values) and the required box.
+export interface ContactStepAbandonedProps extends ContactStepProps {
+  fields_filled: number;
+  consent_ticked: boolean;
+}
+
 export interface PartnerModeToggledProps {
   on: boolean;
   assessment_type: AssessmentType;

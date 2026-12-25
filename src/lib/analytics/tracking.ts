@@ -35,6 +35,7 @@ import {
   UserInvitedProps,
   FeedbackSubmittedProps,
   ContactStepProps,
+  ContactStepAbandonedProps,
   PartnerModeToggledProps,
   PartnerDetailsPrefilledProps,
   PartnerLogoUploadedProps,
@@ -330,7 +331,7 @@ export const trackContactStepSubmitted = (props: ContactStepProps) => {
 // Fired from a `pagehide` listener. posthog-js flushes its queue on that same
 // event before our listener runs, so a normal (queued) capture never leaves the
 // page. Send it straight away by sendBeacon instead.
-export const trackContactStepAbandoned = (props: ContactStepProps) => {
+export const trackContactStepAbandoned = (props: ContactStepAbandonedProps) => {
   safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props, { transport: 'sendBeacon', send_instantly: true });
 };
 

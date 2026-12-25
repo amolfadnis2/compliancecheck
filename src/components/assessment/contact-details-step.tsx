@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -11,6 +11,8 @@ import type { AssessmentType } from '@/lib/constants/assessment-types'
 import type { ConsentPayload } from '@/lib/consent/assessment-consent'
 import {
   contactLabels,
+  contactStepPromise,
+  countFilledContactFields,
   normalizeContact,
   toConsentPayload,
   validateContactDetails,
@@ -54,13 +56,17 @@ export function ContactDetailsStep({
   const eventProps = { assessment_type: assessmentType, is_partner: isPartner, questions_answered: questionsAnswered }
   const propsRef = useRef(eventProps)
   propsRef.current = eventProps
+  // Read at pagehide, so they must be current without re-binding the listener
+  const progressRef = useRef({ fields_filled: 0, consent_ticked: false })
+  progressRef.current = { fields_filled: countFilledContactFields(contact), consent_ticked: consent.required }
+  const promise = contactStepPromise(assessmentType)
   const submittedRef = useRef(false)
   const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     analytics.contactStepViewed(propsRef.current)
     const onPageHide = () => {
-      if (!submittedRef.current) analytics.contactStepAbandoned(propsRef.current)
+      if (!submittedRef.current) analytics.contactStepAbandoned({ ...propsRef.current, ...progressRef.current })
     }
     window.addEventListener('pagehide', onPageHide)
     return () => window.removeEventListener('pagehide', onPageHide)
@@ -96,6 +102,23 @@ export function ContactDetailsStep({
         <h2 className="text-2xl font-bold text-gray-900">Your results are ready</h2>
         <p className="text-gray-600 mt-1">Where should we save your report?</p>
       </div>
+
+      <ul className="space-y-1.5 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-gray-700" aria-label="What you get">
+        <li className="flex gap-2">
+          <CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-green-700" aria-hidden="true" />
+          <span>{promise.free}</span>
+        </li>
+        {promise.paid && (
+          <li className="flex gap-2">
+            <CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-gray-400" aria-hidden="true" />
+            <span>{promise.paid}</span>
+          </li>
+        )}
+        <li className="flex gap-2">
+          <CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-gray-400" aria-hidden="true" />
+          <span>{promise.consent}</span>
+        </li>
+      </ul>
 
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">

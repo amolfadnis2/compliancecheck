@@ -231,7 +231,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
       action: 'Run the free Labour Code check',
     },
   },
-  'employees-compensation-policy-when-its-legally-required': { assessment: SH, cluster: 'business-compliance' },
+  'employees-compensation-policy-when-its-legally-required': {
+    assessment: SH,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'Which of your workers does ESI cover, and which are your own liability? Check ESI, PF and gratuity in one go.',
+      action: 'Check your ESI and PF duties, free',
+    },
+  },
   'epf-scheme-2026-what-actually-changed-for-employers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
   'epf-vs-esic-what-each-one-actually-covers': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'pf-esi-pt' },
   'equal-pay-and-gender-wage-gap-obligations-under-the-code-on-wages': { assessment: LC, cluster: 'labour-codes' },
@@ -414,7 +421,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'raising-your-first-round-the-compliance-diligence-pack': { assessment: SH, cluster: 'business-compliance' },
   'reporting-a-workplace-accident-forms-deadlines-compensation': { assessment: SH, cluster: 'business-compliance' },
   'responding-to-a-show-cause-notice': { assessment: SH, cluster: 'business-compliance', calculator: 'penalty' },
-  'retrenchment-and-layoffs-the-100-vs-300-employee-threshold': { assessment: LC, cluster: 'labour-codes' },
+  'retrenchment-and-layoffs-the-100-vs-300-employee-threshold': {
+    assessment: LC,
+    cluster: 'labour-codes',
+    hook: {
+      question: 'Restructuring, or growing towards 300 workers? See which Labour Code duties apply at your size: retrenchment, standing orders, wages, working hours.',
+      action: 'Check your Labour Code duties, free',
+    },
+  },
   'retrospective-liability-why-well-fix-it-later-costs-more': { assessment: LC, cluster: 'payroll-pf-esi', calculator: 'penalty' },
   'risk-based-fssai-inspections-how-to-be-ready': { assessment: FOOD, cluster: 'food-business', calculator: 'penalty' },
   'roc-annual-filing-calendar-for-private-limited-companies': { assessment: SH, cluster: 'business-compliance' },

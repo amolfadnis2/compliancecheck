@@ -56,7 +56,8 @@ const SCORERS: Record<string, () => unknown> = {
 /** type -> scoring_version -> fingerprint of the scorer's output on the fixed answers. */
 const KNOWN: Record<string, Record<string, string>> = {
   [ASSESSMENT_TYPES.STATUTORY_HEALTH]: { '1': '9cf8d452b82b48ca' },
-  [ASSESSMENT_TYPES.LABOUR_CODE]: { '1': 'f270894f6acbb34a' },
+  // v2 changes only ir_7's middle option, which these fixed answers don't pick, so the fingerprint is unchanged
+  [ASSESSMENT_TYPES.LABOUR_CODE]: { '1': 'f270894f6acbb34a', '2': 'f270894f6acbb34a' },
   [ASSESSMENT_TYPES.DPDP]: { '1': 'bec156ae5c4d2d56' },
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: { '1': '6627064df1829db1' },
   [ASSESSMENT_TYPES.POSH]: { '1': 'f46395ca68499f1c' },

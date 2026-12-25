@@ -12,6 +12,7 @@
  */
 
 import type { ComplianceRule } from '@/types/compliance';
+import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
 
 export type StateWiseComplianceRule = ComplianceRule;
 
@@ -164,8 +165,8 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     questionId: 'GRATUITY_02',
     category: 'Gratuity',
     requirement: 'Employment Contract Gratuity Clause',
-    governmentRef: 'Payment of Gratuity Act, 1972 - Section 4 | Code on Social Security 2020 - Section 53',
-    officialLink: 'https://labour.gov.in/sites/default/files/SS_Code_Gazette.pdf',
+    governmentRef: 'Code on Social Security, 2020 - Section 53 (replaced the Payment of Gratuity Act, 1972 from 21 Nov 2025)',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'All employment contracts must include gratuity terms',
     penalty: 'Disputes and litigation risk; penalty for non-payment under the Act',
     actionIfNonCompliant: [
@@ -485,17 +486,17 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     questionId: 'MATERNITY_01',
     category: 'Maternity Benefits',
     requirement: '26 Weeks Paid Maternity Leave',
-    governmentRef: 'Maternity Benefit Act, 1961 - Section 5 (as amended 2017)',
-    officialLink: 'https://labour.gov.in/sites/default/files/MB%20Amendment%20Act%2C2017.pdf',
-    deadline: 'Applicable from date of amendment (April 1, 2017)',
-    penalty: 'Up to Rs.50,000 fine or 3 months imprisonment or both',
+    governmentRef: 'Code on Social Security, 2020 - Section 60 (replaced the Maternity Benefit Act, 1961 from 21 Nov 2025)',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
+    deadline: 'In force (26 weeks since 1 April 2017; now Code on Social Security s.60)',
+    penalty: 'Imprisonment up to 6 months and/or fine up to Rs.50,000 (Code on Social Security s.133(i))',
     actionIfNonCompliant: [
       'Update maternity leave policy to provide 26 weeks for first two children',
       '12 weeks for third child onwards',
       '12 weeks for adoptive and commissioning mothers (child below 3 months)',
       'Leave can start up to 8 weeks before expected delivery',
       'Medical bonus of Rs.3,500 if employer does not provide pre/post-natal care',
-      'Work from home option mandated for nature of work permitting',
+      'Work from home after maternity leave may be allowed by mutual agreement where the work permits (s.60(5)); it is not mandatory',
       'Communicate updated policy to all female employees',
     ],
     actionIfCompliant: 'Maternity policy compliant. Ensure HR team trained on implementation. Track leave utilization.',
@@ -696,7 +697,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     category: 'Labour Codes Readiness',
     requirement: 'Wage Structure Compliance (50% Basic + DA)',
     governmentRef: 'Code on Wages 2019 - Section 2(y) definition of wages',
-    officialLink: 'https://labour.gov.in/sites/default/files/THE%20CODE%20ON%20WAGES%2C%202019%20No.%2029%20of%202019.pdf',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Now - the Labour Codes have applied since 21 November 2025',
     penalty: 'Non-compliant wage structure affects PF, Gratuity, Bonus calculations; risk of back claims',
     actionIfNonCompliant: [
@@ -716,7 +717,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     category: 'Labour Codes Readiness',
     requirement: 'Grievance Redressal Committee (20+ employees)',
     governmentRef: 'Industrial Relations Code 2020 - Section 4 | IR Code Rules',
-    officialLink: 'https://labour.gov.in/sites/default/files/IR_Code_Gazette.pdf',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Now - the Labour Codes have applied since 21 November 2025',
     penalty: 'Fine up to Rs.50,000 for non-constitution; adverse impact in industrial disputes',
     actionIfNonCompliant: [
