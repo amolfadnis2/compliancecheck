@@ -663,7 +663,7 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
 
     let n = 1
     for (const gap of sortedGaps) {
-      const needed = 45
+      const needed = 60
       if (y + needed > PAGE_H - MB) {
         doc.addPage()
         pageNum++
@@ -724,16 +724,18 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
       doc.setTextColor(...C.muted)
       doc.text(`Timeline: ${ascii(gap.timeline.replace(/_/g, ' '))}`, ML + 2, y)
 
+      let penaltyLineCount = 1
       if (gap.penaltyExposure) {
         doc.setFont('helvetica', 'bold')
         doc.setTextColor(...C.danger)
         const penText = `Penalty: ${ascii(gap.penaltyExposure)}`
         const penLines = doc.splitTextToSize(penText, CW / 2 - 4)
         doc.text(penLines, ML + 90, y)
+        penaltyLineCount = penLines.length
         doc.setFont('helvetica', 'normal')
         doc.setTextColor(...C.muted)
       }
-      y += 5
+      y += 5 + (penaltyLineCount - 1) * 3.5
 
       // Source
       doc.setFontSize(7)

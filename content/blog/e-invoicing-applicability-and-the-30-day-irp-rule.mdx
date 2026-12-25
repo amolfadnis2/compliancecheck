@@ -16,7 +16,7 @@ faq:
   - question: "If my turnover falls below Rs 5 crore, can I stop e-invoicing?"
     answer: "No. The test is whether turnover crossed Rs 5 crore in any year since 2017-18, so once a business is in, it stays in even if turnover later drops."
   - question: "Which documents need an IRN?"
-    answer: "B2B tax invoices, export invoices, supplies to SEZs, and credit and debit notes issued to registered buyers all need an Invoice Reference Number (IRN) from the Invoice Registration Portal. Invoices to unregistered consumers (B2C) do not."
+    answer: "B2B tax invoices, export invoices, supplies to SEZs, and credit and debit notes issued to registered buyers all need an Invoice Reference Number (IRN) from the Invoice Registration Portal. From 1 January 2027, self-invoices for reverse-charge purchases from unregistered suppliers and import of services need one too. Invoices to unregistered consumers (B2C) do not."
   - question: "What is the 30-day rule for e-invoices?"
     answer: "Businesses with aggregate turnover of Rs 10 crore or more cannot report an invoice to the Invoice Registration Portal more than 30 days after the invoice date. The portal rejects late uploads, so the invoice cannot be validly issued as an e-invoice."
   - question: "Which businesses are exempt from e-invoicing?"
@@ -55,7 +55,11 @@ If you are near the line, it helps to see where e-invoicing sits among other tur
 | Credit or debit note to a registered buyer | Yes |
 | Invoice to an unregistered consumer (B2C) | No |
 | Bill of supply, delivery challan | No |
-| Imports (bill of entry), self-invoices under reverse charge | No |
+| Import of goods (bill of entry) | No |
+| Self-invoice for a reverse-charge purchase from an unregistered supplier | **Yes, from 1 January 2027** |
+| Import of services | **Yes, from 1 January 2027** |
+
+The last two rows come from Notification 04/2026-Central Tax of 26 October 2026. They apply to businesses already covered by e-invoicing.
 
 You prepare the invoice in your own system, upload its details in the prescribed JSON schema to an IRP, and receive back an IRN and a signed **QR code**. The QR code must be printed on the invoice. The details then flow automatically into your GSTR-1 and the buyer's GSTR-2B.
 
@@ -95,6 +99,7 @@ Invoicing, e-invoice and e-way bills are one of the seven areas in the [GST Comp
 
 - CGST Rules, 2017: Rule 48(4) - cbic-gst.gov.in
 - Notification 10/2023-Central Tax (Rs 5 crore threshold) and the exemption notifications - cbic-gst.gov.in
+- Notification 04/2026-Central Tax (self-invoices and import of services from 1 January 2027) - cbic-gst.gov.in
 - GSTN advisory on the 30-day reporting limit - einvoice.gst.gov.in
 
 *This guide is general information, not legal or tax advice. Thresholds and exemptions change by notification - confirm the current position with your CA or on the e-invoice portal.*

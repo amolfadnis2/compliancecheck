@@ -5,7 +5,8 @@
 // Wording rules: IMS is "functionally decisive", not "legally mandatory".
 // Interest on wrongly availed and utilised ITC is 18% (Sec 50(3), as amended
 // by Finance Act 2022), not 24%. 57th Council recommendations (8 Oct 2026)
-// are cited only as "recommended, not notified".
+// are cited only as "recommended, not notified" until notified (e-invoicing for
+// RCM self-invoices and import of services: Notification 04/2026, 1 Jan 2027).
 
 import type { ComplianceRule } from '@/types/compliance'
 
@@ -135,7 +136,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'inv_3',
     category: 'inv',
     requirement: 'Generate an IRN (e-invoice) for every B2B invoice, credit note and debit note',
-    governmentRef: 'CGST Rules, Rule 48(4); Notification 10/2023-Central Tax (AATO above Rs. 5 crore)',
+    governmentRef: 'CGST Rules, Rule 48(4); Notification 10/2023-Central Tax (AATO above Rs. 5 crore); Notification 04/2026-Central Tax (from 1 January 2027)',
     officialLink: 'https://einvoice1.gst.gov.in',
     deadline: 'Before issuing the invoice',
     penalty: 'Invoice without IRN is not a valid invoice (Rule 48(5)); penalty under Section 122 and the buyer\'s ITC is denied',
@@ -144,8 +145,9 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
       'Register on the e-invoice portal (einvoice1.gst.gov.in) and enable API or offline-tool access',
       'Integrate your ERP / billing software or use the IRP\'s free tools to generate IRN and QR codes',
       'Print the signed QR code on every B2B invoice',
+      'From 1 January 2027, also generate an IRN for self-invoices on reverse-charge purchases from unregistered suppliers and for import of services',
     ],
-    actionIfCompliant: 'Monitor IRP advisories; e-invoice scope can widen (57th Council recommended RCM and import cases, not yet notified).',
+    actionIfCompliant: 'From 1 January 2027, extend IRN generation to self-invoices on reverse-charge purchases from unregistered suppliers and to import of services (Notification 04/2026-Central Tax).',
   },
   inv_4: {
     questionId: 'inv_4',
@@ -314,16 +316,17 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'rcm_2',
     category: 'rcm',
     requirement: 'Raise self-invoices and payment vouchers for RCM purchases',
-    governmentRef: 'CGST Act 2017, Section 31(3)(f) and (g); CGST Rules, Rule 47A',
+    governmentRef: 'CGST Act 2017, Section 31(3)(f) and (g); CGST Rules, Rule 47A; Notification 04/2026-Central Tax (e-invoice from 1 January 2027)',
     officialLink: CBIC_GST,
     deadline: 'Within 30 days of receiving the supply',
     penalty: 'ITC on RCM tax at risk; general penalty up to Rs. 25,000 (Section 125)',
     actionIfNonCompliant: [
       'Create a separate self-invoice series for RCM purchases from unregistered suppliers',
       'Issue a payment voucher when paying the supplier',
+      'From 1 January 2027, generate an IRN for these self-invoices and for import of services if your aggregate turnover exceeded Rs. 5 crore in any FY from 2017-18',
       'Keep these with the supplier\'s bill for audit',
     ],
-    actionIfCompliant: 'Check the self-invoice series for gaps each month.',
+    actionIfCompliant: 'Check the self-invoice series for gaps each month. From 1 January 2027 these self-invoices, and import of services, need an IRN if your turnover exceeded Rs. 5 crore in any FY from 2017-18.',
   },
 
   // ==========================================================================
@@ -333,12 +336,13 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ret_1',
     category: 'ret',
     requirement: 'File GSTR-1 and GSTR-3B by the due date every period',
-    governmentRef: 'CGST Act 2017, Sections 37, 39 and 47; Notifications 19/2021 and 20/2021-Central Tax',
+    governmentRef: 'CGST Act 2017, Sections 16(4), 37, 39 and 47; Notifications 19/2021 and 20/2021-Central Tax',
     officialLink: GST_PORTAL,
     deadline: 'GSTR-1: 11th (monthly) / 13th after quarter (QRMP). GSTR-3B: 20th (monthly) / 22nd-24th after quarter (QRMP)',
     penalty: 'Late fee Rs. 50/day (Rs. 20/day nil), capped at Rs. 2,000 / 5,000 / 10,000 by turnover, per return; 18% interest on late tax',
     actionIfNonCompliant: [
       'File every pending return now, oldest first',
+      'Before filing, check input tax credit: the Section 16(4) time limit for 2025-26 and earlier years ended on 30 November 2026, so a pending GSTR-3B for those years generally means paying the full output tax without that credit. Budget for it and confirm the position with your CA',
       'Set reminders five days before each due date and assign a named owner',
       'Use the free ComplianceCheck GST late fee calculator to size the exposure',
       'Note: the 57th Council recommended waiving the GSTR-3B late fee for turnover up to Rs. 5 crore when filed within the due month; this is not notified and does not apply to GSTR-1',
@@ -379,13 +383,14 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ret_4',
     category: 'ret',
     requirement: 'File all past returns before the three-year time-bar',
-    governmentRef: 'CGST Act 2017, Sections 37(5), 39(11), 44(2) and 52(13) (Finance Act 2023)',
+    governmentRef: 'CGST Act 2017, Sections 37(5), 39(11), 44(2) and 52(13) (Finance Act 2023); Section 16(4) (ITC time limit)',
     officialLink: GST_PORTAL,
     deadline: 'Within three years of each return\'s due date',
     penalty: 'Return can never be filed; liabilities are then raised by best-judgement assessment (Section 62) with interest and penalty',
     actionIfNonCompliant: [
       'Download your return-filing status for all periods from the portal',
       'File every pending return now, starting with those closest to three years old',
+      'Before filing, check input tax credit: the Section 16(4) time limit for 2025-26 and earlier years ended on 30 November 2026, so a pending GSTR-3B for those years generally means paying the full output tax without that credit. Budget for it and confirm the position with your CA',
       'For time-barred periods, consult your CA on paying tax through DRC-03 and responding to assessment',
     ],
     actionIfCompliant: 'Check filing status once a quarter.',
