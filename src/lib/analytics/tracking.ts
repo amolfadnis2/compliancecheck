@@ -36,6 +36,7 @@ import {
   FeedbackSubmittedProps,
   ContactStepProps,
   ContactStepAbandonedProps,
+  ContactStepBlockedProps,
   PartnerModeToggledProps,
   PartnerDetailsPrefilledProps,
   PartnerLogoUploadedProps,
@@ -328,11 +329,15 @@ export const trackContactStepSubmitted = (props: ContactStepProps) => {
   safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_SUBMITTED, props);
 };
 
-// Fired from a `pagehide` listener. posthog-js flushes its queue on that same
+// Can fire from a `pagehide` listener. posthog-js flushes its queue on that same
 // event before our listener runs, so a normal (queued) capture never leaves the
 // page. Send it straight away by sendBeacon instead.
 export const trackContactStepAbandoned = (props: ContactStepAbandonedProps) => {
   safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props, { transport: 'sendBeacon', send_instantly: true });
+};
+
+export const trackContactStepBlocked = (props: ContactStepBlockedProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_BLOCKED, props);
 };
 
 // Compliance Penalty calculator (no PII in props)
@@ -433,6 +438,7 @@ export const analytics = {
   contactStepViewed: trackContactStepViewed,
   contactStepSubmitted: trackContactStepSubmitted,
   contactStepAbandoned: trackContactStepAbandoned,
+  contactStepBlocked: trackContactStepBlocked,
 
   // Penalty calculator
   penaltyCalculatorViewed: trackPenaltyCalculatorViewed,
