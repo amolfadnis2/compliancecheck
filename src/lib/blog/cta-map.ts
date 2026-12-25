@@ -183,8 +183,8 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
     assessment: SW,
     cluster: 'business-compliance',
     hook: {
-      question: "Your DG set needs pollution board consent. Check it alongside your state's other registrations: Shops Act, Professional Tax, Labour Welfare Fund.",
-      action: 'Check your state compliance',
+      question: 'DG set papers in order? Now check your other state registrations: Shops Act, Professional Tax and Labour Welfare Fund.',
+      action: 'Check your state, free summary',
     },
   },
   'digital-wage-payment-the-end-of-cash-salaries': { assessment: SH, cluster: 'payroll-pf-esi' },
@@ -493,8 +493,8 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
     assessment: POSH,
     cluster: 'posh',
     hook: {
-      question: 'Is your Internal Committee validly constituted, external member included? An inquiry run without one is open to challenge.',
-      action: 'Check your IC for free',
+      question: 'Appointing an external member? Check the rest of your Internal Committee too: presiding officer, members, written orders and fees.',
+      action: 'Check your IC, free summary',
     },
   },
   'the-inspector-cum-facilitator-regime-what-inspections-look-like-now': { assessment: LC, cluster: 'labour-codes', calculator: 'penalty' },
