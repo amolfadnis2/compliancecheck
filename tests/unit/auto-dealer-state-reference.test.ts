@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicability-questions'
+import { buildApplicabilityProfileFromResponses, operatesInPTState } from '@/lib/assessments/auto-dealer/rules-engine'
 import { getPtReference, toGstRate } from '@/lib/assessments/auto-dealer/state-reference'
 import { getAllPtStates } from '@/lib/content/professional-tax'
 
@@ -41,5 +42,24 @@ describe('Auto Dealer state annexure: GST rows', () => {
     expect(
       toGstRate({ hsn: '8703', description: 'Large car', rate: 28, cess: 12, total_rate: '40.00' })
     ).toEqual({ hsn: '8703', description: 'Large car', totalRate: 40 })
+  })
+})
+
+describe('Professional Tax questions by state', () => {
+  const asksPt = (code: string) =>
+    operatesInPTState(buildApplicabilityProfileFromResponses({ AD_APP_006: [code] } as never))
+
+  it('are asked for every state in the form unless PT is verified as not levied there', () => {
+    const question = APPLICABILITY_QUESTIONS.find((q) => q.id === 'AD_APP_006')
+    for (const { value, label } of question?.options ?? []) {
+      const levied = value === 'other' || one(value).status !== 'none'
+      expect(asksPt(value), label).toBe(levied)
+      expect(question?.compliantAnswers, label).toContain(value)
+    }
+  })
+
+  it('offers by name every state with reviewed PT slabs', () => {
+    const labels = APPLICABILITY_QUESTIONS.find((q) => q.id === 'AD_APP_006')?.options?.map((o) => o.label)
+    for (const s of getAllPtStates()) if (s.verified && s.applicable) expect(labels).toContain(s.state)
   })
 })

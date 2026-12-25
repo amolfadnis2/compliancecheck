@@ -7,6 +7,7 @@ const STATE_NAMES: Record<string, string> = {
   TS: 'Telangana', AP: 'Andhra Pradesh', GJ: 'Gujarat', HR: 'Haryana',
   RJ: 'Rajasthan', UP: 'Uttar Pradesh', WB: 'West Bengal', MP: 'Madhya Pradesh',
   PB: 'Punjab', OD: 'Odisha', AS: 'Assam', KL: 'Kerala', BR: 'Bihar', JH: 'Jharkhand',
+  MN: 'Manipur', ML: 'Meghalaya', SK: 'Sikkim', TR: 'Tripura',
 }
 
 /**
