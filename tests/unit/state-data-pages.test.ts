@@ -38,6 +38,15 @@ describe('professional-tax.json', () => {
     expect(getPublishedPtState('maharashtra')).not.toBeNull()
   })
 
+  it('shows the West Bengal slabs in force from 1 October 2026', () => {
+    const wb = getPublishedPtState('west-bengal')!
+    expect(wb.effective_date).toBe('2026-10-01')
+    expect(wb.slabs.map((s) => s.tax)).toEqual([
+      'Nil', 'Rs 100 a month', 'Rs 140 a month', 'Rs 170 a month', 'Rs 208 a month',
+    ])
+    expect(ptDescription(wb)).toContain('nil up to Rs 20,000 a month')
+  })
+
   it('keeps titles and descriptions within search limits', () => {
     for (const e of getPublishedPtStates()) {
       expect(withSiteSuffix(ptTitle(e)).length, e.slug).toBeLessThanOrEqual(60)

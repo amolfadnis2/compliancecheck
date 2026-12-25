@@ -1,16 +1,19 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ConsentFields, type ConsentFieldsValue } from '@/components/identity/ConsentCheckboxes'
 import { analytics } from '@/lib/analytics'
+import { watchContactStepExit } from '@/lib/analytics/contact-step-exit'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import type { ConsentPayload } from '@/lib/consent/assessment-consent'
 import {
   contactLabels,
+  contactStepPromise,
+  countFilledContactFields,
   normalizeContact,
   toConsentPayload,
   validateContactDetails,
@@ -54,16 +57,20 @@ export function ContactDetailsStep({
   const eventProps = { assessment_type: assessmentType, is_partner: isPartner, questions_answered: questionsAnswered }
   const propsRef = useRef(eventProps)
   propsRef.current = eventProps
-  const submittedRef = useRef(false)
+  // Read when the visitor leaves, so they must be current without re-binding the watcher
+  const progressRef = useRef({ fields_filled: 0, consent_ticked: false })
+  progressRef.current = { fields_filled: countFilledContactFields(contact), consent_ticked: consent.required }
+  const promise = contactStepPromise(assessmentType)
+  const exitRef = useRef<ReturnType<typeof watchContactStepExit> | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     analytics.contactStepViewed(propsRef.current)
-    const onPageHide = () => {
-      if (!submittedRef.current) analytics.contactStepAbandoned(propsRef.current)
-    }
-    window.addEventListener('pagehide', onPageHide)
-    return () => window.removeEventListener('pagehide', onPageHide)
+    const watch = watchContactStepExit((exit) =>
+      analytics.contactStepAbandoned({ ...propsRef.current, ...progressRef.current, exit })
+    )
+    exitRef.current = watch
+    return watch.stop
   }, [])
 
   const set = (key: keyof ContactDetails) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -74,6 +81,7 @@ export function ContactDetailsStep({
     const errs = validateContactDetails(contact, { isPartner, consentGiven: consent.required })
     setErrors(errs)
     if (Object.keys(errs).length > 0) {
+      analytics.contactStepBlocked({ ...propsRef.current, invalid_fields: Object.keys(errs) })
       const first = (['fullName', 'email', 'phone', 'companyName'] as const).find((k) => errs[k])
       const target = first
         ? document.getElementById(`contact-${first}`)
@@ -85,7 +93,7 @@ export function ContactDetailsStep({
     }
     const payload = toConsentPayload(consent)
     if (!payload) return
-    submittedRef.current = true
+    exitRef.current?.submitted()
     analytics.contactStepSubmitted(propsRef.current)
     onSubmit(normalizeContact(contact), payload)
   }
@@ -96,6 +104,23 @@ export function ContactDetailsStep({
         <h2 className="text-2xl font-bold text-gray-900">Your results are ready</h2>
         <p className="text-gray-600 mt-1">Where should we save your report?</p>
       </div>
+
+      <ul className="space-y-1.5 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-gray-700" aria-label="What you get">
+        <li className="flex gap-2">
+          <CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-green-700" aria-hidden="true" />
+          <span>{promise.free}</span>
+        </li>
+        {promise.paid && (
+          <li className="flex gap-2">
+            <CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-gray-400" aria-hidden="true" />
+            <span>{promise.paid}</span>
+          </li>
+        )}
+        <li className="flex gap-2">
+          <CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-gray-400" aria-hidden="true" />
+          <span>{promise.consent}</span>
+        </li>
+      </ul>
 
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">

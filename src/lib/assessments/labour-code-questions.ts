@@ -47,6 +47,8 @@ export interface Question {
   applicableIndustries?: IndustryType[];
   // Minimum employee count for this question to appear
   minEmployeeCount?: EmployeeCountRange;
+  // Multiple choice: options other than the first that also score as compliant
+  compliantOptions?: string[];
 }
 
 export interface AssessmentCategory {
@@ -464,15 +466,22 @@ export const LABOUR_CODE_QUESTIONS: Question[] = [
     text: 'For retrenchments, do you follow LIFO (Last-In-First-Out) principle within worker categories?',
     type: 'multiple_choice',
     category: 'industrial_relations',
-    options: ['Yes, LIFO followed', 'No, different criteria used', 'Not applicable - no retrenchments done'],
+    options: [
+      'Yes, LIFO followed',
+      'Different criteria, under an agreement with the workers or with reasons recorded in writing',
+      'Different criteria, with no agreement and no recorded reasons',
+      'Not applicable - no retrenchments done',
+    ],
+    // IR Code s.71: departing from LIFO is lawful under an agreement or for reasons recorded
+    compliantOptions: ['Different criteria, under an agreement with the workers or with reasons recorded in writing'],
     weight: 7,
-    helpText: 'LIFO is mandatory. Retrenchment compensation: 15 days\' pay per year + Reskilling Fund contribution.',
+    helpText: 'Last-in-first-out is the default rule (IR Code s.71) unless an agreement says otherwise or you record reasons. Retrenchment compensation: 15 days\' average pay per year of service, plus a Re-skilling Fund contribution.',
     minEmployeeCount: '50-99',
     dynamicHelpText: {
-      '50-99': 'General retrenchment rules apply at 50+. LIFO principle is mandatory.',
-      '100-299': 'Retrenchment requires proper procedure. 60 days notice for closure.',
-      '300-499': 'At 300+, prior government permission required for retrenchment/closure.',
-      '500+': 'Enterprise retrenchment requires extensive planning and government approval.',
+      '50-99': 'Last-in-first-out is the default rule (s.71); depart from it only with recorded reasons. With 50+ workers, closure needs 60 days\' notice to the government.',
+      '100-299': 'Retrenchment needs one month\'s notice, compensation and notice to the government (s.70). Closure needs 60 days\' notice.',
+      '300-499': 'Factories, mines and plantations with 300+ workers need prior government permission for retrenchment, lay-off and closure (IR Code Chapter X).',
+      '500+': 'Factories, mines and plantations at this size need prior government permission for retrenchment, lay-off and closure (IR Code Chapter X).',
     },
   },
 ];
@@ -613,7 +622,7 @@ export function calculateLabourCodeScore(
       }
     } else if (question.type === 'multiple_choice') {
       // First option is typically the compliant answer
-      if (question.options && response === question.options[0]) {
+      if (question.options && (response === question.options[0] || question.compliantOptions?.includes(response))) {
         categoryScores[question.category] += question.weight;
       } else if (question.options && response === question.options[question.options.length - 1]) {
         // Last option is typically "Not applicable" - give full score

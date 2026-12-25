@@ -3,6 +3,7 @@
  * Type-safe event definitions for all analytics tracking
  */
 
+import type { ContactStepExit } from './contact-step-exit';
 import { ASSESSMENT_TYPES, type AssessmentType as BaseAssessmentType } from '@/lib/constants/assessment-types';
 import type { EntrySource } from './entry-source';
 
@@ -288,6 +289,20 @@ export interface ContactStepProps {
   questions_answered: number;
 }
 
+// Abandoned also says how far the visitor got with the form: a count of the
+// four fields with something typed (never the values) and the required box.
+export interface ContactStepAbandonedProps extends ContactStepProps {
+  fields_filled: number;
+  consent_ticked: boolean;
+  exit: ContactStepExit;
+}
+
+// "See my results" was pressed but the form did not pass. Field names only,
+// never the values.
+export interface ContactStepBlockedProps extends ContactStepProps {
+  invalid_fields: string[];
+}
+
 export interface PartnerModeToggledProps {
   on: boolean;
   assessment_type: AssessmentType;
@@ -367,6 +382,7 @@ export const ANALYTICS_EVENTS = {
   CONTACT_STEP_VIEWED: 'contact_step_viewed',
   CONTACT_STEP_SUBMITTED: 'contact_step_submitted',
   CONTACT_STEP_ABANDONED: 'contact_step_abandoned',
+  CONTACT_STEP_BLOCKED: 'contact_step_blocked',
 
   // Compliance Penalty calculator
   PENALTY_CALCULATOR_VIEWED: 'penalty_calculator_viewed',

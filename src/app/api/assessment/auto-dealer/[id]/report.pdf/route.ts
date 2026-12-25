@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
-import type { PTSlab, StateAndE, GSTRate, GapItem } from '@/types/auto-dealer'
+import type { PTReference, GSTRate, GapItem } from '@/types/auto-dealer'
 import {
   computeAutoDealerResults,
   generateAutoDealerPdfForRow,
   type AutoDealerRow,
 } from '@/lib/pdf/auto-dealer-report'
 import { ASSESSMENT_TYPES, isPaymentLive } from '@/lib/constants/assessment-types'
+import { getPtReference, toGstRate } from '@/lib/assessments/auto-dealer/state-reference'
+import { captureServerException } from '@/lib/analytics/server'
 import { getEntitlement } from '@/lib/payment/entitlement'
 import { getPeerAverages } from '@/lib/benchmarks/peer-averages'
 import { parsePreparedBy } from '@/lib/partner/types'
@@ -76,19 +78,14 @@ export async function GET(
       : a.payment_status === 'paid'
 
     // Fetch state reference data for paid users
-    let ptSlabs: PTSlab[] = []
-    let sandE: StateAndE[] = []
+    let ptStates: PTReference[] = []
     let gstRates: GSTRate[] = []
 
     if (autoDealerPaid) {
-      const [ptResult, sandEResult, gstResult] = await Promise.all([
-        supabase.from('state_pt_slabs').select('*').in('state_code', profile.statesOfOperation),
-        supabase.from('state_s_and_e').select('*').in('state_code', profile.statesOfOperation),
-        supabase.from('gst_rates_by_hsn').select('*').order('hsn'),
-      ])
-      if (ptResult.data) ptSlabs = ptResult.data as PTSlab[]
-      if (sandEResult.data) sandE = sandEResult.data as StateAndE[]
-      if (gstResult.data) gstRates = gstResult.data as GSTRate[]
+      ptStates = getPtReference(profile.statesOfOperation)
+      const { data: gstRows, error: gstErr } = await supabase.from('gst_rates_by_hsn').select('*').order('hsn')
+      if (gstErr) await captureServerException(gstErr, { route: 'auto-dealer/report.pdf', assessment_id: assessmentId })
+      gstRates = (gstRows ?? []).map(toGstRate)
     }
 
     // Contact details are asked after phase 6; nothing is released before them
@@ -113,8 +110,7 @@ export async function GET(
         gapAnalysis: autoDealerPaid ? gapAnalysis : gapAnalysis.map(teaserGap),
         applicabilityChecks,
         profile,
-        ptSlabs,
-        sandE,
+        ptStates,
         gstRates,
         paymentStatus: autoDealerPaid ? 'paid' : a.payment_status,
         priceTier: tier,

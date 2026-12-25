@@ -13,12 +13,12 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 
 export const SCORING_VERSIONS = {
   [ASSESSMENT_TYPES.STATUTORY_HEALTH]: '1',
-  [ASSESSMENT_TYPES.LABOUR_CODE]: '1',
+  [ASSESSMENT_TYPES.LABOUR_CODE]: '2', // 2: ir_7 counts a recorded departure from LIFO as compliant (IR Code s.71)
   [ASSESSMENT_TYPES.DPDP]: '1',
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: '1',
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: '1',
   [ASSESSMENT_TYPES.POSH]: '1',
-  [ASSESSMENT_TYPES.AUTO_DEALER]: '2',
+  [ASSESSMENT_TYPES.AUTO_DEALER]: '3', // 3: Professional Tax questions also count for Madhya Pradesh and Punjab
   [ASSESSMENT_TYPES.GST_COMPLIANCE]: '1',
   ctc_calculator: '1',
   gratuity_calculator: '1',

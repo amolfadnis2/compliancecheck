@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import type { ConsentPayload } from '@/lib/consent/assessment-consent'
 import { ASSESSMENT_CONSENT } from '@/lib/constants/consent'
+import { ASSESSMENT_PRICES, isPaymentLive, type AssessmentType } from '@/lib/constants/assessment-types'
+import { formatPrice } from '@/lib/constants/india'
 import { validatePartnerStep, type PartnerContact } from '@/lib/partner/partner-store'
 
 export type ContactDetails = {
@@ -68,4 +70,23 @@ export function toConsentPayload(v: ConsentValue): ConsentPayload | null {
     deadlineReminders: v.deadlineReminders,
     marketing: v.marketing,
   }
+}
+
+// What the contact step promises. Must match what happens next: the summary
+// (score, critical gaps, top 3 action headlines) is free; the full report is
+// paid (AssessmentSummary -> PaymentGate). The price comes from ASSESSMENT_PRICES.
+export function contactStepPromise(type: AssessmentType): { free: string; paid: string | null; consent: string } {
+  return {
+    free: 'Free: your score, your critical gaps and your top 3 actions. No payment needed to see them.',
+    paid: isPaymentLive(type)
+      ? `Optional: the full report with a dated action plan and an official link for each action, ${formatPrice(ASSESSMENT_PRICES[type].amountPaise / 100)}.`
+      : null,
+    consent: 'Deadline reminders and product updates only if you tick those boxes below.',
+  }
+}
+
+// How many of the four fields have something typed in: sent (as a number,
+// never the values) with contact_step_abandoned.
+export function countFilledContactFields(d: ContactDetails): number {
+  return (['fullName', 'email', 'phone', 'companyName'] as const).filter((k) => d[k].trim().length > 0).length
 }
