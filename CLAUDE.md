@@ -279,6 +279,9 @@ Step 0 (business + screening) → questions → <ContactDetailsStep> → <Assess
 
 **Partner mode (all 8 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` (tick box + firm block). When ticked, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name". Leaving Step 0 runs `validatePartnerFirm()` (firm block + attestation; the message goes to `<PreparedForClientSection error>`), and `validatePartnerStep` (firm + the partner's contact) runs at the contact step's submit. Field order is unchanged.
 
+### Light Theme Only
+The site defaults to dark, but `/assessment/*` and `/results/*` are designed in light colours only, so `forcedThemeFor` (`@/lib/theme/forced-theme`) forces light there and `<ThemeToggle>` hides itself. Don't add `dark:` variants to those pages; a new assessment-type route outside those paths must be added to `forcedThemeFor`.
+
 ### Yes/No Buttons
 ```typescript
 // Yes (selected)
