@@ -1,187 +1,242 @@
-import type { PenaltyRule } from './types'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links'
+import type { BusinessInput, PenaltyRule } from './types'
 
+/** Date every amount below was last checked against the text of the law. */
+export const PENALTIES_CHECKED_ON = '2026-12-26'
+
+export const AMOUNT_NOT_CONFIRMED =
+  'The law sets a penalty. We will show the amount once we have confirmed it in the official text.'
+
+export const DPDP_START = '2027-05-13'
+
+const POSH_ACT = 'https://wcd.gov.in/documents/uploaded/1710219823.pdf'
+const DPDP_ACT = 'https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf'
+/** Food Safety and Standards Act 2006 as amended, Health Ministry copy. */
+const FSS_ACT = 'https://www.mohfw-dohfw.gov.in/static/uploads/2026/10/909196b66389b2a2fdcdbde474952184.pdf'
+/** Jan Vishwas (Amendment of Provisions) Act, 2023, Schedule entry 35: raised the Section 63 fine and removed jail. */
+export const JAN_VISHWAS_2023 = 'https://egazette.gov.in/WriteReadData/2023/248047.pdf'
+/** S.O. 4834(E), published 8 November 2023: entry 35 in force. */
+export const JAN_VISHWAS_FOOD_START = 'https://egazette.gov.in/WriteReadData/2023/249951.pdf'
+
+/**
+ * GST late-fee cap per return for the turnover band (Notifications 19/2021 and
+ * 20/2021-Central Tax; central tax caps doubled for state tax). Bands straddle the legal limits, so the higher cap is shown.
+ */
+export function gstLateFeeCap(annualTurnoverCr: number): number {
+  if (annualTurnoverCr < 0.4) return 2_000
+  if (annualTurnoverCr < 2) return 5_000
+  return 10_000
+}
+
+const CHILDREN_DATA_SECTORS: BusinessInput['industry'][] = ['edtech', 'healthcare']
+
+/**
+ * `fine: null` means the amount has not been read in an official copy of the
+ * Act, only in the Bill as introduced or on legal sites. Show the section, not
+ * a number, until someone reads it in the Gazette or ministry text.
+ */
 export const PENALTY_RULES: PenaltyRule[] = [
   {
-    id: 'epf_late_payment',
-    law: 'EPF',
-    lawFullName: "Employees' Provident Fund",
-    violation: 'Late contribution payment',
+    id: 'pf_not_paid',
+    law: 'PF (Code on Social Security)',
+    violation: 'PF contributions not paid',
     appliesIf: (i) => i.employeeCount >= 20,
-    governmentRef: 'EPF Act 1952, Section 7Q + 14B',
-    officialLink: 'https://epfindia.gov.in',
-    // POST-JUNE-2024 RATES
-    interestRate: 0.12,              // 12% p.a. under Section 7Q
-    damagesRate: 0.01,               // 1% per month under Section 14B (amended 14 June 2024)
-    damagesCap: 1.0,                 // Cannot exceed 100% of arrears
-    karnatakaHCFloor: 0.25,          // Jan 2026: cannot reduce below 25% for >6mo defaults
-    maxStatutory: null,              // Rate-based, no fixed ceiling
-    relatedAssessment: 'statutory-health-check',
+    governmentRef: 'Code on Social Security 2020, Section 133',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
+    maxFine: null,
+    fine: null,
+    fix: 'Pay PF by the 15th of the next month. If you have paid late, our late payment calculator works out the interest and damages.',
+    assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
   {
-    id: 'epf_wilful_default',
-    law: 'EPF',
-    violation: 'Wilful default / false statement',
-    appliesIf: (i) => i.employeeCount >= 20,
-    governmentRef: 'EPF Act 1952, Section 14',
-    maxStatutory: 'criminal',
-    relatedAssessment: 'statutory-health-check',
-  },
-  {
-    id: 'esi_late_payment',
-    law: 'ESI',
-    lawFullName: "Employees' State Insurance",
-    violation: 'Late contribution',
+    id: 'esi_not_paid',
+    law: 'ESIC (Code on Social Security)',
+    violation: 'ESI contributions not paid',
     appliesIf: (i) => i.employeeCount >= 10,
-    governmentRef: 'ESI Act 1948, Section 85',
-    interestRate: 0.12,
-    damagesRateMin: 0.05,
-    damagesRateMax: 0.25,
-    maxStatutory: 'criminal',
-    relatedAssessment: 'statutory-health-check',
+    governmentRef: 'Code on Social Security 2020, Section 133',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
+    maxFine: null,
+    fine: null,
+    fix: 'Pay ESI by the 15th of the next month for every employee earning up to ₹21,000 a month.',
+    assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
   {
-    id: 'code_on_wages',
+    id: 'gratuity_not_paid',
+    law: 'Gratuity (Code on Social Security)',
+    violation: 'Gratuity not paid to an eligible employee',
+    appliesIf: (i) => i.employeeCount >= 10,
+    governmentRef: 'Code on Social Security 2020, Section 133',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
+    maxFine: null,
+    fine: null,
+    fix: 'Pay gratuity within 30 days of it becoming due.',
+    assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
+  },
+  {
+    id: 'wages_underpaid',
     law: 'Code on Wages 2019',
-    violation: 'Underpayment / contravention',
+    violation: 'Paying less than the wages due',
     appliesIf: () => true,
     governmentRef: 'Code on Wages 2019, Section 54',
-    maxStatutory: 100_000,           // Rs.1 lakh + 3 months imprisonment
-    note: 'Live since Nov 21, 2025',
-    relatedAssessment: 'labour-code-readiness',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
+    maxFine: 50_000,
+    fine: 'Up to ₹50,000. A repeat within 5 years: up to ₹1 lakh.',
+    jail: 'Up to 3 months, for a repeat within 5 years only',
+    fix: 'Check every salary against the minimum wage for your state, and your pay structure against the 50% wage rule.',
+    assessment: ASSESSMENT_TYPES.LABOUR_CODE,
   },
   {
-    id: 'osh_hazardous',
+    id: 'workplace_safety',
     law: 'OSH Code 2020',
-    violation: 'Health/safety violation in hazardous process',
-    appliesIf: (i) => i.industry === 'manufacturing' || i.industry === 'food',
-    governmentRef: 'OSH Code 2020',
-    maxStatutory: 500_000,           // Rs.5 lakh
-    relatedAssessment: 'labour-code-readiness',
-  },
-  {
-    id: 'osh_standing_orders',
-    law: 'OSH Code 2020',
-    violation: 'Standing Orders breach',
-    appliesIf: (i) => i.employeeCount >= 300,
-    governmentRef: 'OSH Code 2020 / IR Code 2020',
-    maxStatutory: 200_000,           // Rs.2 lakh
-    relatedAssessment: 'labour-code-readiness',
-  },
-  {
-    id: 'posh_no_icc',
-    law: 'POSH Act 2013',
-    violation: 'No Internal Committee constituted',
-    appliesIf: (i) => i.employeeCount >= 10 && i.hasWomenEmployees,
-    governmentRef: 'POSH Act 2013, Section 26',
-    maxStatutory: 50_000,            // Rs.50K first violation; licence cancellation on repeat
-    relatedAssessment: 'posh-compliance',
-  },
-  {
-    id: 'posh_annual_return',
-    law: 'POSH Act 2013',
-    violation: 'Annual return non-filing',
-    appliesIf: (i) => i.employeeCount >= 10 && i.hasWomenEmployees,
-    governmentRef: 'POSH Act 2013, Section 21',
-    maxStatutory: 50_000,
-    relatedAssessment: 'posh-compliance',
-  },
-  {
-    id: 'gratuity_non_payment',
-    law: 'Payment of Gratuity Act 1972',
-    violation: 'Non-payment / delayed payment',
+    violation: 'Breaking workplace safety, health or working-condition rules',
     appliesIf: (i) => i.employeeCount >= 10,
-    governmentRef: 'Payment of Gratuity Act, Section 9',
-    maxStatutory: 20_000,            // Rs.10K-20K + 6mo-2yr jail + 10% interest
-    interestRate: 0.10,
-    relatedAssessment: 'statutory-health-check',
+    governmentRef: 'OSH Code 2020, Section 94',
+    officialLink: LABOUR_CODE_TEXT.OSH,
+    maxFine: 300_000,
+    fine: '₹2 lakh to ₹3 lakh, plus up to ₹2,000 a day if the breach continues after conviction.',
+    fix: 'Check registration, appointment letters, working hours, health check-ups and safety arrangements.',
+    assessment: ASSESSMENT_TYPES.LABOUR_CODE,
+  },
+  {
+    id: 'hazardous_process',
+    law: 'OSH Code 2020',
+    violation: 'Breaking the rules for hazardous processes',
+    appliesIf: (i) => i.industry === 'manufacturing' && i.employeeCount >= 10,
+    governmentRef: 'OSH Code 2020, Section 102',
+    officialLink: LABOUR_CODE_TEXT.OSH,
+    maxFine: 500_000,
+    fine: 'Up to ₹5 lakh, plus up to ₹25,000 a day if the breach continues after conviction.',
+    jail: 'Up to 2 years. More if the breach continues for over a year after conviction.',
+    onlyIf: 'your factory runs a hazardous process',
+    fix: 'Confirm whether your process is listed as hazardous, then check disclosures, health records and the safety committee.',
+    assessment: ASSESSMENT_TYPES.LABOUR_CODE,
+  },
+  {
+    id: 'standing_orders',
+    law: 'Industrial Relations Code 2020',
+    violation: 'Draft standing orders not submitted for certification',
+    appliesIf: (i) => i.employeeCount >= 300,
+    governmentRef: 'Industrial Relations Code 2020, Sections 28, 30 and 86(10)',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
+    maxFine: 200_000,
+    fine: '₹50,000 to ₹2 lakh, plus ₹2,000 a day while it continues.',
+    fix: 'Adopt the model standing orders and tell the certifying officer, or send your own draft for certification.',
+    assessment: ASSESSMENT_TYPES.LABOUR_CODE,
+  },
+  {
+    id: 'posh_no_committee',
+    law: 'POSH Act 2013',
+    violation: 'No Internal Committee',
+    appliesIf: (i) => i.employeeCount >= 10,
+    governmentRef: 'POSH Act 2013, Section 26',
+    officialLink: POSH_ACT,
+    maxFine: 50_000,
+    fine: 'Up to ₹50,000. A repeat: double the fine, and your business licence can be cancelled.',
+    fix: 'Set up an Internal Committee with an external member at every office with 10 or more workers.',
+    assessment: ASSESSMENT_TYPES.POSH,
+  },
+  {
+    id: 'posh_not_reported',
+    law: 'POSH Act 2013',
+    violation: 'POSH cases left out of the annual report',
+    appliesIf: (i) => i.employeeCount >= 10,
+    governmentRef: 'POSH Act 2013, Sections 22 and 26',
+    officialLink: POSH_ACT,
+    maxFine: 50_000,
+    fine: 'Up to ₹50,000',
+    fix: 'Include the number of cases filed and closed in your annual report, or report it to the District Officer.',
+    assessment: ASSESSMENT_TYPES.POSH,
+  },
+  {
+    id: 'gst_late_return',
+    law: 'GST',
+    violation: 'GSTR-1 or GSTR-3B filed late',
+    appliesIf: () => true,
+    governmentRef: 'CGST Act 2017, Sections 47 and 50; Notifications 19/2021 and 20/2021-Central Tax',
+    officialLink: 'https://www.gst.gov.in',
+    // Replaced per business by gstLateFeeCap() in calculateExposure.
+    maxFine: 10_000,
+    fine: '₹50 a day (₹20 for a nil return), plus 18% yearly interest on tax paid late',
+    onlyIf: 'you are registered for GST',
+    fix: 'File GSTR-1 and GSTR-3B by their due dates, even for a month with no sales.',
+    assessment: ASSESSMENT_TYPES.GST_COMPLIANCE,
+  },
+  {
+    id: 'company_late_forms',
+    law: 'Companies Act 2013',
+    violation: 'Annual accounts or annual return filed late',
+    appliesIf: () => true,
+    governmentRef: 'Companies Act 2013, Section 403; Companies (Registration Offices and Fees) Rules 2014',
+    officialLink: 'https://www.mca.gov.in',
+    maxFine: null,
+    fine: '₹100 a day for each form, with no upper limit',
+    onlyIf: 'your business is a registered company',
+    fix: 'File AOC-4 within 30 days and MGT-7 within 60 days of your annual general meeting.',
+    assessment: null,
+  },
+  {
+    id: 'food_no_licence',
+    law: 'Food Safety and Standards Act 2006',
+    violation: 'Running a food business without a licence',
+    appliesIf: (i) => i.industry === 'food',
+    governmentRef: 'Food Safety and Standards Act 2006, Section 63, as amended by the Jan Vishwas Act 2023',
+    officialLink: FSS_ACT,
+    maxFine: 1_000_000,
+    fine: 'Up to ₹10 lakh',
+    fix: 'Apply for or renew your FSSAI licence on the FoSCoS portal and display it at your premises.',
+    assessment: ASSESSMENT_TYPES.FOOD_BUSINESS,
   },
   {
     id: 'dpdp_security',
     law: 'DPDP Act 2023',
-    lawFullName: 'Digital Personal Data Protection Act 2023',
-    violation: 'Failure to implement reasonable security safeguards',
+    violation: 'No reasonable security safeguards for personal data',
     appliesIf: (i) => i.processesPersonalData,
-    governmentRef: 'DPDP Act 2023, Schedule',
-    maxStatutory: 2_500_000_000,     // Rs.250 crore
-    note: 'Full enforcement May 13, 2027. DPB live since Nov 13, 2025.',
-    relatedAssessment: 'dpdp-gap-assessment',
+    governmentRef: 'DPDP Act 2023, Section 33 and Schedule',
+    officialLink: DPDP_ACT,
+    maxFine: 2_500_000_000,
+    fine: 'Up to ₹250 crore',
+    startsOn: DPDP_START,
+    fix: 'List the personal data you hold, limit who can open it, and set up access logs and backups.',
+    assessment: ASSESSMENT_TYPES.DPDP,
   },
   {
-    id: 'dpdp_breach_notification',
+    id: 'dpdp_breach_notice',
     law: 'DPDP Act 2023',
-    violation: '72-hour breach notification failure',
+    violation: 'Not reporting a data breach',
     appliesIf: (i) => i.processesPersonalData,
-    governmentRef: 'DPDP Act 2023, Schedule',
-    maxStatutory: 2_000_000_000,     // Rs.200 crore
-    relatedAssessment: 'dpdp-gap-assessment',
+    governmentRef: 'DPDP Act 2023, Section 33 and Schedule',
+    officialLink: DPDP_ACT,
+    maxFine: 2_000_000_000,
+    fine: 'Up to ₹200 crore',
+    startsOn: DPDP_START,
+    fix: 'Write a short plan for who tells the Data Protection Board and your customers after a breach.',
+    assessment: ASSESSMENT_TYPES.DPDP,
   },
   {
     id: 'dpdp_children',
     law: 'DPDP Act 2023',
-    violation: "Children's data without verifiable parental consent",
-    appliesIf: (i) => i.industry === 'edtech' || i.industry === 'healthcare',
-    governmentRef: 'DPDP Act 2023, Schedule',
-    maxStatutory: 2_000_000_000,
-    relatedAssessment: 'dpdp-gap-assessment',
+    violation: "Breaking the extra rules for children's data",
+    appliesIf: (i) => i.processesPersonalData && CHILDREN_DATA_SECTORS.includes(i.industry),
+    governmentRef: 'DPDP Act 2023, Section 33 and Schedule',
+    officialLink: DPDP_ACT,
+    maxFine: 2_000_000_000,
+    fine: 'Up to ₹200 crore',
+    startsOn: DPDP_START,
+    fix: 'Find out where you hold data about under-18s and plan how you will get verifiable parental consent.',
+    assessment: ASSESSMENT_TYPES.DPDP,
   },
   {
-    id: 'dpdp_sdf',
+    id: 'dpdp_other',
     law: 'DPDP Act 2023',
-    violation: 'SDF non-compliance (Significant Data Fiduciary)',
-    appliesIf: (i) => i.processesPersonalData && i.annualTurnoverCr >= 500,
-    governmentRef: 'DPDP Act 2023, Schedule',
-    maxStatutory: 1_500_000_000,
-    relatedAssessment: 'dpdp-gap-assessment',
-  },
-  {
-    id: 'dpdp_rights',
-    law: 'DPDP Act 2023',
-    violation: 'Failure to honour Data Principal rights',
+    violation: 'Breaking any other duty, such as notice, consent or erasure',
     appliesIf: (i) => i.processesPersonalData,
-    governmentRef: 'DPDP Act 2023, Schedule',
-    maxStatutory: 500_000_000,       // Rs.50 crore
-    relatedAssessment: 'dpdp-gap-assessment',
-  },
-  {
-    id: 'gst_late_filing',
-    law: 'GST',
-    lawFullName: 'Goods and Services Tax',
-    violation: 'GSTR-1/3B late filing',
-    appliesIf: (i) => i.annualTurnoverCr >= 0.4,
-    governmentRef: 'CGST Act 2017, Section 47',
-    perDayPenalty: 50,               // Rs.50/day
-    perDayCap: 10_000,               // Capped Rs.5K-10K per return
-    interestRate: 0.18,              // 18% p.a.
-    maxStatutory: null,              // Per-return cap, no annual ceiling
-    relatedAssessment: null,
-  },
-  {
-    id: 'companies_act_late_filing',
-    law: 'Companies Act 2013',
-    violation: 'Late filing of returns',
-    appliesIf: () => true,
-    governmentRef: 'Companies Act 2013',
-    perDayPenalty: 100,              // Rs.100/day, no cap
-    maxStatutory: null,
-    relatedAssessment: null,
-  },
-  {
-    id: 'fssai_no_license',
-    law: 'FSSAI',
-    lawFullName: 'Food Safety and Standards Authority of India',
-    violation: 'Operating without license',
-    appliesIf: (i) => i.industry === 'food',
-    governmentRef: 'FSS Act 2006, Section 63',
-    maxStatutory: 500_000,           // Rs.5 lakh + 6 months jail
-    relatedAssessment: 'food-business',
-  },
-  {
-    id: 'factories_act',
-    law: 'Factories Act 1948',
-    violation: 'Hazardous process violation',
-    appliesIf: (i) => i.industry === 'manufacturing' && i.employeeCount >= 10,
-    governmentRef: 'Factories Act 1948',
-    maxStatutory: 1_000_000,         // Rs.1L-10L (upper bound for SME estimate)
-    relatedAssessment: 'state-wise-compliance',
+    governmentRef: 'DPDP Act 2023, Section 33 and Schedule',
+    officialLink: DPDP_ACT,
+    maxFine: 500_000_000,
+    fine: 'Up to ₹50 crore',
+    startsOn: DPDP_START,
+    fix: 'Prepare your privacy notice, consent wording and a way for people to see, correct or delete their data.',
+    assessment: ASSESSMENT_TYPES.DPDP,
   },
 ]

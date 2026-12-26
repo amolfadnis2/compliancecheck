@@ -378,6 +378,7 @@ Historical list (confirmed gone):
 - `src/app/api/assessment/auto-dealer/pay/route.ts` (zero callers; superseded by `/api/payment/create-order` — deleted 2026-10-27)
 - `src/lib/pdf/labour-code-compliance-rules.ts` (zero importers; the live Labour Code rules are `src/lib/assessments/labour-code-rules.ts`, whose keys had drifted from the question ids — the 6 missing rules were ported from this file before it was deleted 2026-11-22)
 - `src/components/assessment/company-details-form.tsx` (zero importers once all 7 assessments moved contact details to `<ContactDetailsStep>` after the questions — deleted 2026-12-07)
+- `src/app/calculators/compliance-penalty-calculator/components/{HeroNumber,TopRisksList,ExposureBreakdown}.tsx` (showed the invented "typical risk" figures; replaced by `PenaltyList` + `NextAssessment` — deleted 2026-12-26)
 
 ---
 
@@ -421,6 +422,8 @@ Like POSH, `auto_dealer_assessments` carries the shared identity / version / acq
 ---
 
 ## 15. Penalty Exposure Calculator
+
+Shows only amounts the law sets: `PENALTY_RULES` (`src/lib/calculators/penalty-exposure/rules.ts`), each with a section, official link and fix. **Never add up fines, weight them by likelihood, or quote compliance statistics** (the old "typical risk" used invented gap rates). `fine: null` = amount not yet read in an official copy of the Act (Gazette / ministry PDF): the page names the section instead; never fill it from a Bill or a legal site. Bump `PENALTIES_CHECKED_ON` only after re-checking every rule. Rules with `startsOn` (DPDP, 13 May 2027) are listed apart as not yet in force: move them when the date passes. PF / ESIC late payment interest and damages are in `late-payment.ts`. `recommendAssessment()` picks the one main button; names and prices come from `describeAssessment`. Buttons link straight to `/assessment/...`, without `?src=blog` (sales reports drop that as bots).
 
 The email box takes `<ConsentFields>`; `/api/calculators/penalty-report` returns 400 `consent_required` without it and records consent (`source` `penalty_calculator`). Events go through typed `analytics.penalty*` helpers. Emails the report via Resend, then best-effort saves a row to `assessments` with `assessment_type = 'penalty_exposure'` (valid from `20261130000800`), contact/company in `responses.userDetails`. The save never fails the request; errors go to `captureServerException`.
 

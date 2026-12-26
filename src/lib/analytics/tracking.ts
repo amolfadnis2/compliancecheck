@@ -350,10 +350,9 @@ export const trackPenaltyCalculatorCompleted = (props: {
   industry: string;
   turnover_band: string;
   processes_personal_data: boolean;
-  has_women_employees: boolean;
-  typical_risk: number;
-  max_exposure: number;
-  laws_applicable: number;
+  highest_fine: number | null;
+  penalties_applicable: number;
+  main_assessment: string;
 }) => {
   safeCapture(ANALYTICS_EVENTS.PENALTY_CALCULATOR_COMPLETED, props);
 };
@@ -364,8 +363,8 @@ export const trackPenaltyPdfRequested = () => {
 
 export const trackPenaltyAssessmentCtaClicked = (props: {
   assessment_type: string;
-  law: string;
-  typical_risk: number;
+  placement: 'result' | 'late_payment';
+  position: 'main' | 'other';
 }) => {
   safeCapture(ANALYTICS_EVENTS.PENALTY_ASSESSMENT_CTA_CLICKED, props);
 };
