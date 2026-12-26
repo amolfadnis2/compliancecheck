@@ -60,10 +60,9 @@ export function EmailGate({ input, result }: Props) {
           pdfBase64: base64,
           input,
           summary: {
-            totalMaxExposure: result.totalMaxExposure,
-            totalTypicalRisk: result.totalTypicalRisk,
-            hasCriminalRisk: result.hasCriminalRisk,
-            lawCount: result.lawExposures.length,
+            currentCount: result.current.length,
+            upcomingCount: result.upcoming.length,
+            highestFine: result.highest?.maxFine ?? null,
           },
         }),
       })
@@ -87,7 +86,7 @@ export function EmailGate({ input, result }: Props) {
         <div>
           <p className="font-semibold text-green-800 dark:text-green-300">Report sent!</p>
           <p className="text-sm text-green-700 dark:text-green-400">
-            Check your inbox at <strong>{email}</strong> for your 6-page penalty exposure report.
+            Check your inbox at <strong>{email}</strong> for your penalty report.
           </p>
         </div>
       </div>
@@ -98,11 +97,10 @@ export function EmailGate({ input, result }: Props) {
     <div className="rounded-lg border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-950/30">
       <div className="flex items-center gap-2 mb-3">
         <Mail className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-        <h3 className="font-semibold text-gray-900 dark:text-white">Get the full 6-page report</h3>
+        <h3 className="font-semibold text-gray-900 dark:text-white">Get this list as a PDF</h3>
       </div>
       <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        Includes per-law breakdown, remediation steps, government portal links, and methodology.
-        Delivered as a PDF — no account required.
+        Every penalty above with its section, official link and what to do. No account needed.
       </p>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
@@ -147,7 +145,7 @@ export function EmailGate({ input, result }: Props) {
           {errorMsg}
         </div>
       )}
-      <p className="mt-2 text-xs text-gray-400">
+      <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
         No spam. We send only the report you requested.
       </p>
     </div>

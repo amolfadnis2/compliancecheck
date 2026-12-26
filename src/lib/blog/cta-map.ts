@@ -83,7 +83,7 @@ export const BLOG_CALCULATORS: Record<BlogCalculator, { href: string; name: stri
   penalty: {
     href: '/calculators/compliance-penalty-calculator',
     name: 'Compliance Penalty Calculator',
-    blurb: 'Estimate your penalty exposure across DPDP, the Labour Codes, PF/ESI, POSH and more.',
+    blurb: 'See which penalties can apply to your business, and work out PF and ESIC late payment interest and damages.',
   },
   gst: {
     href: '/calculator/gst',
@@ -395,7 +395,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   },
   'multi-state-employers-surviving-28-different-rule-timelines': { assessment: SW, cluster: 'state-compliance' },
   'notice-pay-garden-leave-and-enforceable-notice-periods': { assessment: LC, cluster: 'labour-codes' },
-  'old-labour-acts-vs-new-labour-codes-clause-by-clause': { assessment: LC, cluster: 'labour-codes' },
+  'old-labour-acts-vs-new-labour-codes-clause-by-clause': { assessment: LC, cluster: 'labour-codes', calculator: 'penalty' },
   'onboarding-a-new-employee-the-12-statutory-steps': { assessment: SH, cluster: 'business-compliance' },
   'opening-an-office-in-a-second-state-the-compliance-checklist': { assessment: SW, cluster: 'state-compliance' },
   'opening-your-first-factory-the-compliance-checklist': { assessment: SH, cluster: 'business-compliance' },
@@ -453,6 +453,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'the-2027-master-compliance-calendar-all-laws-one-page': {
     assessment: SW,
     cluster: 'business-compliance',
+    calculator: 'penalty',
     hook: {
       question: "Which of these deadlines apply to you? Check your state's Professional Tax, LWF and Shops Act obligations in one go.",
       action: 'Check your state compliance',

@@ -43,7 +43,7 @@ function buildLlmsTxt(): string {
   lines.push('## Free tools')
   lines.push('')
   lines.push(
-    `- [Compliance Penalty Calculator](${SITE_URL}/calculators/compliance-penalty-calculator): Estimate your statutory penalty exposure across 18+ Indian laws (DPDP, Labour Codes, EPF/ESI, POSH, GST and more). Free, no login.`,
+    `- [Compliance Penalty Calculator](${SITE_URL}/calculators/compliance-penalty-calculator): See which penalties can apply to a business by size and industry (Labour Codes, PF/ESIC, POSH, GST, food licensing, DPDP), each with its section, and work out PF and ESIC late payment interest and damages. Free, no login.`,
   )
   lines.push(
     `- [CTC to In-Hand Salary Calculator](${SITE_URL}/calculator/ctc): Break down cost-to-company into take-home pay with PF, ESI, Professional Tax and income tax deductions.`,

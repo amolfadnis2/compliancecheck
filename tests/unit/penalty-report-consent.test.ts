@@ -57,7 +57,7 @@ const BODY = {
   email: 'user@example.com',
   pdfBase64: 'JVBERi0=',
   input: { state: 'Gujarat', industry: 'retail', employeeCount: 50 },
-  summary: { totalTypicalRisk: 1000 },
+  summary: { currentCount: 9 },
 }
 
 describe('POST /api/calculators/penalty-report — consent', () => {
@@ -95,5 +95,14 @@ describe('POST /api/calculators/penalty-report — consent', () => {
       { email: 'user@example.com', consent: CONSENT, source: 'penalty_calculator', ip: '203.0.113.7' },
       'calculators/penalty-report'
     )
+  })
+
+  it('emails the best-matching assessment at its real price and saves no score', async () => {
+    await post({ ...BODY, consent: CONSENT })
+    const { html } = (mock.send.mock.calls[0] as unknown as [{ html: string }])[0]
+    expect(html).toContain('/assessment/statutory-health')
+    expect(html).toContain('₹499')
+    expect(html).not.toMatch(/\(FREE\)|typical risk|April 2026/i)
+    expect(mock.state.inserted.find((i) => i.table === 'assessments')?.row.overall_score).toBeNull()
   })
 })

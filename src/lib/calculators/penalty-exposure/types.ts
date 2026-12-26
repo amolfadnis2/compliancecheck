@@ -1,3 +1,5 @@
+import type { AssessmentType } from '@/lib/constants/assessment-types'
+
 export type IndustryType =
   | 'it'
   | 'manufacturing'
@@ -16,64 +18,47 @@ export type TurnoverBand =
   | '50-500cr'
   | '500cr+'
 
-export type AssessmentKey =
-  | 'statutory-health-check'
-  | 'labour-code-readiness'
-  | 'dpdp-gap-assessment'
-  | 'posh-compliance'
-  | 'state-wise-compliance'
-  | 'food-business'
-
 export interface BusinessInput {
   state: string
   employeeCount: number
   industry: IndustryType
   annualTurnoverCr: number
   processesPersonalData: boolean
-  hasWomenEmployees: boolean
 }
 
 export interface PenaltyRule {
   id: string
   law: string
-  lawFullName?: string
   violation: string
   appliesIf: (input: BusinessInput) => boolean
+  /** Section that sets the penalty, and the official text it was checked against. */
   governmentRef: string
-  officialLink?: string
-  interestRate?: number
-  damagesRate?: number
-  damagesCap?: number
-  karnatakaHCFloor?: number
-  damagesRateMin?: number
-  damagesRateMax?: number
-  maxStatutory: number | 'criminal' | null
-  perDayPenalty?: number
-  perDayCap?: number
-  note?: string
-  relatedAssessment: AssessmentKey | null
-}
-
-export interface LawExposure {
-  id: string
-  law: string
-  lawFullName?: string
-  violation: string
-  governmentRef: string
-  typicalAnnualRisk: number
-  maxStatutoryPenalty: number
-  relatedAssessment: AssessmentKey | null
-  isCriminal: boolean
-  note?: string
+  officialLink: string
+  /** Highest fixed fine for one violation, in rupees. null = no fixed ceiling (runs per day). */
+  maxFine: number | null
+  /** The fine in words, as the law sets it. */
+  fine: string
+  /** Only when the law allows imprisonment. */
+  jail?: string
+  /** Set when the calculator cannot tell whether the law covers this business. */
+  onlyIf?: string
+  /** Set when the duty has not started yet (ISO date). */
+  startsOn?: string
+  fix: string
+  assessment: AssessmentType | null
 }
 
 export interface PenaltyExposureResult {
-  totalMaxExposure: number
-  totalTypicalRisk: number
-  lawExposures: LawExposure[]
-  topRisks: LawExposure[]
-  recommendedAssessments: AssessmentKey[]
-  hasCriminalRisk: boolean
+  /** Penalties that can apply today, highest fixed fine first. */
+  current: PenaltyRule[]
+  /** Penalties for duties that have not started yet. */
+  upcoming: PenaltyRule[]
+  /** Highest fixed fine that can apply today, leaving out "only if" penalties. */
+  highest: PenaltyRule | null
+  /** Best-matching assessment: the main button. */
+  mainAssessment: AssessmentType
+  /** Other assessments that cover a listed penalty. */
+  otherAssessments: AssessmentType[]
 }
 
 export const TURNOVER_BAND_LABELS: Record<TurnoverBand, string> = {

@@ -164,11 +164,11 @@ const freeTools = [
   {
     id: 'penalty-calculator',
     title: 'Compliance Penalty Calculator',
-    description: 'See your total statutory penalty exposure across DPDP Act, Labour Codes, EPF/ESI, POSH, GST and more. Two-number framing: typical risk + worst-case ceiling.',
+    description: 'See which penalties can apply to your business, with the section of the law behind each one. Also works out PF and ESIC late payment interest and damages.',
     href: '/calculators/compliance-penalty-calculator',
     icon: Shield,
     gradient: 'from-red-500 to-red-600',
-    tags: ['18+ Indian laws', 'DPDP · EPF · POSH · GST', 'No login required']
+    tags: ['PF & ESIC late payment', 'Labour Codes · POSH · GST · DPDP', 'No login required']
   },
   {
     id: 'ctc-calculator',

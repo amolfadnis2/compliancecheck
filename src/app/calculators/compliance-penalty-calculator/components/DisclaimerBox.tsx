@@ -1,17 +1,12 @@
-import { AlertTriangle } from 'lucide-react'
+import { formatReviewDate } from '@/lib/constants/assessment-types'
+import { PENALTIES_CHECKED_ON } from '@/lib/calculators/penalty-exposure/rules'
 
 export function DisclaimerBox() {
   return (
-    <div className="flex gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/30">
-      <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
-      <div className="text-sm text-amber-800 dark:text-amber-300">
-        <span className="font-semibold">Estimates only.</span> Maximum penalties are statutory ceilings;
-        actual penalties are determined by adjudicating authorities based on case specifics. Typical risk
-        figures are probability-weighted estimates based on industry surveys and our internal data, not
-        predictions for your business. This is not legal advice. Consult a qualified compliance
-        professional.{' '}
-        <span className="font-medium">Penalty rates current as of April 2026.</span>
-      </div>
-    </div>
+    <p className="text-sm text-gray-600 dark:text-gray-400">
+      These are the amounts the law allows, not a prediction. The authority decides the actual fine, and
+      if you already comply, none of them apply to you. Checked against the law on{' '}
+      {formatReviewDate(PENALTIES_CHECKED_ON)}. General information, not legal advice.
+    </p>
   )
 }

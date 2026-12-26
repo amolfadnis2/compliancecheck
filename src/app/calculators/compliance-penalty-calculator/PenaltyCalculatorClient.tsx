@@ -2,20 +2,20 @@
 
 import { useState, useCallback } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, RefreshCw, ShieldAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { BookOpen, RefreshCw, ShieldAlert } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { AssessmentHeader } from '@/components/assessment/assessment-header'
 import { InputForm, type FormValues } from './components/InputForm'
-import { HeroNumber } from './components/HeroNumber'
-import { ExposureBreakdown } from './components/ExposureBreakdown'
-import { TopRisksList } from './components/TopRisksList'
+import { PenaltyList } from './components/PenaltyList'
+import { NextAssessment } from './components/NextAssessment'
 import { EmailGate } from './components/EmailGate'
 import { DisclaimerBox } from './components/DisclaimerBox'
 import { FAQ_ITEMS } from '@/lib/calculators/penalty-exposure/faq-content'
 import { calculateExposure } from '@/lib/calculators/penalty-exposure/calculator'
 import { TURNOVER_BAND_TO_CR, type PenaltyExposureResult, type BusinessInput } from '@/lib/calculators/penalty-exposure/types'
+import { PENALTIES_CHECKED_ON } from '@/lib/calculators/penalty-exposure/rules'
+import { formatReviewDate } from '@/lib/constants/assessment-types'
+import { formatPrice } from '@/lib/constants/india'
 import { analytics } from '@/lib/analytics'
 
 const DEFAULT_FORM: FormValues = {
@@ -24,7 +24,6 @@ const DEFAULT_FORM: FormValues = {
   industry: 'it',
   turnoverBand: '40L-2cr',
   processesPersonalData: false,
-  hasWomenEmployees: true,
 }
 
 export default function PenaltyCalculatorClient() {
@@ -43,7 +42,6 @@ export default function PenaltyCalculatorClient() {
       industry: form.industry,
       annualTurnoverCr: TURNOVER_BAND_TO_CR[form.turnoverBand],
       processesPersonalData: form.processesPersonalData,
-      hasWomenEmployees: form.hasWomenEmployees,
     }
 
     // Small artificial delay so the button feedback is visible
@@ -58,10 +56,9 @@ export default function PenaltyCalculatorClient() {
         industry: input.industry,
         turnover_band: form.turnoverBand,
         processes_personal_data: input.processesPersonalData,
-        has_women_employees: input.hasWomenEmployees,
-        typical_risk: exposure.totalTypicalRisk,
-        max_exposure: exposure.totalMaxExposure,
-        laws_applicable: exposure.lawExposures.length,
+        highest_fine: exposure.highest?.maxFine ?? null,
+        penalties_applicable: exposure.current.length,
+        main_assessment: exposure.mainAssessment,
       })
 
       // Scroll to results
@@ -87,7 +84,7 @@ export default function PenaltyCalculatorClient() {
     <div className="min-h-screen bg-gradient-to-b from-white to-slate-50 dark:from-gray-950 dark:to-gray-900">
       <AssessmentHeader
         title="ComplianceCheck"
-        subtitle="Penalty Exposure Calculator"
+        subtitle="Penalty Calculator"
         badgeText="FREE Tool"
         badgeVariant="free"
       />
@@ -95,20 +92,20 @@ export default function PenaltyCalculatorClient() {
       <main className="mx-auto max-w-5xl px-4 py-10">
         {/* Page Hero */}
         <div className="mb-10 text-center">
-          <div className="mb-3 flex justify-center">
-            <Badge className="bg-blue-100 text-blue-700 border-blue-200">
-              DPDP Act · Labour Codes · EPF · ESI · POSH · GST · More
-            </Badge>
-          </div>
           <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Calculate Your Indian Compliance Penalty Exposure
+            Compliance penalty calculator for Indian businesses
           </h1>
           <p className="mt-3 max-w-2xl mx-auto text-lg text-gray-600 dark:text-gray-400">
-            Enter 5 business details. Get your estimated statutory penalty exposure across 18+ Indian
-            compliance laws — free, anonymous, no login.
+            Answer 5 questions to see which penalties can apply to a business like yours, with the section
+            of the law behind each one. Free, no login.
           </p>
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-500">
-            ~30 seconds · Updated for April 2026 penalty rates
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            Checked against the law on {formatReviewDate(PENALTIES_CHECKED_ON)}
+          </p>
+          <p className="mt-4">
+            <a href="#late-payment-calculator" className="font-medium text-blue-700 underline underline-offset-2 dark:text-blue-400">
+              Paid PF or ESIC late? Work out the interest and damages
+            </a>
           </p>
         </div>
 
@@ -119,7 +116,7 @@ export default function PenaltyCalculatorClient() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <ShieldAlert className="h-5 w-5 text-blue-600" />
-                  Your Business Profile
+                  Your business
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -139,7 +136,7 @@ export default function PenaltyCalculatorClient() {
               <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 py-20 text-center dark:border-gray-700 dark:bg-gray-800/20">
                 <ShieldAlert className="mb-3 h-12 w-12 text-gray-300 dark:text-gray-600" />
                 <p className="font-medium text-gray-500 dark:text-gray-400">
-                  Fill in your business details and click &ldquo;Calculate My Exposure&rdquo;
+                  Fill in your business details and click &ldquo;Show my penalties&rdquo;
                 </p>
                 <p className="mt-1 text-sm text-gray-400 dark:text-gray-500">
                   Results appear here instantly
@@ -149,32 +146,46 @@ export default function PenaltyCalculatorClient() {
 
             {result && businessInput && (
               <>
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {result.current.length} penalties can apply to a business like yours today
+                  </h2>
+                  {result.highest?.maxFine != null && (
+                    <p className="mt-2 text-gray-700 dark:text-gray-300">
+                      The highest fixed fine for a first offence is{' '}
+                      <strong className="text-red-700 dark:text-red-400">{formatPrice(result.highest.maxFine)}</strong>:{' '}
+                      {result.highest.violation} ({result.highest.law}).
+                    </p>
+                  )}
+                </div>
                 <DisclaimerBox />
 
-                <HeroNumber
-                  typicalRisk={result.totalTypicalRisk}
-                  maxExposure={result.totalMaxExposure}
-                />
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Can apply today</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <PenaltyList rules={result.current} />
+                  </CardContent>
+                </Card>
 
-                {result.hasCriminalRisk && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
-                    <strong>Criminal liability also applies:</strong> EPF Section 14 and/or ESI
-                    Section 85 can result in imprisonment in cases of wilful default or repeated
-                    violations. This is separate from the monetary estimates above.
-                  </div>
+                {result.upcoming.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">
+                        Starts {formatReviewDate(result.upcoming[0].startsOn!)}
+                      </CardTitle>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        These duties have not started yet, so these fines cannot be charged for them today.
+                      </p>
+                    </CardHeader>
+                    <CardContent>
+                      <PenaltyList rules={result.upcoming} />
+                    </CardContent>
+                  </Card>
                 )}
 
-                <Card>
-                  <CardContent className="pt-5">
-                    <ExposureBreakdown exposures={result.lawExposures} />
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-5">
-                    <TopRisksList topRisks={result.topRisks} />
-                  </CardContent>
-                </Card>
+                <NextAssessment main={result.mainAssessment} others={result.otherAssessments} placement="result" />
 
                 <div className="flex items-center justify-between text-sm text-gray-500">
                   <Link
@@ -182,15 +193,14 @@ export default function PenaltyCalculatorClient() {
                     className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
                   >
                     <BookOpen className="h-4 w-4" />
-                    How is this calculated? (Methodology)
-                    <ArrowRight className="h-3 w-3" />
+                    Where each figure comes from
                   </Link>
                   <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    className="flex items-center gap-1 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
                   >
                     <RefreshCw className="h-4 w-4" />
-                    Recalculate
+                    Start again
                   </button>
                 </div>
 
@@ -199,36 +209,6 @@ export default function PenaltyCalculatorClient() {
             )}
           </div>
         </div>
-
-        {/* Supporting content — per-law explainers */}
-        <section className="mt-20 space-y-10">
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Key Indian Compliance Laws for SMEs in 2026
-            </h2>
-            <p className="mt-2 text-gray-600 dark:text-gray-400">
-              Understanding where your exposure comes from
-            </p>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {LAW_EXPLAINERS.map((law) => (
-              <div
-                key={law.title}
-                className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
-              >
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="text-xl">{law.icon}</span>
-                  <h3 className="font-semibold text-gray-900 dark:text-white">{law.title}</h3>
-                </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{law.description}</p>
-                <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
-                  Max penalty: {law.maxPenalty}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* FAQ Section */}
         <section className="mt-16">
@@ -259,71 +239,7 @@ export default function PenaltyCalculatorClient() {
             ))}
           </div>
         </section>
-
-        {/* Bottom CTA */}
-        <section className="mt-16 rounded-xl bg-blue-700 p-8 text-center text-white">
-          <h2 className="text-xl font-bold">Ready to fix the gaps?</h2>
-          <p className="mt-2 text-blue-200">
-            Our assessments go deeper — question by question, regulation by regulation.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Button asChild variant="secondary" className="bg-white text-blue-700 hover:bg-blue-50">
-              <Link href="/assessment/statutory-health">Statutory Health Check — FREE</Link>
-            </Button>
-            <Button asChild variant="outline" className="border-white text-white hover:bg-blue-600">
-              <Link href="/assessment/dpdp">DPDP Gap Assessment</Link>
-            </Button>
-          </div>
-        </section>
       </main>
     </div>
   )
 }
-
-// ---------------------------------------------------------------------------
-// Static law explainer data (SEO content)
-// ---------------------------------------------------------------------------
-const LAW_EXPLAINERS = [
-  {
-    icon: '🔒',
-    title: 'DPDP Act 2023',
-    description:
-      'The Digital Personal Data Protection Act 2023 imposes penalties up to ₹250 crore for security failures. The DPDP Rules were notified and the Data Protection Board constituted in November 2025; substantive duties for businesses apply from 13 May 2027.',
-    maxPenalty: '₹250 crore per violation',
-  },
-  {
-    icon: '⚖️',
-    title: "EPF & ESI",
-    description:
-      "Late EPF contributions attract 12% p.a. interest + 1% per month damages (amended June 2024). ESI late payment draws 12% interest and damages between 5-25% of arrears, plus criminal liability.",
-    maxPenalty: 'Rate-based + criminal liability',
-  },
-  {
-    icon: '👩',
-    title: 'POSH Act 2013',
-    description:
-      'Every employer with 10+ employees must constitute an Internal Committee. Failure attracts a penalty of up to ₹50,000 and repeat violation can trigger licence cancellation.',
-    maxPenalty: '₹50,000 + licence cancellation',
-  },
-  {
-    icon: '🏭',
-    title: 'Labour Codes 2025',
-    description:
-      "The Code on Wages 2019 rules became enforceable from November 21, 2025. Penalties for underpayment or non-compliance reach ₹1 lakh plus up to 3 months' imprisonment.",
-    maxPenalty: '₹1 lakh + 3 months imprisonment',
-  },
-  {
-    icon: '🍽️',
-    title: 'FSSAI (Food Businesses)',
-    description:
-      'Operating a food business without an FSSAI licence under the Food Safety and Standards Act 2006 attracts a penalty of up to ₹5 lakh plus up to 6 months imprisonment.',
-    maxPenalty: '₹5 lakh + 6 months imprisonment',
-  },
-  {
-    icon: '📋',
-    title: 'GST & Companies Act',
-    description:
-      'Late GSTR-1/3B filing costs ₹50/day (capped ₹10,000 per return) plus 18% p.a. interest. Late company filings under MCA attract ₹100/day with no upper ceiling.',
-    maxPenalty: '₹100/day (no cap) under Companies Act',
-  },
-]

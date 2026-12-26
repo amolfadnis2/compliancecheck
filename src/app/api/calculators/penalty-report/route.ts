@@ -10,6 +10,14 @@ import {
   parseConsentPayload,
   recordAssessmentConsent,
 } from '@/lib/consent/assessment-consent'
+import { recommendAssessment } from '@/lib/calculators/penalty-exposure/calculator'
+import { PENALTIES_CHECKED_ON } from '@/lib/calculators/penalty-exposure/rules'
+import type { BusinessInput } from '@/lib/calculators/penalty-exposure/types'
+import { formatReviewDate } from '@/lib/constants/assessment-types'
+import { formatPrice } from '@/lib/constants/india'
+import { describeAssessment, getAssessmentMeta } from '@/lib/seo/assessment-meta'
+
+const SITE = 'https://compliancecheck.co.in'
 
 const ROUTE = 'calculators/penalty-report'
 
@@ -33,7 +41,8 @@ function getSupabase() {
   return _supabase
 }
 
-function generateEmailHtml(): string {
+function generateEmailHtml(input: Partial<BusinessInput>): string {
+  const a = describeAssessment(getAssessmentMeta(recommendAssessment(input as BusinessInput)))
   return `
     <!DOCTYPE html>
     <html>
@@ -45,62 +54,37 @@ function generateEmailHtml(): string {
 
       <div style="background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
         <h1 style="color: white; margin: 0; font-size: 24px;">ComplianceCheck</h1>
-        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 14px;">Your Penalty Exposure Report</p>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 14px;">Your penalty report</p>
       </div>
 
       <div style="background: #ffffff; padding: 30px; border: 1px solid #E5E7EB; border-top: none;">
-        <h2 style="color: #1F2937; margin-top: 0;">Your Compliance Penalty Exposure Report is Ready</h2>
+        <h2 style="color: #1F2937; margin-top: 0;">Penalties that can apply to your business</h2>
 
-        <p style="color: #374151;">Your full 6-page penalty exposure report is attached as a PDF. It includes:</p>
+        <p style="color: #374151;">Your list is attached as a PDF. For each penalty it shows:</p>
 
         <ul style="color: #374151; padding-left: 20px;">
-          <li>Typical annual risk and maximum statutory exposure</li>
-          <li>Breakdown by each applicable Indian law</li>
-          <li>Top 5 priority risk areas with remediation steps</li>
-          <li>Government portal links and legal references</li>
-          <li>Full methodology and source citations</li>
+          <li>the fine the law allows, and any jail term</li>
+          <li>the section and a link to the official text</li>
+          <li>what to do about it</li>
         </ul>
 
-        <div style="background: #FEF3C7; border-radius: 8px; padding: 15px; margin: 20px 0; border-left: 4px solid #D97706;">
-          <p style="color: #92400E; margin: 0; font-size: 13px; font-weight: 600;">Important Disclaimer</p>
-          <p style="color: #92400E; margin: 8px 0 0 0; font-size: 13px;">
-            Estimates only. Maximum penalties are statutory ceilings. Typical risk figures are
-            probability-weighted estimates, not predictions for your business. This is not legal
-            advice. Rates current as of April 2026.
-          </p>
-        </div>
+        <p style="color: #374151; font-size: 14px;">
+          These are the amounts the law allows, not a prediction. The authority decides the actual fine.
+          If you already comply, these penalties do not apply to you. Checked against the law on
+          ${formatReviewDate(PENALTIES_CHECKED_ON)}. General information, not legal advice.
+        </p>
 
-        <div style="background: #EFF6FF; border-radius: 8px; padding: 20px; margin: 20px 0;">
-          <h3 style="color: #1E40AF; margin-top: 0; font-size: 16px;">Fix the gaps with a detailed assessment</h3>
-          <div style="margin: 10px 0;">
-            <a href="https://compliancecheck.co.in/assessment/statutory-health" style="color: #1E40AF; text-decoration: none; font-weight: 600; font-size: 14px;">
-              Statutory Health Check (FREE)
-            </a>
-            <p style="color: #6B7280; font-size: 12px; margin: 4px 0 0 0;">EPF, ESI, Gratuity, Professional Tax — 12 questions, 15 minutes</p>
-          </div>
-          <div style="margin: 10px 0;">
-            <a href="https://compliancecheck.co.in/assessment/dpdp" style="color: #1E40AF; text-decoration: none; font-weight: 600; font-size: 14px;">
-              DPDP Gap Assessment (Rs.2,499)
-            </a>
-            <p style="color: #6B7280; font-size: 12px; margin: 4px 0 0 0;">Data protection compliance for DPDP Act 2023</p>
-          </div>
-          <div style="margin: 10px 0;">
-            <a href="https://compliancecheck.co.in/assessment/posh" style="color: #1E40AF; text-decoration: none; font-weight: 600; font-size: 14px;">
-              POSH Compliance (FREE)
-            </a>
-            <p style="color: #6B7280; font-size: 12px; margin: 4px 0 0 0;">ICC constitution, annual returns, policy review</p>
-          </div>
-          <div style="margin: 10px 0;">
-            <a href="https://compliancecheck.co.in/assessment/labour-code" style="color: #1E40AF; text-decoration: none; font-weight: 600; font-size: 14px;">
-              Labour Code Readiness (FREE)
-            </a>
-            <p style="color: #6B7280; font-size: 12px; margin: 4px 0 0 0;">All 4 Labour Codes — effective November 2025</p>
-          </div>
+        <div style="background: #EFF6FF; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center;">
+          <h3 style="color: #1F2937; margin-top: 0; font-size: 16px;">Do any of these apply to you?</h3>
+          <a href="${SITE}${a.assessmentPath}" style="display: inline-block; background: #1E40AF; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+            Start the ${a.name.replace('&', '&amp;')}
+          </a>
+          <p style="color: #374151; font-size: 13px; margin: 10px 0 0 0;">${a.isFree ? 'Free' : `Free score and top gaps. Full report ${formatPrice(a.pricePaise / 100)}, one-time.`}</p>
         </div>
 
         <div style="text-align: center; margin: 25px 0;">
-          <a href="https://compliancecheck.co.in/calculators/compliance-penalty-calculator" style="display: inline-block; background: #1E40AF; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600;">
-            Recalculate with Different Inputs
+          <a href="https://compliancecheck.co.in/calculators/compliance-penalty-calculator" style="color: #1E40AF; font-size: 14px;">
+            Use the calculator again
           </a>
         </div>
 
@@ -167,11 +151,11 @@ export async function POST(request: NextRequest) {
     const { data, error } = await getResendClient().emails.send({
       from: process.env.EMAIL_FROM || 'ComplianceCheck <noreply@compliancecheck.co.in>',
       to: email,
-      subject: `Your Compliance Penalty Exposure Report — ComplianceCheck`,
-      html: generateEmailHtml(),
+      subject: 'Penalties that can apply to your business',
+      html: generateEmailHtml(input ?? {}),
       attachments: [
         {
-          filename: `Compliance-Penalty-Exposure-${dateStr}.pdf`,
+          filename: `Compliance-Penalties-${dateStr}.pdf`,
           content: pdfBase64,
         },
       ],
@@ -218,7 +202,8 @@ export async function POST(request: NextRequest) {
               employeeCount: input.employeeCount != null ? String(input.employeeCount) : null,
             },
           },
-          overall_score: summary?.totalTypicalRisk != null ? Math.round(summary.totalTypicalRisk) : null,
+          // No score: this tool lists legal amounts, it does not rate the business.
+          overall_score: null,
           completed_at: new Date().toISOString(),
         })
         if (dbErr) throw dbErr
