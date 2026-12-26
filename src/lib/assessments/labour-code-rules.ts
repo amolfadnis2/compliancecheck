@@ -6,7 +6,7 @@
 
 import { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
-import { ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
+import { ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 /**
  * LABOUR CODE COMPLIANCE RULES
@@ -289,7 +289,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 60-67; Maternity Benefit Act 1961',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous compliance; payments due on regular pay dates',
-    penalty: 'Imprisonment up to 6 months and/or fine up to Rs.50,000 (Code on Social Security s.133(i))',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Update maternity policy to reflect new entitlements',
       '26 weeks paid leave for first two children',
@@ -311,7 +311,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 114',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'The Code on Social Security has applied since 21 November 2025; follow the scheme notifications for contribution dates',
-    penalty: 'Fine up to Rs.50,000 (Code on Social Security s.133(m))',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Identify all gig workers and platform workers engaged',
       'Gig worker: Works outside traditional employer-employee relationship',
@@ -333,7 +333,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 67',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Within 6 months of reaching 50 employees',
-    penalty: 'Fine up to Rs.50,000 (Code on Social Security s.133(m))',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Assess number of children requiring creche (age 0-6 years)',
       'Option 1: Establish on-site creche within 500 meters',

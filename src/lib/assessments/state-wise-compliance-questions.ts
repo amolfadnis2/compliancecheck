@@ -1079,7 +1079,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: employeeCount >= 10 ? `Applicable - You have ${employeeRange} employees (threshold: 10)` : `Not applicable - Need 10+ employees`,
     threshold: '10 employees',
     keyRequirements: ['Provision 4.81% annually', 'Pay on exit after 5 years', 'Maximum Rs.20 lakh'],
-    penaltyRange: 'Up to Rs.50,000 fine and/or 1 year imprisonment',
+    penaltyRange: 'Interest + penalties under the Code on Social Security 2020',
     priority: employeeCount >= 10 ? 'high' : 'low',
   });
 
