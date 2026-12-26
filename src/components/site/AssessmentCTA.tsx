@@ -83,7 +83,7 @@ export function AssessmentCTA({ assessment, variant = 'end', postSlug, hook }: A
             {useHook && hook ? hook.question : `Check if your business complies with ${COMPLIES_WITH[assessment]}.`}
           </strong>
         </span>
-        <span className="shrink-0 font-semibold text-primary">
+        <span className="shrink-0 font-semibold text-primary dark:text-blue-400">
           {useHook && hook ? hook.action : 'Free summary in minutes'} →
         </span>
       </CtaLink>
