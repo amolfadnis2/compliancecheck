@@ -6,7 +6,7 @@ import { faqSchema } from '@/lib/seo/schema'
 import PenaltyCalculatorClient from './PenaltyCalculatorClient'
 import { RelatedGuides } from '@/components/site/CalculatorGuide'
 import { PENALTY_CALCULATOR_RELATED_SLUGS } from '@/lib/calculators/guide-content'
-import { JAN_VISHWAS_2023, PENALTY_RULES } from '@/lib/calculators/penalty-exposure/rules'
+import { JAN_VISHWAS_2023, JAN_VISHWAS_FOOD_START, PENALTY_RULES } from '@/lib/calculators/penalty-exposure/rules'
 import {
   EPF_SCHEME_2026,
   ESI_REGULATIONS_2026,
@@ -217,7 +217,8 @@ function PenaltyRateSections() {
         </div>
         <p className={`mt-3 text-sm ${para}`}>
           The licence penalty was Rs 5,00,000 and up to 6 months in jail until the{' '}
-          <a href={JAN_VISHWAS_2023} {...official} className={link}>Jan Vishwas Act 2023</a> changed it. Unsafe food is punished
+          <a href={JAN_VISHWAS_2023} {...official} className={link}>Jan Vishwas Act 2023</a> (Schedule, entry 35) changed it from{' '}
+          <a href={JAN_VISHWAS_FOOD_START} {...official} className={link}>8 November 2023</a>. Unsafe food is punished
           separately, with jail in serious cases, under Section 59. See{' '}
           <Link href="/blog/fssai-penalties-improvement-notices-and-product-recalls" className="font-medium text-primary underline underline-offset-2">FSSAI penalties, improvement notices and recalls</Link>.
         </p>

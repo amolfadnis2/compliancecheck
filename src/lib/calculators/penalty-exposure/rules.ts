@@ -9,8 +9,10 @@ export const DPDP_START = '2027-05-13'
 
 const POSH_ACT = 'https://wcd.gov.in/documents/uploaded/1710219823.pdf'
 const DPDP_ACT = 'https://www.meity.gov.in/data-protection-framework'
-/** Jan Vishwas (Amendment of Provisions) Act, 2023: raised the Section 63 fine and removed jail. */
+/** Jan Vishwas (Amendment of Provisions) Act, 2023, Schedule entry 35: raised the Section 63 fine and removed jail. */
 export const JAN_VISHWAS_2023 = 'https://egazette.gov.in/WriteReadData/2023/248047.pdf'
+/** S.O. 4834(E): entry 35 in force from 8 November 2023. */
+export const JAN_VISHWAS_FOOD_START = 'https://egazette.gov.in/WriteReadData/2023/249951.pdf'
 
 /**
  * GST late-fee cap per return for the turnover band (Notifications 19/2021 and
