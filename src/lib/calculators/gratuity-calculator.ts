@@ -16,13 +16,13 @@ import { RUPEE } from '@/lib/constants/india'
 import { statutoryWages } from '@/lib/calculators/wage-definition'
 
 /** When the gratuity formula and wage definition were last checked against the law. */
-export const GRATUITY_RULES_LAST_REVIEWED = '2026-11-22'
+export const GRATUITY_RULES_LAST_REVIEWED = '2026-12-26'
 
 // Employment types with different eligibility rules
 export const EMPLOYMENT_TYPES = [
   { 
     value: 'regular', 
-    label: 'Regular/Permanent Employee',
+    label: 'Regular / Permanent Employee',
     minYears: 5,
     description: 'Continuous service of 5+ years required'
   },
@@ -89,6 +89,7 @@ export interface GratuityResult {
     months: number
     days: number
     totalYearsForCalculation: number  // After rounding
+    isRoundedUp: boolean
   }
   effectiveYears: number         // Including pro-rata months
   isCapped: boolean
@@ -102,7 +103,8 @@ export interface GratuityResult {
 
 
 /**
- * Calculate service duration between two dates
+ * Service from the joining date to the last working date, counting both days
+ * (1 Apr to 31 Mar is a full year).
  */
 export function calculateServiceDuration(dateOfJoining: Date, lastWorkingDate: Date): {
   years: number
@@ -112,6 +114,7 @@ export function calculateServiceDuration(dateOfJoining: Date, lastWorkingDate: D
 } {
   const start = new Date(dateOfJoining)
   const end = new Date(lastWorkingDate)
+  end.setDate(end.getDate() + 1)
   
   let years = end.getFullYear() - start.getFullYear()
   let months = end.getMonth() - start.getMonth()
@@ -194,10 +197,10 @@ export function calculateGratuity(input: GratuityInput): GratuityResult {
     eligibilityReason = `Eligible for gratuity with ${formatServiceDuration(service)} of service.`
   }
 
-  // For calculation, round years (>6 months counts as full year)
-  const roundedYears = service.months >= 6 
-    ? service.years + 1 
-    : service.years
+  // A final part-year counts as a full year only when it is "in excess of six
+  // months" (Code on Social Security, 2020, s.53(2)); exactly 6 months does not.
+  const isRoundedUp = service.months > 6 || (service.months === 6 && service.days > 0)
+  const roundedYears = isRoundedUp ? service.years + 1 : service.years
 
   // Wages for gratuity, with the 50% add-back when total pay is known
   const { wages, addBack } = statutoryWages(lastDrawnBasicDA, monthlyTotalRemuneration)
@@ -216,12 +219,6 @@ export function calculateGratuity(input: GratuityInput): GratuityResult {
 
   // Calculate payment due date
   const paymentDueDate = calculatePaymentDueDate(lastWorkingDate)
-
-  // Tax exemption limit (as per current IT rules)
-  const taxExemptLimit = 2000000 // Rs.20 lakh
-  const taxExemption = cappedAmount <= taxExemptLimit 
-    ? 'Fully exempt under Section 10(10) of Income Tax Act'
-    : `${RUPEE}${taxExemptLimit.toLocaleString('en-IN')} exempt; balance taxable`
 
   return {
     isEligible,
@@ -242,6 +239,7 @@ export function calculateGratuity(input: GratuityInput): GratuityResult {
       months: service.months,
       days: service.days,
       totalYearsForCalculation: roundedYears,
+      isRoundedUp,
     },
     effectiveYears: Math.round(effectiveYears * 100) / 100,
     isCapped,
@@ -249,7 +247,7 @@ export function calculateGratuity(input: GratuityInput): GratuityResult {
       paymentDueDate: formatDate(paymentDueDate),
       paymentDeadline: `Within 30 days of last working date (by ${formatDate(paymentDueDate)})`,
       employerInsuranceRequired: true,
-      taxExemption,
+      taxExemption: GRATUITY_COMPLIANCE_INFO.exemption.description,
     },
   }
 }
@@ -324,7 +322,9 @@ export const GRATUITY_COMPLIANCE_INFO = {
   },
   exemption: {
     title: 'Tax Treatment',
-    description: 'Gratuity up to Rs.20 lakh is exempt under Section 10(10) of Income Tax Act.',
+    // Section 19(1) of the 2025 Act (Table, Sl. 5) still names the Payment of
+    // Gratuity Act, 1972, not the Code: checked 2026-12-26, incometaxindia.gov.in.
+    description: `Gratuity is generally tax-free up to ${RUPEE}20 lakh for private-sector employees. For exits from 1 April 2026 the rule is Section 19(1) of the Income-tax Act, 2025 (before that, Section 10(10) of the 1961 Act). The new section still refers to the old Gratuity Act, so confirm the exempt amount with a tax adviser.`,
     icon: '💰',
   },
 } as const
