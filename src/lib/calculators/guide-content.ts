@@ -110,9 +110,7 @@ function gratuityGuide(): CalculatorGuideContent {
       `Gratuity = (${MULTIPLIER} × last drawn monthly Basic + DA × years of service) ÷ ${DAYS_PER_MONTH}.`,
       `${MULTIPLIER} is the number of days' wages paid per completed year of service, and ${DAYS_PER_MONTH} is the number of working days in a month used by the Act.`,
       'Wages means Basic + DA (plus any retaining allowance). If the other allowances are more than 50% of total pay, the excess is added back to wages before applying the formula.',
-      // TODO-VERIFY: the Payment of Gratuity Act wording is "in excess of six
-      // months"; the calculator code rounds up at months >= 6.
-      'This calculator counts a final part-year of 6 months or more as a full year of service.',
+      'A final part-year of more than 6 months counts as a full year of service (Code on Social Security, 2020, Section 53(2)). Exactly 6 months does not. Both the joining date and the last working date are counted.',
       `The result is capped at the statutory ceiling of ${lakh(MAX_CEILING)}.`,
       `Gratuity must be paid within ${PAYMENT_DEADLINE_DAYS} days of becoming due.`,
     ],
@@ -162,7 +160,7 @@ function gratuityGuide(): CalculatorGuideContent {
       },
       {
         question: 'What is the 5-year rule for gratuity?',
-        answer: `A regular employee becomes eligible only after ${minYears('regular')} years of continuous service with the same employer. The rule does not apply when employment ends because of death or disablement. This calculator checks eligibility on actual service (years plus months), then, for the amount, counts a final part-year of 6 months or more as a full year.`,
+        answer: `A regular employee becomes eligible only after ${minYears('regular')} years of continuous service with the same employer. The rule does not apply when employment ends because of death or disablement. This calculator checks eligibility on actual service (years plus months), then, for the amount, counts a final part-year of more than 6 months as a full year.`,
       },
       {
         question: 'How is gratuity calculated for fixed-term employees under the new Labour Code?',
@@ -181,7 +179,7 @@ function gratuityGuide(): CalculatorGuideContent {
         answer: 'Gratuity is a one-time lump sum the employer pays when you leave after the qualifying service. Pension is a monthly payment after retirement; in the private sector it usually comes from EPS (part of the employer PF contribution) or NPS, not from the employer directly. You can get both.',
       },
     ],
-    assessment: ASSESSMENT_TYPES.LABOUR_CODE,
+    assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
     localized: {
       lang: 'hi',
       heading: 'ग्रेच्युटी कैलकुलेटर: हिंदी में सवाल-जवाब',
@@ -201,7 +199,7 @@ function gratuityGuide(): CalculatorGuideContent {
         },
         {
           question: 'क्या ग्रेच्युटी पर टैक्स लगता है?',
-          answer: `${lakh(MAX_CEILING)} तक की ग्रेच्युटी आयकर अधिनियम की धारा 10(10) के तहत टैक्स-फ्री है।`,
+          answer: `${lakh(MAX_CEILING)} तक की ग्रेच्युटी आमतौर पर टैक्स-फ्री है। 1 अप्रैल 2026 से यह नियम आयकर अधिनियम, 2025 की धारा 19(1) में है (पहले 1961 के अधिनियम की धारा 10(10))।`,
         },
       ],
     },
