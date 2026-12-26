@@ -6,7 +6,7 @@ import { useEffect, Suspense } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { identifyUser, resetUser } from '@/lib/analytics/tracking'
-import { pfBeforeSend } from '@/lib/analytics/pf-url-sanitizer'
+import { pfBeforeSend, stripPfFromRecording } from '@/lib/analytics/pf-url-sanitizer'
 import { recordVisit } from '@/lib/analytics/entry-source'
 import { applyConsentToPostHog, getConsent, useConsent } from '@/lib/consent'
 import { maskPersonalText } from '@/lib/analytics/replay-mask'
@@ -32,7 +32,10 @@ if (typeof window !== 'undefined') {
     // (results pages, "Report sent to …", partner bars). Inputs are already
     // masked by the project's maskAllInputs setting.
     session_recording: {
+      // maskTextFn only runs on text matched by maskTextSelector, so match all.
+      maskTextSelector: '*',
       maskTextFn: maskPersonalText,
+      maskCapturedNetworkRequestFn: stripPfFromRecording,
     },
     // Strip PF calculator state (exact salary/balance) from URLs on every event.
     before_send: pfBeforeSend,

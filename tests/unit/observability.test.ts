@@ -1,9 +1,18 @@
+import { readFileSync } from 'fs'
+import path from 'path'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { maskPersonalText } from '@/lib/analytics/replay-mask'
 import { serverDistinctId, captureServerEvent, captureServerException } from '@/lib/analytics/server'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 
 describe('maskPersonalText (session replay)', () => {
+  // PostHog runs maskTextFn only on text matched by maskTextSelector; without
+  // the selector nothing was masked.
+  it('is switched on for all page text', () => {
+    const provider = readFileSync(path.resolve(__dirname, '../../src/components/providers/posthog-provider.tsx'), 'utf8')
+    expect(provider).toMatch(/maskTextSelector: '\*',\s+maskTextFn: maskPersonalText/)
+  })
+
   it('masks emails, keeping length', () => {
     expect(maskPersonalText('Report sent to Priya.S@acme.co.in')).toBe('Report sent to ' + '*'.repeat(18))
   })

@@ -10,7 +10,7 @@ vi.mock('posthog-js', () => ({
 }))
 
 import { PF_EVENTS, PII_KEY, createInputsChangedTracker, pfEvents, sanitize, setPfEventContext } from '@/lib/analytics/pf-events'
-import { pfBeforeSend, stripPfQuery } from '@/lib/analytics/pf-url-sanitizer'
+import { pfBeforeSend, stripPfFromFlagRequests, stripPfFromRecording, stripPfQuery } from '@/lib/analytics/pf-url-sanitizer'
 import { resolvePfFlags, PF_FLAG_DEFAULTS } from '@/lib/feature-flags/pf'
 
 const FORBIDDEN = /email|name|phone|salary|balance/i
@@ -121,6 +121,37 @@ describe('PostHog URL sanitiser', () => {
     expect((ev.properties!.$set_once as Record<string, string>).$initial_current_url).toBe('https://x.in/calculator/pf')
     expect(ev.$set!.$initial_referrer).toBe('https://x.in/calculator/pf')
     expect(pfBeforeSend(null)).toBeNull()
+  })
+
+  it('scrubs any other URL property and merges heatmap URL keys', () => {
+    const ev = pfBeforeSend({
+      properties: {
+        $session_entry_url: 'https://x.in/calculator/pf?b=1&o=2&utm_source=li',
+        $heatmap_data: { 'https://x.in/calculator/pf?b=1': [{ x: 1 }], 'https://x.in/calculator/pf?b=2': [{ x: 2 }] },
+        years: 30,
+      },
+    })
+    expect(ev.properties).toEqual({
+      $session_entry_url: 'https://x.in/calculator/pf?utm_source=li',
+      $heatmap_data: { 'https://x.in/calculator/pf': [{ x: 1 }, { x: 2 }] },
+      years: 30,
+    })
+  })
+
+  it('scrubs the page URL in session recordings', () => {
+    expect(stripPfFromRecording({ name: 'https://x.in/calculator/pf?b=1', method: 'GET' })).toEqual({ name: 'https://x.in/calculator/pf', method: 'GET' })
+  })
+
+  it('overrides the first-visit URL on flag requests only when it carries inputs', () => {
+    const sent: unknown[] = []
+    const client = (url: string) => ({
+      persistence: { get_initial_props: () => ({ $initial_current_url: url, $initial_host: 'x.in' }) },
+      setPersonPropertiesForFlags: (p: Record<string, unknown>, reload?: boolean) => void sent.push([p, reload]),
+    })
+    stripPfFromFlagRequests(client('https://x.in/blog?a=1'))
+    expect(sent).toEqual([])
+    stripPfFromFlagRequests(client('https://x.in/calculator/pf?b=1'))
+    expect(sent).toEqual([[{ $initial_current_url: 'https://x.in/calculator/pf' }, false]])
   })
 })
 

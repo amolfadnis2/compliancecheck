@@ -16,6 +16,7 @@
 
 import { useSyncExternalStore } from 'react'
 import posthog from 'posthog-js'
+import { stripPfFromFlagRequests } from '@/lib/analytics/pf-url-sanitizer'
 
 export type ConsentStatus = 'granted' | 'denied' | 'pending'
 
@@ -48,6 +49,8 @@ export function applyConsentToPostHog(status: ConsentStatus) {
       if (posthog.get_explicit_consent_status() !== 'denied') posthog.opt_out_capturing()
       posthog.stopSessionRecording()
     }
+    // After the opt-in / opt-out: either one can reset the stored properties.
+    stripPfFromFlagRequests(posthog)
   } catch {
     /* PostHog not loaded — nothing to apply */
   }
