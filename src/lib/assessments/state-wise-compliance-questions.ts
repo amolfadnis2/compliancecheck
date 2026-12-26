@@ -1092,7 +1092,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: hasWomenEmployees && employeeCount >= 10 ? 'Applicable - You employ women and have 10+ employees' : !hasWomenEmployees ? 'Not applicable - No women employees' : 'Not applicable - Need 10+ employees',
     threshold: '10 employees + women employed',
     keyRequirements: ['26 weeks paid leave', '12 weeks for adoptive mothers', 'Creche if 50+'],
-    penaltyRange: 'Up to Rs.50,000 fine or 3 months imprisonment',
+    penaltyRange: 'Penalties under the Code on Social Security 2020',
     priority: hasWomenEmployees && employeeCount >= 10 ? 'high' : 'low',
   });
 
