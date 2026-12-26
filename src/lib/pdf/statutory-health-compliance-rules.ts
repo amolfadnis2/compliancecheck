@@ -8,6 +8,7 @@
 
 import type { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
   // PF Rules
@@ -18,7 +19,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     governmentRef: 'Employees Provident Funds and Miscellaneous Provisions Act, 1952 - Section 1(3)',
     officialLink: 'https://www.epfindia.gov.in',
     deadline: 'Within 1 month of crossing 20 employees threshold',
-    penalty: 'Up to Rs.25,000 fine and 1 year imprisonment for non-registration',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register immediately on EPFO Unified Portal (unifiedportal-emp.epfindia.gov.in)',
       'Obtain Establishment Code Number',
@@ -32,12 +33,13 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'pf_2',
     category: 'Provident Fund',
     requirement: 'Monthly PF Contribution Deposit',
-    governmentRef: 'EPF Scheme 1952 - Para 38 | EPS 1995 - Para 6',
+    governmentRef: 'EPF Scheme 1952 - Para 38 | EPS 1995 - Para 6 | EPF Scheme 2026 - Para 23 (damages)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: '15th of following month',
-    penalty: '12% p.a. interest on delayed deposits + damages up to 100% of arrears',
+    penalty: PF_LATE_PENALTY,
     actionIfNonCompliant: [
       'Calculate arrears with 12% interest immediately',
+      PF_OLD_DUES_STEP,
       'File ECR (Electronic Challan cum Return) on Unified Portal',
       'Pay via online challan (EPFO accepts only online payments)',
       'Submit IW-1 form if wage arrears are being paid',
@@ -54,7 +56,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     governmentRef: 'ESI Act, 1948 - Section 2A | ESI (Central) Rules 1950 - Rule 10',
     officialLink: 'https://www.esic.gov.in',
     deadline: 'Within 15 days of becoming applicable (10+ employees)',
-    penalty: 'Twice the contribution amount + interest at 12% p.a.',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on ESIC Portal (esic.gov.in/employerlogin)',
       'Obtain 17-digit Employer Code',
@@ -69,12 +71,13 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'esi_2',
     category: 'Employee State Insurance',
     requirement: 'Monthly ESI Contribution Deposit',
-    governmentRef: 'ESI Act, 1948 - Section 39(5) | ESI Rules - Rule 31',
+    governmentRef: 'ESI Act, 1948 - Section 39(5) | ESI (General) Regulations 2026 - Reg. 19, 21, 22',
     officialLink: 'https://www.esic.gov.in/contribution',
     deadline: '15th of following month',
-    penalty: 'Simple interest at 12% p.a. on delayed payment + damages up to 25%',
+    penalty: ESI_LATE_PENALTY,
     actionIfNonCompliant: [
       'Calculate arrears: Employee share (0.75%) + Employer share (3.25%) = 4% of gross wages',
+      ESI_OLD_DUES_STEP,
       'Log into ESIC Portal and generate challan',
       'Pay via online banking only (cash/cheque not accepted)',
       'Update monthly contribution details on portal',
@@ -177,7 +180,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     governmentRef: 'Payment of Gratuity Act, 1972 - Section 4A | Income Tax Act Section 36(1)(v)',
     officialLink: 'https://licindia.in/Products/Group-Insurance/Group-Gratuity',
     deadline: 'Recommended to provision annually',
-    penalty: 'Non-payment of gratuity: imprisonment up to 2 years + fine up to Rs.20,000',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Option 1: LIC Group Gratuity Scheme - Most popular, tax-deductible contributions',
       'Option 2: Private insurer gratuity plans (ICICI, HDFC, SBI Life)',

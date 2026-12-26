@@ -8,6 +8,7 @@
 
 import type { AutoDealerQuestion, ApplicabilityProfile } from '@/types/auto-dealer'
 import { employeeGte, operatesInPTState, turnoverGte } from './rules-engine'
+import { ESI_LATE_PENALTY, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties'
 
 export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
   // --------------------------------------------------------------------------
@@ -62,7 +63,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Wage structure may have allowances >50% — inflated PF/gratuity/bonus liability risk.',
       recommendation: 'Review salary structure with HR/CA; restructure to ensure basic + DA >= 50% of CTC; recalculate PF, gratuity, and bonus base.',
       timeline: '90_days',
-      penaltyExposure: 'Underdeposit of PF/ESI: 12% interest + 5-25% damages; potential criminal action',
+      penaltyExposure: `PF paid short: ${PF_LATE_PENALTY}`,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => p.labourRegime === 'new' && employeeGte(p, 1),
@@ -102,7 +103,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'EPFO registration absent or Form 5A not filed — establishment not on EPFO records.',
       recommendation: 'Register on EPFO Unified Portal; obtain Establishment Code; file Form 5A within 15 days; back-contributions for prior period may be required.',
       timeline: '30_days',
-      penaltyExposure: '12% interest p.a. + 5-25% damages u/s 14B EPF Act; criminal action for wilful evasion',
+      penaltyExposure: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 20),
@@ -120,7 +121,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'UANs not generated for all eligible employees or old UANs not KYC-seeded.',
       recommendation: 'Generate UANs for all eligible workers on EPFO Unified Portal; verify Aadhaar-seeding for each UAN; include all UANs in monthly ECR.',
       timeline: '30_days',
-      penaltyExposure: 'UAN non-compliance treated as EPF evasion — same penalties as §14B',
+      penaltyExposure: 'Contributions cannot be credited without a UAN, so they count as unpaid: 12% interest a year plus monthly damages',
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 20),
@@ -133,12 +134,12 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'epf',
-    source: 'Research §4.2, EPF Scheme 1952 Para 38',
+    source: 'Research §4.2, EPF Scheme 1952 Para 38, EPF Scheme 2026 Para 23',
     gapTemplate: {
       finding: 'EPF contributions not consistently deposited by 15th.',
       recommendation: 'Set up auto-debit for EPF challan by 12th of month. Reconcile ECR with payroll monthly. Clear all arrears immediately.',
       timeline: '30_days',
-      penaltyExposure: '12% interest p.a. on delayed deposits + damages up to 100% of arrears u/s 14B',
+      penaltyExposure: PF_LATE_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 20),
@@ -160,7 +161,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'ESI registration incomplete or eligible workers (esp. technicians) excluded.',
       recommendation: 'Register on ESIC portal; obtain 17-digit Employer Code; generate IP numbers for all eligible workers. Retrospective coverage may be required.',
       timeline: '30_days',
-      penaltyExposure: 'Twice the contribution amount as penalty + 12% interest p.a.; retrospective liability for up to 5 years',
+      penaltyExposure: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 10),
@@ -173,12 +174,12 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'esi',
-    source: 'Research §4.2, ESI Act 1948 §39(5)',
+    source: 'Research §4.2, ESI Act 1948 §39(5), ESI (General) Regulations 2026 Reg. 22',
     gapTemplate: {
       finding: 'ESI contributions not deposited by 15th or Form 6 return overdue.',
       recommendation: 'Configure payroll to calculate ESI correctly; file Form 6 returns by 11 May and 11 Nov; clear arrears with 12% interest.',
       timeline: '30_days',
-      penaltyExposure: '12% interest + damages up to 25% for delayed payment; Rs.5,000 fine for return default',
+      penaltyExposure: `${ESI_LATE_PENALTY}. Not filing a return: fine up to Rs.50,000 (Code on Social Security s.133(e))`,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 10),
@@ -334,7 +335,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Gratuity payouts delayed beyond 30 days or liability not provisioned.',
       recommendation: 'Calculate gratuity liability immediately (15 x last drawn salary x years / 26); provision in annual accounts; consider LIC Group Gratuity scheme for funding.',
       timeline: '30_days',
-      penaltyExposure: 'Simple interest at 10% p.a. from due date; up to 6 months imprisonment for wilful default',
+      penaltyExposure: `Simple interest from the due date. ${GRATUITY_UNPAID_PENALTY}`,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 10),

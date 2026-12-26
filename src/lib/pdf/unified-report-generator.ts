@@ -694,6 +694,26 @@ function generateLegalReferencesPage(doc: jsPDF, data: UnifiedReportData, pageNu
   return page.num;
 }
 
+/** Height one action item takes below, so it is never cut off at the page bottom. */
+function actionItemHeight(doc: jsPDF, item: UnifiedActionItem): number {
+  const lines = (text: string, width: number, size: number, style: 'normal' | 'bold' | 'italic') => {
+    doc.setFontSize(size);
+    doc.setFont('helvetica', style);
+    return doc.splitTextToSize(cleanText(text), width).length;
+  };
+  const w = CONTENT_WIDTH - 4;
+  let height = 8 + lines(item.title, w, FONTS.body, 'bold') * 5 + 2;
+  height += lines(`"${item.description}"`, w, FONTS.small, 'italic') * 4 + 2 + 5;
+  item.remediation.forEach((step, i) => {
+    height += lines(`${i + 1}. ${step}`, CONTENT_WIDTH - 8, FONTS.body, 'normal') * 4 + 1;
+  });
+  if (item.deadline) height += 7;
+  if (item.penalty) height += lines(`Penalty: ${item.penalty}`, w, FONTS.small, 'bold') * 4 + 1;
+  if (item.governmentRef) height += lines(`Ref: ${item.governmentRef}`, w, FONTS.tiny, 'normal') * 4;
+  if (item.officialLink) height += lines(`Where: ${item.officialLink}`, w, FONTS.tiny, 'normal') * 4;
+  return height + 3;
+}
+
 function generateActionItemsPages(doc: jsPDF, data: UnifiedReportData, pageNum: number): number {
   const priorities = ['high', 'medium', 'low'];
   let currentPageNum = pageNum;
@@ -734,7 +754,7 @@ function generateActionItemsPages(doc: jsPDF, data: UnifiedReportData, pageNum: 
 
     // Action items
     for (const item of items) {
-      currentY = checkPageBreak(doc, currentY, 30);
+      currentY = checkPageBreak(doc, currentY, actionItemHeight(doc, item));
 
       // Priority badge
       const badgeWidth = 18;
@@ -799,9 +819,9 @@ function generateActionItemsPages(doc: jsPDF, data: UnifiedReportData, pageNum: 
         doc.setFontSize(FONTS.small);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(...COLORS.danger);
-        const penaltyText = `Penalty: ${cleanText(item.penalty)}`;
-        doc.text(penaltyText, MARGIN_LEFT + 2, currentY);
-        currentY += 5;
+        const penaltyLines = doc.splitTextToSize(`Penalty: ${cleanText(item.penalty)}`, CONTENT_WIDTH - 4);
+        doc.text(penaltyLines, MARGIN_LEFT + 2, currentY);
+        currentY += penaltyLines.length * 4 + 1;
       }
 
       // Government ref
