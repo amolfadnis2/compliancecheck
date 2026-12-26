@@ -1,6 +1,6 @@
 /**
- * Penalties and scope changed by the Jan Vishwas Act 2026 and GST Notification
- * 04/2026. Guards against the superseded wording coming back.
+ * Penalties and scope changed by the Jan Vishwas Act 2026, GST Notification
+ * 04/2026, the EPF Scheme 2026 and the ESI (General) Regulations 2026. Guards against the superseded wording coming back.
  */
 import { readFileSync } from 'fs'
 import { describe, it, expect } from 'vitest'
@@ -9,6 +9,10 @@ import { PHASE2_STATUTORY_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-
 import { PHASE4_DEALER_SPECIFIC_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-4-dealer-specific'
 import { GST_COMPLIANCE_RULES } from '@/lib/assessments/gst-compliance-rules'
 import { STATE_WISE_COMPLIANCE_RULES } from '@/lib/pdf/state-wise-compliance-rules'
+import { STATUTORY_HEALTH_COMPLIANCE_RULES } from '@/lib/pdf/statutory-health-compliance-rules'
+import { FOOD_COMPLIANCE_RULES } from '@/lib/pdf/food-business-compliance-rules'
+import { LABOUR_CODE_RULES } from '@/lib/assessments/labour-code-rules'
+import { ESI_LATE_PENALTY, PF_LATE_PENALTY } from '@/lib/constants/statutory-penalties'
 
 const dealer = [...APPLICABILITY_QUESTIONS, ...PHASE2_STATUTORY_QUESTIONS, ...PHASE4_DEALER_SPECIFIC_QUESTIONS]
 const q = (id: string) => dealer.find((x) => x.id === id)!
@@ -46,6 +50,42 @@ describe('2026 law changes', () => {
   it('old-return advice warns that ITC for 2025-26 and earlier has lapsed', () => {
     for (const id of ['ret_1', 'ret_4']) {
       expect(GST_COMPLIANCE_RULES[id].actionIfNonCompliant.join(' ')).toMatch(/16\(4\).*2025-26 and earlier.*30 November 2026/)
+    }
+  })
+})
+
+describe('PF, ESI, gratuity and FSSAI penalties', () => {
+  const OLD = /14B|5-25%|up to 25%|Twice the contribution|Rs\.20,000|Rs\. 5,000 - Rs\. 25,000/
+  const reportRules = {
+    ...STATUTORY_HEALTH_COMPLIANCE_RULES,
+    ...FOOD_COMPLIANCE_RULES,
+    ...LABOUR_CODE_RULES,
+    EPF_01: STATE_WISE_COMPLIANCE_RULES.EPF_01,
+    EPF_02: STATE_WISE_COMPLIANCE_RULES.EPF_02,
+    EPF_03: STATE_WISE_COMPLIANCE_RULES.EPF_03,
+    ESI_01: STATE_WISE_COMPLIANCE_RULES.ESI_01,
+    ESI_02: STATE_WISE_COMPLIANCE_RULES.ESI_02,
+    GRATUITY_01: STATE_WISE_COMPLIANCE_RULES.GRATUITY_01,
+    FSSAI_01: STATE_WISE_COMPLIANCE_RULES.FSSAI_01,
+  }
+
+  it('gives the current monthly damages for late PF and ESI', () => {
+    for (const id of ['pf_2', 'epf_contributions_timely', 'EPF_02', 'ss_2']) {
+      expect(reportRules[id as keyof typeof reportRules].penalty).toBe(PF_LATE_PENALTY)
+    }
+    for (const id of ['esi_2', 'esi_contributions_timely', 'ESI_02']) {
+      expect(reportRules[id as keyof typeof reportRules].penalty).toBe(ESI_LATE_PENALTY)
+    }
+    expect(q('AD_P2_006').gapTemplate.penaltyExposure).toBe(PF_LATE_PENALTY)
+    expect(q('AD_P2_008').gapTemplate.penaltyExposure).toContain(ESI_LATE_PENALTY)
+  })
+
+  it('no report line brings back the replaced rates', () => {
+    for (const [id, rule] of Object.entries(reportRules)) {
+      if (/^(pf|epf|esi|gratuity|ss|fssai)_/i.test(id)) expect(rule.penalty, id).not.toMatch(OLD)
+    }
+    for (const x of PHASE2_STATUTORY_QUESTIONS.filter((x) => ['epf', 'esi', 'gratuity'].includes(x.complianceArea))) {
+      expect(x.gapTemplate.penaltyExposure, x.id).not.toMatch(OLD)
     }
   })
 })

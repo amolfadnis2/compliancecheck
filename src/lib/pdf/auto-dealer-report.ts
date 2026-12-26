@@ -663,7 +663,10 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
 
     let n = 1
     for (const gap of sortedGaps) {
-      const needed = 60
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'bold')
+      const penaltyHeight = doc.splitTextToSize(`Penalty: ${ascii(gap.penaltyExposure)}`, CW / 2 - 4).length * 3.5
+      const needed = 55 + penaltyHeight
       if (y + needed > PAGE_H - MB) {
         doc.addPage()
         pageNum++

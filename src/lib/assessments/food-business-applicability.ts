@@ -564,7 +564,7 @@ export function calculateApplicability(responses: ApplicabilityResponse): Applic
     ],
     estimatedCost: fssaiType === 'Basic Registration' ? 'Rs. 100/year' : 'Rs. 2,000-5,000/year',
     timeline: '7-60 days',
-    penaltyRisk: 'Rs. 5-10 lakh fine + imprisonment',
+    penaltyRisk: 'Up to Rs. 10 lakh penalty',
     questionCount: 8,
   });
 
@@ -669,7 +669,7 @@ export function calculateApplicability(responses: ApplicabilityResponse): Applic
     ],
     estimatedCost: 'Ongoing payroll cost',
     timeline: 'Within 30 days of threshold',
-    penaltyRisk: epfApplies || esiApplies ? 'Up to 100% damages on delayed payments' : 'Rs. 5,000-20,000',
+    penaltyRisk: epfApplies || esiApplies ? '12% annual interest + damages up to 1% a month on late PF/ESI' : 'Rs. 5,000-20,000',
     questionCount: laborQuestionCount,
   });
 
