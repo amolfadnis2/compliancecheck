@@ -37,9 +37,17 @@ describe('penalty calculator', () => {
   })
 
   it('takes the headline fine from penalties that surely cover this kind of business', () => {
-    expect(calculateExposure({ ...base, industry: 'manufacturing' }).highest?.maxFine).toBe(300_000)
+    expect(calculateExposure({ ...base, industry: 'manufacturing' }).highest?.maxFine).toBe(50_000)
     expect(calculateExposure({ ...base, industry: 'food' }).highest?.maxFine).toBe(1_000_000)
     expect(calculateExposure({ ...base, employeeCount: 1 }).highest?.id).toBe('wages_underpaid')
+  })
+
+  it('shows no amount or jail term for sections not yet read in an official copy', () => {
+    const unconfirmed = PENALTY_RULES.filter((r) => r.fine === null)
+    expect(unconfirmed.map((r) => r.id)).toEqual([
+      'pf_not_paid', 'esi_not_paid', 'gratuity_not_paid', 'workplace_safety', 'hazardous_process', 'standing_orders',
+    ])
+    for (const r of unconfirmed) expect([r.maxFine, r.jail]).toEqual([null, undefined])
   })
 
   it('caps the GST late fee by turnover', () => {

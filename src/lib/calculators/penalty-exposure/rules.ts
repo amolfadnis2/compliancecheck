@@ -5,18 +5,23 @@ import type { BusinessInput, PenaltyRule } from './types'
 /** Date every amount below was last checked against the text of the law. */
 export const PENALTIES_CHECKED_ON = '2026-12-26'
 
+export const AMOUNT_NOT_CONFIRMED =
+  'The law sets a penalty. We will show the amount once we have confirmed it in the official text.'
+
 export const DPDP_START = '2027-05-13'
 
 const POSH_ACT = 'https://wcd.gov.in/documents/uploaded/1710219823.pdf'
-const DPDP_ACT = 'https://www.meity.gov.in/data-protection-framework'
+const DPDP_ACT = 'https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf'
+/** Food Safety and Standards Act 2006 as amended, Health Ministry copy. */
+const FSS_ACT = 'https://www.mohfw-dohfw.gov.in/static/uploads/2026/10/909196b66389b2a2fdcdbde474952184.pdf'
 /** Jan Vishwas (Amendment of Provisions) Act, 2023, Schedule entry 35: raised the Section 63 fine and removed jail. */
 export const JAN_VISHWAS_2023 = 'https://egazette.gov.in/WriteReadData/2023/248047.pdf'
-/** S.O. 4834(E): entry 35 in force from 8 November 2023. */
+/** S.O. 4834(E), published 8 November 2023: entry 35 in force. */
 export const JAN_VISHWAS_FOOD_START = 'https://egazette.gov.in/WriteReadData/2023/249951.pdf'
 
 /**
  * GST late-fee cap per return for the turnover band (Notifications 19/2021 and
- * 20/2021-Central Tax). Bands straddle the legal limits, so the higher cap is shown.
+ * 20/2021-Central Tax; central tax caps doubled for state tax). Bands straddle the legal limits, so the higher cap is shown.
  */
 export function gstLateFeeCap(annualTurnoverCr: number): number {
   if (annualTurnoverCr < 0.4) return 2_000
@@ -26,17 +31,21 @@ export function gstLateFeeCap(annualTurnoverCr: number): number {
 
 const CHILDREN_DATA_SECTORS: BusinessInput['industry'][] = ['edtech', 'healthcare']
 
+/**
+ * `fine: null` means the amount has not been read in an official copy of the
+ * Act, only in the Bill as introduced or on legal sites. Show the section, not
+ * a number, until someone reads it in the Gazette or ministry text.
+ */
 export const PENALTY_RULES: PenaltyRule[] = [
   {
     id: 'pf_not_paid',
     law: 'PF (Code on Social Security)',
     violation: 'PF contributions not paid',
     appliesIf: (i) => i.employeeCount >= 20,
-    governmentRef: 'Code on Social Security 2020, Sections 133 and 134',
+    governmentRef: 'Code on Social Security 2020, Section 133',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
-    maxFine: 100_000,
-    fine: '₹1 lakh if PF was deducted from wages but not deposited; ₹50,000 in other cases. A repeat offence: ₹3 lakh.',
-    jail: '1 to 3 years if deducted from wages; 2 to 6 months in other cases',
+    maxFine: null,
+    fine: null,
     fix: 'Pay PF by the 15th of the next month. If you have paid late, our late payment calculator works out the interest and damages.',
     assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
@@ -45,11 +54,10 @@ export const PENALTY_RULES: PenaltyRule[] = [
     law: 'ESIC (Code on Social Security)',
     violation: 'ESI contributions not paid',
     appliesIf: (i) => i.employeeCount >= 10,
-    governmentRef: 'Code on Social Security 2020, Sections 133 and 134',
+    governmentRef: 'Code on Social Security 2020, Section 133',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
-    maxFine: 100_000,
-    fine: '₹1 lakh if ESI was deducted from wages but not deposited; ₹50,000 in other cases. A repeat offence: ₹3 lakh.',
-    jail: '1 to 3 years if deducted from wages; 2 to 6 months in other cases',
+    maxFine: null,
+    fine: null,
     fix: 'Pay ESI by the 15th of the next month for every employee earning up to ₹21,000 a month.',
     assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
@@ -60,9 +68,8 @@ export const PENALTY_RULES: PenaltyRule[] = [
     appliesIf: (i) => i.employeeCount >= 10,
     governmentRef: 'Code on Social Security 2020, Section 133',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
-    maxFine: 50_000,
-    fine: 'Up to ₹50,000',
-    jail: 'Up to 1 year',
+    maxFine: null,
+    fine: null,
     fix: 'Pay gratuity within 30 days of it becoming due.',
     assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
@@ -84,10 +91,10 @@ export const PENALTY_RULES: PenaltyRule[] = [
     law: 'OSH Code 2020',
     violation: 'Breaking workplace safety, health or working-condition rules',
     appliesIf: (i) => i.employeeCount >= 10,
-    governmentRef: 'OSH Code 2020, Sections 94 and 110',
+    governmentRef: 'OSH Code 2020, Section 94',
     officialLink: LABOUR_CODE_TEXT.OSH,
-    maxFine: 300_000,
-    fine: '₹2 lakh to ₹3 lakh. You normally get 30 days to fix the problem first.',
+    maxFine: null,
+    fine: null,
     fix: 'Check registration, appointment letters, working hours, health check-ups and safety arrangements.',
     assessment: ASSESSMENT_TYPES.LABOUR_CODE,
   },
@@ -98,9 +105,8 @@ export const PENALTY_RULES: PenaltyRule[] = [
     appliesIf: (i) => i.industry === 'manufacturing' && i.employeeCount >= 10,
     governmentRef: 'OSH Code 2020, Section 102',
     officialLink: LABOUR_CODE_TEXT.OSH,
-    maxFine: 500_000,
-    fine: 'Up to ₹5 lakh, plus up to ₹25,000 a day if it continues',
-    jail: 'Up to 2 years',
+    maxFine: null,
+    fine: null,
     onlyIf: 'your factory runs a hazardous process',
     fix: 'Confirm whether your process is listed as hazardous, then check disclosures, health records and the safety committee.',
     assessment: ASSESSMENT_TYPES.LABOUR_CODE,
@@ -112,8 +118,8 @@ export const PENALTY_RULES: PenaltyRule[] = [
     appliesIf: (i) => i.employeeCount >= 300,
     governmentRef: 'Industrial Relations Code 2020, Sections 28 and 86',
     officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
-    maxFine: 200_000,
-    fine: '₹50,000 to ₹2 lakh, plus ₹2,000 a day if it continues',
+    maxFine: null,
+    fine: null,
     fix: 'Adopt the model standing orders or get your own certified.',
     assessment: ASSESSMENT_TYPES.LABOUR_CODE,
   },
@@ -174,7 +180,7 @@ export const PENALTY_RULES: PenaltyRule[] = [
     violation: 'Running a food business without a licence',
     appliesIf: (i) => i.industry === 'food',
     governmentRef: 'Food Safety and Standards Act 2006, Section 63, as amended by the Jan Vishwas Act 2023',
-    officialLink: JAN_VISHWAS_2023,
+    officialLink: FSS_ACT,
     maxFine: 1_000_000,
     fine: 'Up to ₹10 lakh',
     fix: 'Apply for or renew your FSSAI licence on the FoSCoS portal and display it at your premises.',

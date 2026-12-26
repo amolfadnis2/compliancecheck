@@ -152,7 +152,7 @@ export default function PenaltyCalculatorClient() {
                   </h2>
                   {result.highest?.maxFine != null && (
                     <p className="mt-2 text-gray-700 dark:text-gray-300">
-                      The highest fixed fine for a first offence is{' '}
+                      Of the amounts we have confirmed, the highest fine for a first offence is{' '}
                       <strong className="text-red-700 dark:text-red-400">{formatPrice(result.highest.maxFine)}</strong>:{' '}
                       {result.highest.violation} ({result.highest.law}).
                     </p>

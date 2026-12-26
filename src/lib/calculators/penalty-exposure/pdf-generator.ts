@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import { INDUSTRY_OPTIONS, type BusinessInput, type PenaltyExposureResult, type PenaltyRule } from './types'
-import { PENALTIES_CHECKED_ON } from './rules'
+import { AMOUNT_NOT_CONFIRMED, PENALTIES_CHECKED_ON } from './rules'
 import { cleanText } from '@/lib/pdf/unified-report-generator'
 import { formatReviewDate } from '@/lib/constants/assessment-types'
 import { formatPrice } from '@/lib/constants/india'
@@ -57,7 +57,8 @@ export function generatePenaltyPDF(input: BusinessInput, result: PenaltyExposure
     ensure(42)
     write(`${rule.law}: ${rule.violation}`, { size: 10, bold: true, gap: 1 })
     if (rule.onlyIf) write(`Applies only if ${rule.onlyIf}.`, { color: AMBER, gap: 1 })
-    write(`Fine: ${rule.fine}`, { color: DANGER, gap: 1 })
+    if (rule.fine) write(`Fine: ${rule.fine}`, { color: DANGER, gap: 1 })
+    else write(AMOUNT_NOT_CONFIRMED, { gap: 1 })
     if (rule.jail) write(`Jail: ${rule.jail}`, { color: DANGER, gap: 1 })
     write(`What to do: ${rule.fix}`, { gap: 1 })
     write(`Law: ${rule.governmentRef}`, { size: 8, color: TEXT_LIGHT, gap: 1 })
@@ -75,7 +76,7 @@ export function generatePenaltyPDF(input: BusinessInput, result: PenaltyExposure
   doc.setFontSize(13)
   doc.text('Penalties that can apply to your business', ML, 26)
   doc.setFontSize(9)
-  doc.text(`Amounts checked against the law on ${checkedOn}`, ML, 35)
+  doc.text(`Checked against the law on ${checkedOn}`, ML, 35)
 
   // Profile and headline
   y = 54
@@ -85,11 +86,11 @@ export function generatePenaltyPDF(input: BusinessInput, result: PenaltyExposure
     { color: TEXT_LIGHT, gap: 4 }
   )
   if (result.highest?.maxFine != null) {
-    write(`Highest fixed fine today: ${formatPrice(result.highest.maxFine)}`, { size: 16, color: DANGER, bold: true, gap: 1 })
-    write(`${result.highest.law}: ${result.highest.violation}. First offence.`, { gap: 4 })
+    write(`Highest confirmed fine: ${formatPrice(result.highest.maxFine)}`, { size: 16, color: DANGER, bold: true, gap: 1 })
+    write(`${result.highest.law}: ${result.highest.violation}. First offence, among the amounts we have confirmed.`, { gap: 4 })
   }
   write(
-    'These are the amounts the law allows, not a prediction. The authority decides the actual fine after looking at your case. If you already comply, these penalties do not apply to you. This is general information, not legal advice.',
+    'This is what the law allows, not a prediction. The authority decides the actual fine after looking at your case. If you already comply, these penalties do not apply to you. This is general information, not legal advice.',
     { size: 8.5, color: AMBER, gap: 2 }
   )
 

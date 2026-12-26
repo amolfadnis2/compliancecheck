@@ -36,8 +36,8 @@ export interface PenaltyRule {
   officialLink: string
   /** Highest fixed fine for one violation, in rupees. null = no fixed ceiling (runs per day). */
   maxFine: number | null
-  /** The fine in words, as the law sets it. */
-  fine: string
+  /** The fine in words, as the law sets it. null = not yet read in an official copy of the law. */
+  fine: string | null
   /** Only when the law allows imprisonment. */
   jail?: string
   /** Set when the calculator cannot tell whether the law covers this business. */
@@ -53,7 +53,7 @@ export interface PenaltyExposureResult {
   current: PenaltyRule[]
   /** Penalties for duties that have not started yet. */
   upcoming: PenaltyRule[]
-  /** Highest fixed fine that can apply today, leaving out "only if" penalties. */
+  /** Highest confirmed fixed fine that can apply today, leaving out "only if" penalties. */
   highest: PenaltyRule | null
   /** Best-matching assessment: the main button. */
   mainAssessment: AssessmentType

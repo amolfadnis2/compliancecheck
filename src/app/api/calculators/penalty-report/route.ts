@@ -63,13 +63,13 @@ function generateEmailHtml(input: Partial<BusinessInput>): string {
         <p style="color: #374151;">Your list is attached as a PDF. For each penalty it shows:</p>
 
         <ul style="color: #374151; padding-left: 20px;">
-          <li>the fine the law allows, and any jail term</li>
+          <li>the fine the law allows, where we have confirmed it</li>
           <li>the section and a link to the official text</li>
           <li>what to do about it</li>
         </ul>
 
         <p style="color: #374151; font-size: 14px;">
-          These are the amounts the law allows, not a prediction. The authority decides the actual fine.
+          This is what the law allows, not a prediction. The authority decides the actual fine.
           If you already comply, these penalties do not apply to you. Checked against the law on
           ${formatReviewDate(PENALTIES_CHECKED_ON)}. General information, not legal advice.
         </p>

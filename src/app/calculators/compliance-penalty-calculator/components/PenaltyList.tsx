@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react'
+import { AMOUNT_NOT_CONFIRMED } from '@/lib/calculators/penalty-exposure/rules'
 import type { PenaltyRule } from '@/lib/calculators/penalty-exposure/types'
 
 export function PenaltyList({ rules }: { rules: PenaltyRule[] }) {
@@ -11,7 +12,11 @@ export function PenaltyList({ rules }: { rules: PenaltyRule[] }) {
           {rule.onlyIf && (
             <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">Only if {rule.onlyIf}</p>
           )}
-          <p className="mt-1 text-sm font-medium text-red-700 dark:text-red-400">{rule.fine}</p>
+          {rule.fine ? (
+            <p className="mt-1 text-sm font-medium text-red-700 dark:text-red-400">{rule.fine}</p>
+          ) : (
+            <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">{AMOUNT_NOT_CONFIRMED}</p>
+          )}
           {rule.jail && (
             <p className="mt-1 text-sm font-medium text-red-700 dark:text-red-400">Jail: {rule.jail}</p>
           )}

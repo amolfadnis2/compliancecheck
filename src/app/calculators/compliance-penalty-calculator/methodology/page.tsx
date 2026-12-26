@@ -14,7 +14,7 @@ import { PenaltyList } from '../components/PenaltyList'
 export const metadata: Metadata = {
   title: 'Where each penalty figure comes from',
   description:
-    'Every fine and jail term in our compliance penalty calculator, with the section of the law, a link to the official text and the date we checked it.',
+    'The penalties in our compliance penalty calculator, with the section of the law, a link to the official text and the date we checked it.',
   alternates: {
     canonical: '/calculators/compliance-penalty-calculator/methodology',
   },
@@ -38,7 +38,7 @@ export default function MethodologyPage() {
 
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Where each penalty figure comes from</h1>
         <p className={para}>
-          We last checked these amounts against the law on {formatReviewDate(PENALTIES_CHECKED_ON)}. The calculator picks the ones
+          We last checked these penalties against the law on {formatReviewDate(PENALTIES_CHECKED_ON)}. The calculator picks the ones
           that fit your size and industry. It does not add them up or guess how likely a fine is.
         </p>
 
@@ -64,7 +64,11 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mt-10">
-          <h2 className={`${h2} mb-4`}>Penalties in force today</h2>
+          <h2 className={h2}>Penalties in force today</h2>
+          <p className={`${para} mb-4`}>
+            We show an amount only after reading it in an official copy of the law. For PF, ESIC, gratuity, workplace safety and
+            standing orders we have not done that yet, so we name the section instead.
+          </p>
           <PenaltyList rules={inForce} />
         </section>
 
