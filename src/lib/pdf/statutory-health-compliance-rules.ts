@@ -162,7 +162,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     governmentRef: 'Code on Social Security, 2020 - Section 53 (replaced the Payment of Gratuity Act, 1972 from 21 Nov 2025)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous tracking; payment within 30 days of becoming due',
-    penalty: 'Simple interest from the due date (Code on Social Security s.56(4)); non-payment: imprisonment up to 1 year and/or fine up to Rs.50,000 (s.133(g))',
+    penalty: 'Simple interest from the due date (Code on Social Security s.56(4)), plus penalties under s.133',
     actionIfNonCompliant: [
       'Calculate gratuity liability: (15 x Last drawn salary x Years of service) / 26',
       'Create gratuity register with all employees having 4+ years service',

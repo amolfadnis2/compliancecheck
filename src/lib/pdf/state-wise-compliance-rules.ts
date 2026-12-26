@@ -492,7 +492,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'Code on Social Security, 2020 - Section 60 (replaced the Maternity Benefit Act, 1961 from 21 Nov 2025)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'In force (26 weeks since 1 April 2017; now Code on Social Security s.60)',
-    penalty: 'Imprisonment up to 6 months and/or fine up to Rs.50,000 (Code on Social Security s.133(i))',
+    penalty: 'Penalties under the Code on Social Security 2020 (s.133)',
     actionIfNonCompliant: [
       'Update maternity leave policy to provide 26 weeks for first two children',
       '12 weeks for third child onwards',
