@@ -76,3 +76,28 @@ describe('CTC calculator — already satisfies the 50% rule', () => {
     expect(statutoryWages(b.monthlyBasic, gross).addBack).toBe(0)
   })
 })
+
+describe('calculateGratuity — service length and rounding (SS Code s.53)', () => {
+  const run = (employmentType: 'regular' | 'fixed_term', from: string, to: string) =>
+    calculateGratuity({ employmentType, lastDrawnBasicDA: 26_000, dateOfJoining: new Date(from), lastWorkingDate: new Date(to) })
+
+  it('counts the last working day: a 1 Apr to 31 Mar fixed-term contract is one year', () => {
+    const r = run('fixed_term', '2025-04-01', '2026-03-31')
+    expect(r.isEligible).toBe(true)
+    expect(r.serviceDetails).toMatchObject({ years: 1, months: 0, days: 0, totalYearsForCalculation: 1 })
+    expect(r.cappedAmount).toBe(15_000)
+  })
+
+  it('one day short of a year is not eligible', () => {
+    expect(run('fixed_term', '2025-04-01', '2026-03-30').isEligible).toBe(false)
+  })
+
+  it('regular employee qualifies on exactly five years', () => {
+    expect(run('regular', '2021-01-01', '2025-12-31').isEligible).toBe(true)
+  })
+
+  it('exactly 6 extra months is not rounded up; 6 months and a day is', () => {
+    expect(run('regular', '2020-01-01', '2026-06-30').serviceDetails).toMatchObject({ months: 6, days: 0, isRoundedUp: false, totalYearsForCalculation: 6 })
+    expect(run('regular', '2020-01-01', '2026-07-01').serviceDetails).toMatchObject({ months: 6, days: 1, isRoundedUp: true, totalYearsForCalculation: 7 })
+  })
+})
