@@ -31,6 +31,7 @@ import { ComplianceCalendar } from '@/components/auto-dealer/ComplianceCalendar'
 import { DocumentationChecklist } from '@/components/auto-dealer/DocumentationChecklist'
 import { StateAnnexure } from '@/components/auto-dealer/StateAnnexure'
 
+import { cleanSource } from '@/lib/assessments/auto-dealer/source-label'
 import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicability-questions'
 import { PHASE2_STATUTORY_QUESTIONS as PHASE_2_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-2-statutory'
 import { PHASE3_WORKSHOP_EHS_QUESTIONS as PHASE_3_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-3-workshop-ehs'
@@ -177,7 +178,7 @@ function GapCard({ gap }: GapCardProps) {
               <p className="text-gray-600">{gap.penaltyExposure}</p>
             </div>
           </div>
-          <p className="text-xs text-gray-400">Source: {gap.source}</p>
+          <p className="text-xs text-gray-400">Source: {cleanSource(gap.source)}</p>
         </div>
       )}
     </div>

@@ -18,13 +18,13 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     id: 'AD_P2_001',
     phase: 2,
     text: 'Are appointment letters issued in writing to ALL workers, including contract staff and apprentices?',
-    helpText: 'Under Code on Wages 2019, appointment letters are mandatory for all workers. Penalty for non-issuance: up to Rs.50,000 per default under Occupational Safety Code.',
+    helpText: 'Under the OSH Code 2020, appointment letters are mandatory for all workers. Penalty for non-issuance: up to Rs.50,000 per default under Occupational Safety Code.',
     type: 'yes_no',
     weight: 8,
     complianceArea: 'wages',
-    source: 'Research §4.2, Code on Wages 2019 §3',
+    source: 'OSH Code 2020, Section 6(1)(f)',
     gapTemplate: {
-      finding: 'Appointment letters not issued to all workers — Code on Wages violation.',
+      finding: 'Appointment letters not issued to all workers — OSH Code violation.',
       recommendation: 'Issue appointment letters to all employees (permanent, fixed-term, contract, apprentice) stating wages, terms, and designation. Use bilingual format where required by state.',
       timeline: '30_days',
       penaltyExposure: 'Up to Rs.50,000 per default; further Rs.1,000/day for continuing default',
@@ -40,7 +40,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'wages',
-    source: 'Research §4.2, Code on Wages 2019 §17',
+    source: 'Code on Wages 2019, Sections 15 and 17',
     gapTemplate: {
       finding: 'Wages not paid within statutory timeline or via non-compliant mode.',
       recommendation: 'Configure payroll to credit all wages by 7th of month. Maintain Form X wage register electronically.',
@@ -58,7 +58,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'wages',
-    source: 'Research §4.2, Code on Wages 2019 §2(y)',
+    source: 'Code on Wages 2019, Section 2(y)',
     gapTemplate: {
       finding: 'Wage structure may have allowances >50% — inflated PF/gratuity/bonus liability risk.',
       recommendation: 'Review salary structure with HR/CA; restructure to ensure basic + DA >= 50% of CTC; recalculate PF, gratuity, and bonus base.',
@@ -76,7 +76,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'wages',
-    source: 'Research §4.2, Minimum Wages Act 1948 / Code on Wages 2019',
+    source: 'Code on Wages 2019, Sections 5 and 6',
     gapTemplate: {
       finding: 'Minimum wages may not be aligned to current rates including latest VDA revision.',
       recommendation: 'Check state labour department portal for latest minimum wages (revised semi-annually). Maintain Form X with current rates. Arrears, if any, must be paid within 3 years.',
@@ -98,7 +98,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'epf',
-    source: 'Research §4.2, EPF Act 1952 §1(3)',
+    source: 'Code on Social Security 2020, Section 3 and First Schedule; EPF Scheme 2026, Para 1(3)',
     gapTemplate: {
       finding: 'EPFO registration absent or Form 5A not filed — establishment not on EPFO records.',
       recommendation: 'Register on EPFO Unified Portal; obtain Establishment Code; file Form 5A within 15 days; back-contributions for prior period may be required.',
@@ -116,7 +116,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'epf',
-    source: 'Research §4.2, EPFO UAN Circular 2014',
+    source: 'EPF Scheme 2026, Para 24(2)(iii)',
     gapTemplate: {
       finding: 'UANs not generated for all eligible employees or old UANs not KYC-seeded.',
       recommendation: 'Generate UANs for all eligible workers on EPFO Unified Portal; verify Aadhaar-seeding for each UAN; include all UANs in monthly ECR.',
@@ -134,7 +134,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'epf',
-    source: 'Research §4.2, EPF Scheme 1952 Para 38, EPF Scheme 2026 Para 23',
+    source: 'Code on Social Security 2020, Section 16; EPF Scheme 2026, Para 20 (due date) and Para 23 (damages)',
     gapTemplate: {
       finding: 'EPF contributions not consistently deposited by 15th.',
       recommendation: 'Set up auto-debit for EPF challan by 12th of month. Reconcile ECR with payroll monthly. Clear all arrears immediately.',
@@ -156,7 +156,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'esi',
-    source: 'Research §4.2, ESI Act 1948 §2A',
+    source: 'Code on Social Security 2020, Section 3 and First Schedule; Social Security (Central) Rules 2026, Rule 5',
     gapTemplate: {
       finding: 'ESI registration incomplete or eligible workers (esp. technicians) excluded.',
       recommendation: 'Register on ESIC portal; obtain 17-digit Employer Code; generate IP numbers for all eligible workers. Retrospective coverage may be required.',
@@ -174,7 +174,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'esi',
-    source: 'Research §4.2, ESI Act 1948 §39(5), ESI (General) Regulations 2026 Reg. 22',
+    source: 'Code on Social Security 2020, Section 29; ESI (General) Regulations 2026, Reg. 16, 19, 21 and 22',
     gapTemplate: {
       finding: 'ESI contributions not deposited by 15th or Form 6 return overdue.',
       recommendation: 'Configure payroll to calculate ESI correctly; file Form 6 returns by 11 May and 11 Nov; clear arrears with 12% interest.',
@@ -196,7 +196,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'professional_tax',
-    source: 'Research §4.2, state PT Acts (e.g. MVAT Act MH, KPT Act KA)',
+    source: 'State Professional Tax Acts',
     gapTemplate: {
       finding: 'PTRC / PTEC not confirmed in all PT-applicable states.',
       recommendation: 'Apply for PTRC and PTEC on state commercial tax / labour portal in each applicable state. Display certificate at premises.',
@@ -214,7 +214,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'professional_tax',
-    source: 'Research §4.2, state PT Rules',
+    source: 'State Professional Tax Rules',
     gapTemplate: {
       finding: 'PT deduction and deposit may be non-compliant or untimely.',
       recommendation: 'Configure payroll software with current PT slabs for each state; automate deposit by due date; file annual PT return (Form IIIB in MH) by 31 May.',
@@ -236,7 +236,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'posh',
-    source: 'Research §4.5, POSH Act 2013 §4',
+    source: 'POSH Act 2013, Section 4',
     gapTemplate: {
       finding: 'IC not constituted or term expired — critical POSH non-compliance.',
       recommendation: 'Constitute IC immediately with Presiding Officer (senior woman employee), 2+ members committed to women\'s causes, and 1 external member. Issue constitution order with signatures.',
@@ -254,7 +254,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'posh',
-    source: 'Research §4.5, POSH Act 2013 §19(b)',
+    source: 'POSH Act 2013, Section 19(c)',
     gapTemplate: {
       finding: 'Annual POSH training not conducted for all workers.',
       recommendation: 'Schedule POSH training within 30 days; include workshop and contract staff; maintain attendance register as evidence.',
@@ -272,7 +272,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'posh',
-    source: 'Research §4.5, POSH Rules 2013 Rule 14',
+    source: 'POSH Act 2013, Section 21; POSH Rules 2013, Rule 14',
     gapTemplate: {
       finding: 'IC annual report not submitted to District Officer by 31 January.',
       recommendation: 'Prepare IC annual report (template on SHe-Box portal); have IC Chairperson sign and dispatch to District Officer before 31 Jan; retain proof of submission.',
@@ -290,7 +290,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 5,
     complianceArea: 'posh',
-    source: 'Research §4.5, POSH Act 2013 §19(b)',
+    source: 'POSH Rules 2013, Rule 13(a); local-language display is good practice',
     gapTemplate: {
       finding: 'POSH policy not displayed in vernacular at all outlets or absent from notice boards.',
       recommendation: 'Translate POSH policy into Hindi and the local state language; display at all outlets and workshop notice boards; add to new-joiner induction pack.',
@@ -312,7 +312,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'bonus',
-    source: 'Research §4.2, Payment of Bonus Act 1965 §10',
+    source: 'Code on Wages 2019, Section 26',
     gapTemplate: {
       finding: 'Statutory bonus not confirmed as paid by statutory deadline.',
       recommendation: 'Calculate allocable surplus; pay minimum 8.33% bonus by 30 Nov (March YE); maintain Form A, B, C, D registers; submit Form D to Labour Commissioner by 31 Jan.',
@@ -330,7 +330,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'gratuity',
-    source: 'Research §4.2, Payment of Gratuity Act 1972 §4',
+    source: 'Code on Social Security 2020, Sections 53 and 56',
     gapTemplate: {
       finding: 'Gratuity payouts delayed beyond 30 days or liability not provisioned.',
       recommendation: 'Calculate gratuity liability immediately (15 x last drawn salary x years / 26); provision in annual accounts; consider LIC Group Gratuity scheme for funding.',
@@ -352,7 +352,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 's_and_e',
-    source: 'Research §4.2, state S&E Acts',
+    source: 'State Shops and Establishments Acts',
     gapTemplate: {
       finding: 'S&E registration not confirmed or women-employee provisions non-compliant.',
       recommendation: 'Obtain S&E registration for each outlet within 30 days of commencement; display registration certificate; ensure women not deployed beyond state closing time without adequate safety.',
@@ -370,7 +370,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 5,
     complianceArea: 'wages',
-    source: 'Research §4.2, OSH Code 2020 §28',
+    source: 'OSH Code 2020, Section 6(1)(c)',
     gapTemplate: {
       finding: 'Annual health check-ups not provided to workers >=40 years.',
       recommendation: 'Tie up with a local hospital or diagnostic centre for annual health check-ups; maintain records; this applies to showroom and workshop staff.',
@@ -392,7 +392,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'gst',
-    source: 'Research §4.8, CGST Act §31A',
+    source: 'CGST Act 2017, Sections 22 and 25; CGST Rules 2017, Rule 48(4) (e-invoice)',
     gapTemplate: {
       finding: 'GST registration missing in one or more states of supply, or e-invoicing not activated.',
       recommendation: 'Register GST in every state of supply via GST portal. Activate e-invoice system (IRP) if AATO >Rs.5 cr. Ensure all vehicle invoices flow through IRP and, from 1 Jan 2027, reverse-charge self-invoices (unregistered suppliers) and import of services too.',
@@ -406,17 +406,17 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
   {
     id: 'AD_P2_019',
     phase: 2,
-    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (18% small cars; 28%+12% cess mid/large cars; 5% EVs)?',
-    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates for 4W dealers: small passenger cars (18%), mid/large cars (40% = 28%+12% cess), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
+    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (18% small cars; 40% mid/large cars; 5% EVs)?',
+    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates for 4W dealers: small passenger cars (18%), mid/large cars (40%, no cess), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
     type: 'yes_no',
     weight: 8,
     complianceArea: 'gst',
-    source: 'Research §4.8 / §6, PIB PRID 2164587 (22 Sep 2025)',
+    source: 'Notification 9/2025-Central Tax (Rate), effective 22 Sep 2025',
     gapTemplate: {
       finding: 'GST 2.0 rates may not be applied correctly on vehicle invoices.',
       recommendation: 'Update DMS/invoicing software to GST 2.0 rates with effect from 22 Sep 2025. Verify transitional cess credit position with CA. Refer gst_rates_by_hsn table for current rates.',
       timeline: '30_days',
-      penaltyExposure: 'GST shortfall demand u/s 73/74: penalty up to 100% of tax; interest at 18% p.a.',
+      penaltyExposure: 'GST shortfall demand u/s 74A: penalty up to 100% of tax; interest at 18% p.a.',
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => p.vehicleType === '4w_only',
@@ -424,17 +424,17 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
   {
     id: 'AD_P2_019B',
     phase: 2,
-    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (2W <=350cc: 18%; 2W >350cc: 28%+12% cess; small cars: 18%; EVs: 5%)?',
-    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates: 2-Wheeler <=350cc (18%), 2-Wheeler >350cc (40% = 28%+12% cess), small passenger cars (18%), mid/large cars (40%), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
+    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (2W <=350cc: 18%; 2W >350cc: 40%; small cars: 18%; mid/large cars: 40%; EVs: 5%)?',
+    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates: 2-Wheeler <=350cc (18%), 2-Wheeler >350cc (40%, no cess), small passenger cars (18%), mid/large cars (40%), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
     type: 'yes_no',
     weight: 8,
     complianceArea: 'gst',
-    source: 'Research §4.8 / §6, PIB PRID 2164587 (22 Sep 2025)',
+    source: 'Notification 9/2025-Central Tax (Rate), effective 22 Sep 2025',
     gapTemplate: {
       finding: 'GST 2.0 rates may not be applied correctly on vehicle invoices.',
       recommendation: 'Update DMS/invoicing software to GST 2.0 rates with effect from 22 Sep 2025. Verify transitional cess credit position with CA. Refer gst_rates_by_hsn table for current rates.',
       timeline: '30_days',
-      penaltyExposure: 'GST shortfall demand u/s 73/74: penalty up to 100% of tax; interest at 18% p.a.',
+      penaltyExposure: 'GST shortfall demand u/s 74A: penalty up to 100% of tax; interest at 18% p.a.',
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => p.vehicleType !== '4w_only',
@@ -447,12 +447,12 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'gst',
-    source: 'Research §4.8, CGST Act §44',
+    source: 'CGST Act 2017, Sections 37, 39 and 44',
     gapTemplate: {
       finding: 'One or more GST returns filed late in the past 12 months.',
       recommendation: 'File all overdue returns immediately; pay late fees (Rs.50/day for GSTR-3B; Rs.200/day for GSTR-9). Set up auto-reminders. Engage CA for GSTR-9C reconciliation.',
       timeline: '30_days',
-      penaltyExposure: 'Rs.50/day (Rs.20 nil return); Sec 73/74 demand + penalty up to 100% of tax for ITC mismatch',
+      penaltyExposure: 'Rs.50/day (Rs.20 nil return); Sec 73/74 demand (74A from FY 2024-25) + penalty up to 100% of tax for ITC mismatch',
     },
     compliantAnswers: ['yes'],
     appliesWhen: (_p: ApplicabilityProfile) => true,
@@ -465,7 +465,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'tds_tcs',
-    source: 'Research §4.8, IT Act §206C(1F), CBDT Notification 36/2025',
+    source: 'Income-tax Act 2025, Section 394(1) (table, Sl. No. 6)',
     gapTemplate: {
       finding: 'TCS not collected or Form 27EQ not filed for vehicle sales >Rs.10 lakh.',
       recommendation: 'Configure DMS to auto-flag invoices >Rs.10 lakh; collect TCS at billing; deposit by 7th; file Form 27EQ quarterly; issue Form 27D to buyer within 15 days.',
@@ -483,7 +483,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'tds_tcs',
-    source: 'Research §4.8, IT Act Chapters XVII-B/XVII-BB',
+    source: 'Income-tax Act 2025, Sections 392 and 393',
     gapTemplate: {
       finding: 'TDS not deposited by 7th or quarterly returns (24Q/26Q) not filed.',
       recommendation: 'Set up auto-debit for TDS by 7th of month; file 24Q/26Q by 15th of month following quarter-end; clear arrears + interest immediately.',
@@ -501,7 +501,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'gst',
-    source: 'Research §4.8, CGST Rules 2017 Rule 138',
+    source: 'CGST Rules 2017, Rule 138',
     gapTemplate: {
       finding: 'E-way bills not consistently generated for vehicle transfers.',
       recommendation: 'Integrate DMS with GST e-way bill portal; generate e-way bills for all inter-state and applicable intra-state movements; monitor validity.',
@@ -519,7 +519,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'tds_tcs',
-    source: 'Research §4.8, IT Act §44AB, Rule 114E',
+    source: 'Income-tax Act 2025, Section 63',
     gapTemplate: {
       finding: 'Tax audit / SFT filing status not confirmed.',
       recommendation: 'Confirm tax audit applicability with CA; file Form 3CD by 30 Sep; file SFT (Form 61A) by 31 May; maintain Form 60/61 register for high-value cash.',
@@ -537,7 +537,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'gst',
-    source: 'Research §4.8, CGST Act §9(3)',
+    source: 'CGST Act 2017, Section 9(3)',
     gapTemplate: {
       finding: 'Reverse-charge GST not consistently paid on applicable services.',
       recommendation: 'List all vendors liable for RCM; configure ERP/accounts to auto-flag RCM entries; include in GSTR-3B (Column 3.1d); pay by 20th of following month. From 1 Jan 2027, if AATO >Rs.5 cr, generate an IRN for self-invoices on purchases from unregistered suppliers and import of services.',
@@ -561,7 +561,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     ],
     weight: 5,
     complianceArea: 'gst',
-    source: 'Research §9.6 (flag), CGST Act §17(5)',
+    source: 'CGST Act 2017, Section 17(5)',
     gapTemplate: {
       finding: 'ITC on demo cars claimed without adequate documentation — audit risk.',
       recommendation: 'Maintain job-card style test-drive logs; obtain CA opinion on ITC eligibility in your specific context; document transitional cess credit position (FADA litigation pending).',
@@ -584,7 +584,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'maternity',
-    source: 'Research §4.2, Factories Act §48, Maternity Benefit Act §11A',
+    source: 'Code on Social Security 2020, Section 67',
     gapTemplate: {
       finding: 'Creche not provided despite threshold of women/total employees being crossed.',
       recommendation: 'Establish creche at or near workplace, or tie up with a registered creche; allow women to visit 4 times a day including rest intervals; notify employees of creche location.',
@@ -607,7 +607,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §6',
+    source: 'OSH Code 2020, Section 79',
     gapTemplate: {
       finding: 'Factory licence (Form 4) not confirmed as current under legacy regime.',
       recommendation: 'Renew Form 4 through state Factory Inspector portal. Display at factory entrance. Ensure licence covers current worker count and power load.',
@@ -626,7 +626,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'contract_labour',
-    source: 'Research §4.4, OSH Code 2020 §3 and §45',
+    source: 'OSH Code 2020, Sections 3, 45 and 47',
     gapTemplate: {
       finding: 'RC for contract labour not current or not covering all contractors.',
       recommendation: 'Update the establishment registration on the Labour Department portal with all contractors and headcount; check each contractor holds a licence; keep the registration displayed at premises.',
@@ -645,7 +645,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'contract_labour',
-    source: 'Research §4.4, Code on Wages 2019 §6',
+    source: 'OSH Code 2020, Section 55; Code on Wages 2019, Section 43',
     gapTemplate: {
       finding: 'Contractor wage parity / EPF-ESI verification not done monthly.',
       recommendation: 'Collect proof of EPF/ESI deposit from contractor monthly; conduct quarterly wage parity audit; ensure contract workers have access to PPE, water, sanitation.',
