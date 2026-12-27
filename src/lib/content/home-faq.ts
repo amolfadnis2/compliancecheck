@@ -14,7 +14,7 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: 'What do I get when I pay?',
-    answer: 'The full report includes every gap with the exact legal section that applies, a prioritised action plan your team can act on immediately, and a branded PDF you can download or receive by email. One payment — no subscription, no renewal. Prices start at ₹499.'
+    answer: 'The full report includes every gap, the law behind each legal gap, a prioritised action plan your team can act on immediately, and a branded PDF you can download or receive by email. One payment — no subscription, no renewal. Prices start at ₹499.'
   },
   {
     question: 'Is this a subscription?',
@@ -22,6 +22,6 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: 'How accurate are the assessments?',
-    answer: 'Our questions are based on the actual government acts and rules. Every answer maps to a specific legal section so you can verify everything yourself.'
+    answer: 'Our questions are based on the actual government acts and rules. The full report names the law behind each legal gap, so you or your CA can check it.'
   }
 ]
