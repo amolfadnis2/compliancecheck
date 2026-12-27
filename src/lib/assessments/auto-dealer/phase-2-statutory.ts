@@ -406,8 +406,8 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
   {
     id: 'AD_P2_019',
     phase: 2,
-    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (18% small cars; 28%+12% cess mid/large cars; 5% EVs)?',
-    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates for 4W dealers: small passenger cars (18%), mid/large cars (40% = 28%+12% cess), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
+    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (18% small cars; 40% mid/large cars; 5% EVs)?',
+    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates for 4W dealers: small passenger cars (18%), mid/large cars (40%, no cess), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
     type: 'yes_no',
     weight: 8,
     complianceArea: 'gst',
@@ -424,8 +424,8 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
   {
     id: 'AD_P2_019B',
     phase: 2,
-    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (2W <=350cc: 18%; 2W >350cc: 28%+12% cess; small cars: 18%; EVs: 5%)?',
-    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates: 2-Wheeler <=350cc (18%), 2-Wheeler >350cc (40% = 28%+12% cess), small passenger cars (18%), mid/large cars (40%), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
+    text: 'Are GST 2.0 rates applied correctly on vehicle invoices since 22 September 2025 (2W <=350cc: 18%; 2W >350cc: 40%; small cars: 18%; mid/large cars: 40%; EVs: 5%)?',
+    helpText: 'GST 2.0 effective 22 Sep 2025. Key rates: 2-Wheeler <=350cc (18%), 2-Wheeler >350cc (40%, no cess), small passenger cars (18%), mid/large cars (40%), EVs (5%), auto parts (18%). FADA litigation on transitional cess credit is ongoing.',
     type: 'yes_no',
     weight: 8,
     complianceArea: 'gst',

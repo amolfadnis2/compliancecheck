@@ -55,4 +55,12 @@ describe('gaps saved before the clean-up', () => {
     expect(text).toContain('Demo Motors')
     expect(text).not.toContain('Research')
   })
+
+  it('the GST rate questions give the flat 40% rate, not 28% plus cess', () => {
+    for (const id of ['AD_P2_019', 'AD_P2_019B']) {
+      const q = questions.find((x) => x.id === id)!
+      expect(q.text).toContain('40%')
+      expect(q.text + q.helpText).not.toContain('28%')
+    }
+  })
 })
