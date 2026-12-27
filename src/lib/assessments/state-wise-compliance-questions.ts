@@ -1049,7 +1049,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
       : `Not applicable - You have ${employeeRange} employees (need 20+)`,
     threshold: '20 employees',
     keyRequirements: ['Register on EPFO Unified Portal', 'Deduct 12% from employee salary', 'File ECR by 15th'],
-    penaltyRange: '1% monthly damage + 12% annual interest',
+    penaltyRange: '12% annual interest + 0.25% to 1% damages a month',
     priority: employeeCount >= 20 ? 'critical' : 'low',
   });
 
@@ -1066,7 +1066,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
         : `Not applicable - All employees earn above Rs.21,000/month`,
     threshold: '10 employees earning up to Rs.21,000/month',
     keyRequirements: ['Register on ESIC portal', 'Deduct 0.75% from employee', 'Contribute 3.25% employer'],
-    penaltyRange: '12% annual interest + 5-25% damages',
+    penaltyRange: '12% annual interest + 1% damages a month',
     priority: employeeCount >= 10 && hasESIEligibleEmployees ? 'critical' : 'low',
   });
 
@@ -1079,7 +1079,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: employeeCount >= 10 ? `Applicable - You have ${employeeRange} employees (threshold: 10)` : `Not applicable - Need 10+ employees`,
     threshold: '10 employees',
     keyRequirements: ['Provision 4.81% annually', 'Pay on exit after 5 years', 'Maximum Rs.20 lakh'],
-    penaltyRange: 'Up to Rs.20,000 fine or 6 months imprisonment',
+    penaltyRange: 'Interest + penalties under the Code on Social Security 2020',
     priority: employeeCount >= 10 ? 'high' : 'low',
   });
 
@@ -1092,7 +1092,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: hasWomenEmployees && employeeCount >= 10 ? 'Applicable - You employ women and have 10+ employees' : !hasWomenEmployees ? 'Not applicable - No women employees' : 'Not applicable - Need 10+ employees',
     threshold: '10 employees + women employed',
     keyRequirements: ['26 weeks paid leave', '12 weeks for adoptive mothers', 'Creche if 50+'],
-    penaltyRange: 'Up to Rs.50,000 fine or 3 months imprisonment',
+    penaltyRange: 'Penalties under the Code on Social Security 2020',
     priority: hasWomenEmployees && employeeCount >= 10 ? 'high' : 'low',
   });
 
@@ -1282,7 +1282,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: isFoodIndustry ? 'Applicable - Food & Beverage business' : 'Not applicable - Not a food business',
     threshold: 'Any food business',
     keyRequirements: ['Basic/State/Central license per turnover', 'Display license number'],
-    penaltyRange: 'Up to Rs.5 lakh + 6 months imprisonment',
+    penaltyRange: 'Penalty up to Rs.10 lakh',
     priority: isFoodIndustry ? 'critical' : 'low',
   });
 

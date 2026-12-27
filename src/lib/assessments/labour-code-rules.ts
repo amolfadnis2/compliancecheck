@@ -6,6 +6,7 @@
 
 import { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
+import { ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 /**
  * LABOUR CODE COMPLIANCE RULES
@@ -182,7 +183,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 6; EPF Act 1952',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: 'Registration within 1 month of reaching 20 employees; contributions by 15th monthly',
-    penalty: 'Rs. 5,000 - Rs. 25,000 fine; 1% interest per month on delayed contributions; up to 1 year imprisonment',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on EPFO Unified Portal (unifiedportal-emp.epfindia.gov.in)',
       'Obtain establishment code by submitting Form 5A',
@@ -201,12 +202,13 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_2: {
     questionId: 'ss_2',
     requirement: 'Remit EPF contributions by the 15th of the following month',
-    governmentRef: 'Code on Social Security 2020, Section 16; EPF Scheme Para 38',
+    governmentRef: 'Code on Social Security 2020, Section 16; EPF Scheme 2026 Para 23 (damages)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: '15th of month following wage month',
-    penalty: '1% damage per month + 12% p.a. interest; prosecution for persistent default',
+    penalty: PF_LATE_PENALTY,
     actionIfNonCompliant: [
       'Generate ECR (Electronic Challan cum Return) on EPFO portal',
+      PF_OLD_DUES_STEP,
       'Total contribution: 24% (12% employee + 12% employer)',
       'Breakup: EPF 3.67%, EPS 8.33%, Admin 0.5%, EDLI 0.5%',
       'Pay through EPFO-approved banks before 15th',
@@ -220,10 +222,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_3: {
     questionId: 'ss_3',
     requirement: 'Register with ESIC and remit contributions by 15th of following month',
-    governmentRef: 'Code on Social Security 2020, Section 28; ESI Act 1948',
+    governmentRef: 'Code on Social Security 2020, Section 28; ESI (General) Regulations 2026, Reg. 19, 21, 22',
     officialLink: 'https://esic.gov.in',
     deadline: 'Registration within 15 days of applicability; contributions by 15th monthly',
-    penalty: 'Rs. 5,000 - Rs. 25,000 fine; 12% interest per annum on delayed contributions; imprisonment up to 2 years',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on ESIC portal (esic.gov.in)',
       'Obtain employer code number',
@@ -231,6 +233,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
       'Generate Insurance Number (IP Number) for each employee',
       'Calculate contributions: Employer 3.25% + Employee 0.75% of gross wages',
       'File contribution through ESIC portal by 15th',
+      ESI_OLD_DUES_STEP,
       'Submit half-yearly returns (RC-11)',
       'Display ESIC certificate at workplace',
       'Inform employees about nearest ESI dispensary/hospital'
@@ -245,7 +248,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 53; Payment of Gratuity Act 1972',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Provision from 10+ employees; payment within 30 days of becoming due',
-    penalty: 'Rs. 10,000 - Rs. 1,00,000 fine; 6 months to 2 years imprisonment; interest on delayed payment',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Calculate gratuity liability for all employees with 5+ years service',
       'Formula: (15 x last drawn wages x years of service) / 26',
@@ -267,7 +270,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 53(2)(b)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Upon completion of 1 year service by fixed-term employee',
-    penalty: 'Non-payment treated as gratuity denial; penalties under Gratuity Act',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Fixed-term employees are eligible after 1 year (vs 5 years for regular)',
       'Calculate pro-rata gratuity: 15 days wages per year of service',
@@ -286,7 +289,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 60-67; Maternity Benefit Act 1961',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous compliance; payments due on regular pay dates',
-    penalty: 'Rs. 50,000 - Rs. 5,00,000 fine; 3 months to 1 year imprisonment',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Update maternity policy to reflect new entitlements',
       '26 weeks paid leave for first two children',
@@ -308,7 +311,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 114',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'The Code on Social Security has applied since 21 November 2025; follow the scheme notifications for contribution dates',
-    penalty: 'Rs. 1,00,000 - Rs. 5,00,000 fine for non-registration',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Identify all gig workers and platform workers engaged',
       'Gig worker: Works outside traditional employer-employee relationship',
@@ -330,7 +333,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 67',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Within 6 months of reaching 50 employees',
-    penalty: 'Rs. 50,000 - Rs. 2,00,000 fine',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Assess number of children requiring creche (age 0-6 years)',
       'Option 1: Establish on-site creche within 500 meters',

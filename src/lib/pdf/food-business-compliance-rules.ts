@@ -4,6 +4,7 @@
  */
 
 import type { ComplianceRule } from '@/types/compliance';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export type FoodComplianceRule = ComplianceRule;
 
@@ -38,7 +39,7 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     governmentRef: 'Food Safety and Standards Act, 2006, Section 31',
     officialLink: 'https://foscos.fssai.gov.in',
     deadline: 'Before starting operations',
-    penalty: 'Up to Rs.5-10 lakh fine and/or imprisonment up to 6 months',
+    penalty: FSSAI_NO_LICENCE_PENALTY,
     actionIfNonCompliant: [
       'Apply immediately via FoSCoS portal (foscos.fssai.gov.in)',
       'Choose license type based on turnover: Basic (<Rs.12L), State (Rs.12L-20Cr), Central (>Rs.20Cr)',
@@ -316,7 +317,7 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     governmentRef: 'EPF & MP Act 1952, Section 1(3)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: 'Within 1 month of crossing 20 employees threshold',
-    penalty: 'Up to Rs.25,000 fine and 1 year imprisonment for non-registration',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on EPFO Unified Portal',
       'Obtain Establishment Code Number',
@@ -329,12 +330,13 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     questionId: 'epf_contributions_timely',
     category: 'Labor_Compliance',
     requirement: 'Monthly PF Contribution Deposit',
-    governmentRef: 'EPF Scheme 1952 - Para 38',
+    governmentRef: 'EPF Scheme 1952 - Para 38; EPF Scheme 2026 - Para 23 (damages)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: '15th of following month',
-    penalty: '12% p.a. interest + damages up to 100% of arrears',
+    penalty: PF_LATE_PENALTY,
     actionIfNonCompliant: [
       'Calculate arrears with 12% interest',
+      PF_OLD_DUES_STEP,
       'File ECR on Unified Portal',
       'Pay via online challan',
       'Set up auto-reminders for 10th of each month',
@@ -352,7 +354,7 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     governmentRef: 'ESI Act 1948, Section 2A',
     officialLink: 'https://www.esic.gov.in',
     deadline: 'Within 15 days of becoming applicable (10+ employees)',
-    penalty: 'Twice the contribution amount + interest at 12% p.a.',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on ESIC Portal (esic.gov.in/employerlogin)',
       'Obtain 17-digit Employer Code',
@@ -365,12 +367,13 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     questionId: 'esi_contributions_timely',
     category: 'Labor_Compliance',
     requirement: 'Monthly ESI Contribution Deposit',
-    governmentRef: 'ESI Act 1948, Section 39(5)',
+    governmentRef: 'ESI Act 1948, Section 39(5); ESI (General) Regulations 2026, Reg. 19, 21, 22',
     officialLink: 'https://www.esic.gov.in/contribution',
     deadline: '15th of following month',
-    penalty: 'Interest at 12% p.a. + damages up to 25%',
+    penalty: ESI_LATE_PENALTY,
     actionIfNonCompliant: [
       'Calculate arrears: Employee (0.75%) + Employer (3.25%) = 4%',
+      ESI_OLD_DUES_STEP,
       'Log into ESIC Portal and generate challan',
       'Pay via online banking',
       'Update monthly contribution details',
@@ -388,7 +391,7 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     governmentRef: 'Payment of Gratuity Act 1972, Section 4',
     officialLink: 'https://labour.gov.in',
     deadline: 'Continuous tracking; payment within 30 days of becoming due',
-    penalty: 'Interest at 10% p.a. + up to 6 months imprisonment',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Calculate liability: (15 x Last salary x Years) / 26',
       'Create gratuity register for employees with 4+ years',
@@ -837,10 +840,10 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     questionId: 'esi_returns_filed',
     category: 'Labor_Compliance',
     requirement: 'ESI Contributions and Returns Filed on Time',
-    governmentRef: 'ESI (General) Regulations 1950, Regulations 26 and 31; Code on Social Security 2020',
+    governmentRef: 'ESI (General) Regulations 2026, Regulations 19, 21 and 22; Code on Social Security 2020',
     officialLink: 'https://www.esic.gov.in',
     deadline: 'Contributions by the 15th of the following month',
-    penalty: 'Interest at 12% a year plus damages on delayed contributions',
+    penalty: ESI_LATE_PENALTY,
     actionIfNonCompliant: [
       'File monthly contributions online on the ESIC portal',
       'Clear any arrears with interest',

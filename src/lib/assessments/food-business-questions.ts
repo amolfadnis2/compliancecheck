@@ -477,7 +477,7 @@ const LABOR_QUESTIONS: Question[] = [
     category: 'LABOR',
     weight: 8,
     complianceAnswer: 'yes',
-    helpText: 'Late payment attracts interest (12%) and damages (up to 100%).',
+    helpText: 'Late payment attracts interest (12% a year) and damages (0.25% to 1% of the arrears a month).',
     applicabilityCode: 'LABOR',
   },
   {

@@ -13,6 +13,7 @@
 
 import type { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export type StateWiseComplianceRule = ComplianceRule;
 
@@ -28,7 +29,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'EPF & MP Act, 1952 - Section 1(3) | EPF Scheme Para 30',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: 'Within 1 month of crossing 20 employees threshold',
-    penalty: 'Up to Rs.25,000 fine and/or imprisonment up to 1 year. Continued default: additional Rs.100/day',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register immediately on EPFO Unified Portal (unifiedportal-emp.epfindia.gov.in)',
       'Obtain Establishment Code Number by submitting Form 5A',
@@ -43,13 +44,14 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     questionId: 'EPF_02',
     category: 'Provident Fund',
     requirement: 'Monthly ECR Filing by 15th',
-    governmentRef: 'EPF Scheme Para 38 | EPF (Amendment) Rules 2016',
+    governmentRef: 'EPF Scheme 1952 Para 38 | EPF Scheme 2026 Para 23 (damages) | EPF (Amendment) Rules 2016',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: '15th of each month for previous month contribution',
-    penalty: '1% damage per month on delayed payment + 12% p.a. simple interest. Prosecution for willful default.',
+    penalty: PF_LATE_PENALTY,
     actionIfNonCompliant: [
       'Generate ECR immediately on EPFO Unified Portal',
       'Calculate arrears: Employee 12% + Employer 12% + Admin 0.5% on Basic + DA',
+      PF_OLD_DUES_STEP,
       'Pay using EPFO-approved bank challan (SBI, HDFC, ICICI, PNB)',
       'Update employee UAN details if pending',
       'Set calendar reminders for 10th of each month for ECR preparation',
@@ -65,7 +67,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'EPF Scheme Para 29-31 | EPS Para 32 | EDLI Para 21',
     officialLink: 'https://epfindia.gov.in/site_docs/PDFs/Circulars/Y2021-2022/FD_Wage_Ceiling_EDLI_01032021.pdf',
     deadline: 'Continuous compliance with each salary disbursement',
-    penalty: 'Short contribution treated as arrears with 12% interest + damages up to 100% of arrears',
+    penalty: `A short contribution is treated as arrears. ${PF_LATE_PENALTY}`,
     actionIfNonCompliant: [
       'Audit current contribution calculation methodology',
       'Verify wage components: Basic + DA must form PF contribution base',
@@ -85,10 +87,10 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     questionId: 'ESI_01',
     category: 'Employees State Insurance',
     requirement: 'ESIC Registration',
-    governmentRef: 'ESI Act, 1948 - Section 2A | ESI (General) Regulations 1950',
+    governmentRef: 'ESI Act, 1948 - Section 2A | ESI (General) Regulations 2026',
     officialLink: 'https://www.esic.gov.in/employer-registration',
     deadline: 'Within 15 days of applicability (10+ employees with wages up to Rs.21,000)',
-    penalty: 'Penalty up to 12% p.a. interest + 5-25% damages on contribution amount',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register online at esic.gov.in using Shram Suvidha Portal credentials',
       'Obtain 17-digit ESIC Code for your establishment',
@@ -104,12 +106,13 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     questionId: 'ESI_02',
     category: 'Employees State Insurance',
     requirement: 'Monthly ESI Contribution by 15th',
-    governmentRef: 'ESI Act, 1948 - Section 39(5) | ESI Rules - Rule 31',
+    governmentRef: 'ESI Act, 1948 - Section 39(5) | ESI (General) Regulations 2026 - Reg. 19, 21, 22',
     officialLink: 'https://www.esic.gov.in/contribution',
     deadline: '15th of following month',
-    penalty: 'Simple interest at 12% p.a. on delayed payment + damages up to 25% of contribution',
+    penalty: ESI_LATE_PENALTY,
     actionIfNonCompliant: [
       'Calculate contribution arrears: Employee share 0.75% + Employer share 3.25% = 4% of gross wages',
+      ESI_OLD_DUES_STEP,
       'Log into ESIC Portal and generate challan',
       'Pay via online banking only (cash/cheque not accepted)',
       'Update monthly contribution details on portal',
@@ -149,7 +152,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'Payment of Gratuity Act, 1972 - Section 4A | Income Tax Act Section 36(1)(v)',
     officialLink: 'https://licindia.in/Products/Group-Insurance/Group-Gratuity',
     deadline: 'Provision must be maintained from date of applicability (10+ employees)',
-    penalty: 'Non-payment of gratuity: imprisonment 6 months to 2 years + fine up to Rs.20,000',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Option 1: LIC Group Gratuity Scheme - Most popular, tax-deductible contributions',
       'Option 2: Private insurer plans (ICICI Prudential, HDFC Life, SBI Life)',
@@ -489,7 +492,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'Code on Social Security, 2020 - Section 60 (replaced the Maternity Benefit Act, 1961 from 21 Nov 2025)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'In force (26 weeks since 1 April 2017; now Code on Social Security s.60)',
-    penalty: 'Imprisonment up to 6 months and/or fine up to Rs.50,000 (Code on Social Security s.133(i))',
+    penalty: 'Penalties under the Code on Social Security 2020 (s.133)',
     actionIfNonCompliant: [
       'Update maternity leave policy to provide 26 weeks for first two children',
       '12 weeks for third child onwards',
@@ -784,7 +787,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'Food Safety and Standards Act, 2006 - Section 31 | FSS (Licensing) Regulations 2011',
     officialLink: 'https://foscos.fssai.gov.in',
     deadline: 'Before commencing food business operations',
-    penalty: 'Up to Rs.10 Lakh fine + imprisonment up to 6 months; business closure',
+    penalty: FSSAI_NO_LICENCE_PENALTY,
     actionIfNonCompliant: [
       'Determine license type based on annual turnover:',
       'Basic Registration: Turnover up to Rs.12 Lakh (free registration)',
