@@ -1063,7 +1063,7 @@ export default function POSHAssessmentPage() {
     }
   }
 
-  // Email PDF report - Uses comprehensive PDF generator
+  // Email PDF report - the server renders the saved report
   const handleEmailReport = async () => {
     if (!results || !companyDetails) return
     
@@ -1072,47 +1072,6 @@ export default function POSHAssessmentPage() {
     setError(null)
     
     try {
-      // Map results to PDF generator format
-      const poshResult = {
-        overallScore: results.overallScore,
-        riskLevel: RISK_LEVEL_INFO[results.riskLevel]?.label || results.riskLevel,
-        penaltyExposure: RISK_LEVEL_INFO[results.riskLevel]?.penaltyExposure || 'Unknown',
-        categoryScores: results.categoryScores.map(cat => ({
-          category: cat.categoryName,
-          score: cat.percentage,
-          status: cat.status,
-          questionCount: cat.questionCount,
-          compliantCount: cat.compliantCount,
-        })),
-        actionItems: results.actionItems,
-        compliantItems: results.compliantItems,
-      }
-
-      const userDetails = {
-        fullName: companyDetails.fullName,
-        email: companyDetails.email,
-        phone: companyDetails.phone,
-        companyName: companyDetails.companyName,
-        state: POSH_STATE_LABELS[applicabilityResponses['POSH_APP_006']] || applicabilityResponses['POSH_APP_006'] || 'India',
-        employeeCount: POSH_EMPLOYEE_COUNT_LABELS[applicabilityResponses['POSH_APP_001']] || applicabilityResponses['POSH_APP_001'] || 'Not specified',
-        industry: POSH_INDUSTRY_LABELS[applicabilityResponses['POSH_APP_008']] || applicabilityResponses['POSH_APP_008'] || 'Not specified',
-      }
-
-      const pdfBlob = generateUnifiedReportBlob(
-        await withReportLogo(adaptPOSHResult(poshResult, userDetails, poshAssessmentId ?? undefined, getPreparedBy(partnerContact())))
-      )
-      
-      // Convert blob to base64
-      const reader = new FileReader()
-      const pdfBase64 = await new Promise<string>((resolve, reject) => {
-        reader.onloadend = () => {
-          const base64 = (reader.result as string).split(',')[1]
-          resolve(base64)
-        }
-        reader.onerror = reject
-        reader.readAsDataURL(pdfBlob)
-      })
-
       // Send email via API
       const response = await fetch('/api/email/send-report', {
         method: 'POST',
@@ -1120,11 +1079,6 @@ export default function POSHAssessmentPage() {
         body: JSON.stringify({
           email: companyDetails.email,
           assessmentId: poshAssessmentId ?? undefined,
-          // Saved + paid: let the server render the attachment so it matches
-          // the download (lib/report/paid-report); local fallback sends ours.
-          pdfBase64: poshAssessmentId && isPaymentLive(ASSESSMENT_TYPES.POSH) ? undefined : pdfBase64,
-          companyName: companyDetails.companyName,
-          score: results.overallScore,
           assessmentType: 'posh',
         }),
       })

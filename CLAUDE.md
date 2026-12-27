@@ -334,6 +334,8 @@ All assessments use `generateUnifiedReportBlob` from `src/lib/pdf/unified-report
 - `<PaymentGate>` asks for email (required) and a WhatsApp number (optional, stored normalised as `91XXXXXXXXXX` in `assessment_entitlements.phone`), both prefilled from the contact step (`defaultEmail` / `defaultPhone`; `/results/[id]` reads them from the row with `checkoutPrefillFromRow`, `@/lib/payment/checkout-prefill`). It shows `<ConsentFields>` only when there is no `defaultEmail` (rows saved before the contact step existed) or the buyer changes the email to a different address; `/create-order` and `/redeem-waiver` then record that consent.
 - Delivery: email via `/api/email/send-report` (server-rendered PDF + share link); WhatsApp via `wa.me` with a signed link from `/api/report/share-link` → `/api/report/share/<token>` (30 days, entitlement re-checked on each open). No WhatsApp Business API.
 - When payment is live, POSH and Auto Dealer show `<AssessmentSummary>` → `<PaymentGate>` with no OTP step, like the `/results/[id]` types.
+- Settle a Razorpay payment only through `findOrderEntitlement` + `settleOrder` (`@/lib/payment/settle-order`): the entitlement row holds just the latest order id, and only the call that flips the row to `paid` may capture `payment_succeeded`.
+- `/api/email/send-report` sends only the server-rendered report of a saved assessment. Never let it take a file, company name or score from the request.
 - Funnel events (`paywall_viewed`, `checkout_started`, `payment_succeeded`, `payment_failed`, `checkout_abandoned`, `promo_redeemed`, `paid_report_viewed`) go through `analytics.*`; revenue events are also captured server-side via `@/lib/analytics/server`.
 
 ### Database Persistence
@@ -379,6 +381,7 @@ Historical list (confirmed gone):
 - `src/lib/pdf/labour-code-compliance-rules.ts` (zero importers; the live Labour Code rules are `src/lib/assessments/labour-code-rules.ts`, whose keys had drifted from the question ids — the 6 missing rules were ported from this file before it was deleted 2026-11-22)
 - `src/components/assessment/company-details-form.tsx` (zero importers once all 7 assessments moved contact details to `<ContactDetailsStep>` after the questions — deleted 2026-12-07)
 - `src/app/calculators/compliance-penalty-calculator/components/{HeroNumber,TopRisksList,ExposureBreakdown}.tsx` (showed the invented "typical risk" figures; replaced by `PenaltyList` + `NextAssessment` — deleted 2026-12-26)
+- `src/app/api/auth/otp/{request,verify}/route.ts` (zero callers since Auto Dealer dropped its email-code check; only `/contact` may write `user_email` — deleted 2026-12-27)
 
 ---
 

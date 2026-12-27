@@ -500,8 +500,6 @@ export default function ResultsPage() {
         body: JSON.stringify({
           email: data.email,
           assessmentId,
-          companyName: data.companyName,
-          score: data.overallScore.score,
           assessmentType: ASSESSMENT_TYPES.AUTO_DEALER,
         }),
       })

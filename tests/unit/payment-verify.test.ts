@@ -7,23 +7,29 @@ const mock = vi.hoisted(() => {
   const state = {
     row: null as null | { assessment_id: string; assessment_type: string; status: string },
     lastUpdate: null as null | Record<string, unknown>,
-    updateFilter: null as null | { column: string; value: string },
+    updateFilter: {} as Record<string, string>,
   }
   const client = {
-    from: () => ({
-      select: () => ({
-        eq: () => ({
-          maybeSingle: async () => ({ data: state.row, error: null }),
-        }),
-      }),
-      update: (values: Record<string, unknown>) => ({
-        eq: async (column: string, value: string) => {
-          state.lastUpdate = values
-          state.updateFilter = { column, value }
-          return { error: null }
+    from: (table: string) => {
+      let updating = false
+      const chain = {
+        select: () => chain,
+        neq: () => chain,
+        eq: (column: string, value: string) => {
+          if (updating) state.updateFilter[column] = value
+          return chain
         },
-      }),
-    }),
+        update: (values: Record<string, unknown>) => {
+          updating = table === 'assessment_entitlements'
+          if (updating) state.lastUpdate = values
+          return chain
+        },
+        maybeSingle: async () => ({ data: state.row, error: null }),
+        then: (resolve: (v: unknown) => void) => resolve({ data: [state.row], error: null }),
+      }
+      return chain
+    },
+    rpc: async () => ({ data: null, error: null }),
   }
   return { state, client }
 })
@@ -70,7 +76,7 @@ describe('POST /api/payment/verify — order↔assessment binding', () => {
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role'
     mock.state.row = null
     mock.state.lastUpdate = null
-    mock.state.updateFilter = null
+    mock.state.updateFilter = {}
   })
 
   it('rejects a tampered signature', async () => {
@@ -100,12 +106,12 @@ describe('POST /api/payment/verify — order↔assessment binding', () => {
     expect(mock.state.lastUpdate).toBeNull()
   })
 
-  it('marks the matching entitlement paid, keyed by order id', async () => {
+  it('marks only the matching entitlement paid', async () => {
     mock.state.row = { assessment_id: 'assessment-a', assessment_type: 'statutory_health', status: 'initiated' }
     const res = await post(signedPayload())
     expect(res.status).toBe(200)
     expect((await res.json()).success).toBe(true)
     expect(mock.state.lastUpdate).toMatchObject({ status: 'paid', razorpay_payment_id: 'pay_456' })
-    expect(mock.state.updateFilter).toEqual({ column: 'razorpay_order_id', value: 'order_123' })
+    expect(mock.state.updateFilter).toEqual({ assessment_id: 'assessment-a', assessment_type: 'statutory_health' })
   })
 })
