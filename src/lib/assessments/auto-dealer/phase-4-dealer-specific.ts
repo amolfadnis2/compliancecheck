@@ -25,7 +25,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 10,
     complianceArea: 'trade_certificate',
-    source: 'Research §4.1, CMVR Rule 33-43A; MV Act §177 (as amended from 15 Aug 2026) and §192',
+    source: 'Central Motor Vehicles Rules 1989, Rules 33 to 43A; MV Act 1988, Sections 177 (as amended from 15 Aug 2026) and 192',
     gapTemplate: {
       finding: 'Trade Certificate (Form 17) may be absent, expired, or not covering all vehicle classes.',
       recommendation: 'Apply for / renew Trade Certificate via VAHAN portal (registering authority). Obtain separate certificate for each vehicle class. Renew >=30 days before expiry.',
@@ -43,7 +43,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'trade_certificate',
-    source: 'Research §4.1, CMVR GSR 703(E) 14 Sep 2022',
+    source: 'Central Motor Vehicles Rules 1989, as amended by G.S.R. 703(E) of 14 Sep 2022',
     gapTemplate: {
       finding: 'Form 16A not displayed or not uploaded on VAHAN.',
       recommendation: 'Obtain current Form 16A from OEM; display at showroom reception; upload on VAHAN. Update when OEM renews the authorisation letter.',
@@ -61,7 +61,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'trade_certificate',
-    source: 'Research §4.1, CMVR Form 19A; VAHAN integration',
+    source: 'Central Motor Vehicles Rules 1989, Form 19A',
     gapTemplate: {
       finding: 'Form 19A digital inventory not maintained or not matching physical stock.',
       recommendation: 'Log into VAHAN and reconcile Form 19A; update in real-time when vehicles arrive or leave; reconcile physical stock with VAHAN records weekly.',
@@ -79,7 +79,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'trade_certificate',
-    source: 'Research §4.1, CMVR Rule 42; MV Act §177 (as amended from 15 Aug 2026) and §192',
+    source: 'Central Motor Vehicles Rules 1989, Rule 42; MV Act 1988, Sections 177 (as amended from 15 Aug 2026) and 192',
     gapTemplate: {
       finding: 'Trade plates used by customers or third parties — serious CMVR violation.',
       recommendation: 'Issue strict written policy prohibiting customer / third-party use of trade plates. Accompany all test drives. Maintain test-drive log with employee name and licence number.',
@@ -97,7 +97,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'trade_certificate',
-    source: 'Research §4.1, CMVR Forms 20-23; MV Act §192B',
+    source: 'Central Motor Vehicles Rules 1989, Forms 20 to 23; MV Act 1988, Sections 41 and 192B',
     gapTemplate: {
       finding: 'Vehicle sale forms (20-23) not consistently issued or uploaded to VAHAN.',
       recommendation: 'Set up DMS to auto-generate all CMVR forms at billing; train sales team; verify VAHAN upload for each transaction; maintain physical file for 3 years.',
@@ -119,7 +119,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'hsrp',
-    source: 'Research §4.1 / §6 (HSRP retro-fit), MV Act §41; Supreme Court order',
+    source: 'Central Motor Vehicles Rules 1989 (registration plates); MV Act 1988, Section 41',
     gapTemplate: {
       finding: 'HSRP not affixed at delivery or extra charge levied — MV Act and Consumer Protection violation.',
       recommendation: 'Ensure HSRP is affixed before vehicle leaves premises; include HSRP cost in on-road price; do not charge separately; train delivery team.',
@@ -137,7 +137,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 5,
     complianceArea: 'hsrp',
-    source: 'Research §6 (HSRP retro-fit), MV Act §41',
+    source: 'Central Motor Vehicles Rules 1989 (registration plates); MV Act 1988, Section 41',
     gapTemplate: {
       finding: 'No process for guiding customers on HSRP retro-fitment where state mandates apply.',
       recommendation: 'Communicate HSRP retro-fitment requirement to relevant customer base via SMS/email; set up retro-fitment service at dealership via VAHAN-authorised supplier.',
@@ -159,7 +159,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'bncap_bis',
-    source: 'Research §4.1 / §6 (BNCAP), bncap.in',
+    source: 'Good practice (Bharat NCAP is a voluntary rating programme)',
     gapTemplate: {
       finding: 'Bharat NCAP star rating not disclosed in marketing for rated vehicles.',
       recommendation: 'Check bncap.in for ratings of vehicles you sell; display star rating in showroom POS material and website; train sales staff to disclose rating to customers.',
@@ -179,7 +179,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'bncap_bis',
-    source: 'Research §4.1, BIS Act 2016 §17',
+    source: 'BIS Act 2016, Section 17',
     gapTemplate: {
       finding: 'BIS-mark verification not done at time of procurement for helmets/tyres/accessories.',
       recommendation: 'Check BIS licence number of all helmet/tyre suppliers on bis.gov.in; reject non-BIS stock; maintain supplier declarations; train procurement team.',
@@ -197,7 +197,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'bncap_bis',
-    source: 'Research §4.1, BIS Act 2016 §17',
+    source: 'BIS Act 2016, Section 17',
     gapTemplate: {
       finding: 'BIS-mark verification not done at time of procurement for tyres/seat belts/accessories.',
       recommendation: 'Check BIS licence number of all tyre/seat-belt suppliers on bis.gov.in; reject non-BIS stock; maintain supplier declarations; train procurement team.',
@@ -221,7 +221,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'misp',
-    source: 'Research §4.9, IRDAI MISP Guidelines 2017 (eff. 1 Nov 2017)',
+    source: 'IRDAI Guidelines on Motor Insurance Service Provider 2017',
     gapTemplate: {
       finding: 'MISP appointment letter not confirmed or multiple sponsors engaged — IRDAI non-compliance.',
       recommendation: 'Obtain Annexure 1 appointment letter from your single sponsor; terminate any other sponsor relationships; file UIN mapping on IIB.',
@@ -239,7 +239,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'misp',
-    source: 'Research §4.9, IRDAI MISP Guidelines 2017 §5',
+    source: 'IRDAI Guidelines on Motor Insurance Service Provider 2017',
     gapTemplate: {
       finding: 'MISP UIN not confirmed or not mapped to PAN on IIB.',
       recommendation: 'Log into IIB portal; verify UIN status; if absent, apply through sponsor for UIN allotment. Map UIN to correct PAN.',
@@ -257,7 +257,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'misp',
-    source: 'Research §4.9, IRDAI MISP Guidelines 2017 §6',
+    source: 'IRDAI Guidelines on Motor Insurance Service Provider 2017',
     gapTemplate: {
       finding: 'Designated Person POS certificate not current.',
       recommendation: 'Identify current DP; verify POS certificate validity; arrange re-examination if expired; update DP details with sponsor.',
@@ -275,7 +275,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'misp',
-    source: 'Research §4.9 / §B.22, IRDAI EoM Regulations 2024 (eff. 1 Apr 2024)',
+    source: 'IRDAI Expenses of Management Regulations 2024',
     gapTemplate: {
       finding: 'MISP distribution fee structure may reference withdrawn 22.5%/19.5% caps rather than sponsor\'s current EoM policy.',
       recommendation: 'Request copy of sponsor\'s Board-approved EoM policy; ensure MISP agreement references EoM Regulations 2024, not the withdrawn MISP-specific caps; review fee arrangements with sponsor.',
@@ -293,7 +293,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'misp',
-    source: 'Research §4.9, IRDAI MISP Guidelines 2017 §15',
+    source: 'IRDAI Guidelines on Motor Insurance Service Provider 2017',
     gapTemplate: {
       finding: 'Customer insurer choice not offered or insurance solicited for non-own-sale vehicles.',
       recommendation: 'Train sales staff: no insurer panel; present all available options; do not solicit for vehicles not sold here (except renewal); document customer\'s choice.',
@@ -315,7 +315,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'dsa',
-    source: 'Research §4.10, RBI Master Direction on Outsourcing 2023',
+    source: 'Current RBI directions on outsourcing (rbi.org.in)',
     gapTemplate: {
       finding: 'DSA agreement not current or sub-DSA arrangement without lender consent.',
       recommendation: 'Obtain current signed DSA agreements from each lender; no sub-DSA without written lender consent; maintain original agreements for 7 years.',
@@ -337,7 +337,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'consumer_protection',
-    source: 'Research §4.12, Consumer Protection Act 2019 §2(18)',
+    source: 'Consumer Protection Act 2019; Consumer Protection (E-Commerce) Rules 2020 (online sales)',
     gapTemplate: {
       finding: 'Grievance Officer not appointed or not displayed at outlets and website.',
       recommendation: 'Appoint Grievance Officer (senior manager); display name, email, phone at each outlet reception and on website footer; set up 30-day resolution SLA; log all complaints.',
@@ -355,7 +355,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'consumer_protection',
-    source: 'Research §4.12 / §6, righttorepairindia.gov.in',
+    source: 'Good practice (supports Consumer Protection Act 2019, Section 2(9), right to be informed)',
     gapTemplate: {
       finding: 'Spare-parts price list not available or Right to Repair obligations not met.',
       recommendation: 'Print / display current spare-parts price list at service reception; link to OEM repair manuals on website; do not refuse service to vehicles repaired outside under warranty voiding pretext.',
@@ -373,7 +373,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'consumer_protection',
-    source: 'Research §4.12, Consumer Protection Act 2019 §2(34)',
+    source: 'MV Act 1988, Section 110A (recall); Consumer Protection Act 2019, Section 2(34) (product liability)',
     gapTemplate: {
       finding: 'OEM recall execution process not documented.',
       recommendation: 'Set up OEM recall notification alerts (OEM portal, VAHAN recall bulletin); maintain customer contact database; communicate recall via SMS/email within 48 hrs of notification; log completion.',
@@ -391,7 +391,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'consumer_protection',
-    source: 'Research §4.12, Legal Metrology Act 2009 §18 and §36(1) (as amended from 1 May 2026)',
+    source: 'Legal Metrology Act 2009, Sections 18 and 36(1) (as amended from 1 May 2026)',
     gapTemplate: {
       finding: 'Overcharging above MRP on accessories/oils or MRP not displayed.',
       recommendation: 'Audit all shelf prices vs. MRP; strictly enforce no overcharging policy; train sales/service staff; display "We charge only MRP" notice at service counter.',
@@ -409,7 +409,7 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 5,
     complianceArea: 'consumer_protection',
-    source: 'Research §4.12, CCPA Guidelines 2022, ASCI Code',
+    source: 'Consumer Protection Act 2019, Section 21; CCPA Guidelines on Misleading Advertisements 2022',
     gapTemplate: {
       finding: 'Marketing claims may be misleading — CCPA and ASCI risk.',
       recommendation: 'Review all digital and print ads against ASCI code; add disclaimers to mileage/EMI claims; stop using "guaranteed" for figures that depend on usage; appoint compliance reviewer for marketing.',

@@ -29,7 +29,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   wages_1: {
     questionId: 'wages_1',
     requirement: 'Pay minimum wages as per Central/State notification',
-    governmentRef: 'Code on Wages 2019, Section 9',
+    governmentRef: 'Code on Wages 2019, Section 5 and 6',
     officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Every wage period - monthly wages are due by the 7th of the next month',
     penalty: WAGES_UNDERPAID_PENALTY,
@@ -180,7 +180,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_1: {
     questionId: 'ss_1',
     requirement: 'Register with EPFO and remit contributions by 15th of following month',
-    governmentRef: 'Code on Social Security 2020, Section 6; EPF Act 1952',
+    governmentRef: 'Code on Social Security 2020, Section 3 and First Schedule; EPF Scheme 2026, Para 20',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: 'Registration within 1 month of reaching 20 employees; contributions by 15th monthly',
     penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
@@ -202,7 +202,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_2: {
     questionId: 'ss_2',
     requirement: 'Remit EPF contributions by the 15th of the following month',
-    governmentRef: 'Code on Social Security 2020, Section 16; EPF Scheme 2026 Para 23 (damages)',
+    governmentRef: 'Code on Social Security 2020, Section 16; EPF Scheme 2026, Para 20 and Para 23 (damages)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: '15th of month following wage month',
     penalty: PF_LATE_PENALTY,
@@ -245,7 +245,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_4: {
     questionId: 'ss_4',
     requirement: 'Maintain gratuity provision/insurance for eligible employees',
-    governmentRef: 'Code on Social Security 2020, Section 53; Payment of Gratuity Act 1972',
+    governmentRef: 'Code on Social Security 2020, Section 53 and Section 57 (insurance, from the date notified)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Provision from 10+ employees; payment within 30 days of becoming due',
     penalty: GRATUITY_UNPAID_PENALTY,
@@ -267,7 +267,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_5: {
     questionId: 'ss_5',
     requirement: 'Pay pro-rata gratuity to fixed-term employees after 1 year',
-    governmentRef: 'Code on Social Security 2020, Section 53(2)(b)',
+    governmentRef: 'Code on Social Security 2020, Section 53(1)(d) and 53(2)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Upon completion of 1 year service by fixed-term employee',
     penalty: GRATUITY_UNPAID_PENALTY,
@@ -286,7 +286,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_6: {
     questionId: 'ss_6',
     requirement: 'Provide maternity benefits as per statutory entitlements',
-    governmentRef: 'Code on Social Security 2020, Section 60-67; Maternity Benefit Act 1961',
+    governmentRef: 'Code on Social Security 2020, Section 60-67',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous compliance; payments due on regular pay dates',
     penalty: MATERNITY_PENALTY,
@@ -308,7 +308,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_7: {
     questionId: 'ss_7',
     requirement: 'Register gig/platform workers on social security portal',
-    governmentRef: 'Code on Social Security 2020, Section 114',
+    governmentRef: 'Code on Social Security 2020, Section 113 and 114',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'The Code on Social Security has applied since 21 November 2025; follow the scheme notifications for contribution dates',
     penalty: SOCIAL_SECURITY_BREACH_PENALTY,
@@ -505,7 +505,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   osh_8: {
     questionId: 'osh_8',
     requirement: 'Comply with inter-state migrant worker provisions',
-    governmentRef: 'OSH Code 2020, Sections 59-64',
+    governmentRef: 'OSH Code 2020, Section 59-62',
     officialLink: LABOUR_CODE_TEXT.OSH,
     deadline: 'Continuous compliance for establishments engaging migrants',
     penalty: OSH_BREACH_PENALTY,
@@ -638,7 +638,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ir_6: {
     questionId: 'ir_6',
     requirement: 'Ensure equal treatment for fixed-term employees',
-    governmentRef: 'Industrial Relations Code 2020, Section 2(p)',
+    governmentRef: 'Industrial Relations Code 2020, Section 2(o)',
     officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Continuous compliance',
     penalty: `${IR_OTHER_BREACH_PENALTY}; employee claims for differential treatment`,

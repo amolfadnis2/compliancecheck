@@ -22,8 +22,14 @@ const mock = vi.hoisted(() => {
       },
     }),
   }
-  return { state, client, recordAssessmentConsent: vi.fn(async () => {}) }
+  return { state, client, recordAssessmentConsent: vi.fn(async () => {}), send: vi.fn(async () => ({ data: { id: 'msg-1' }, error: null })) }
 })
+
+vi.mock('resend', () => ({
+  Resend: class {
+    emails = { send: mock.send }
+  },
+}))
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => mock.client,
@@ -138,5 +144,29 @@ describe('POST /api/assessment/posh-submit — consent', () => {
     expect(ok.status).toBe(200)
     expect((await ok.json()).assessmentId).toMatch(/^local_/)
     expect(mock.recordAssessmentConsent).not.toHaveBeenCalled()
+  })
+})
+
+describe('POST /api/assessment/posh-submit: confirmation email', () => {
+  it('never turns submitted text into markup or a subject line', async () => {
+    const link = '<a href="https://example.net">Pay now</a>'
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://localhost'
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role'
+    process.env.RESEND_API_KEY = 're_test'
+    try {
+      const res = await post({
+        ...BODY,
+        consent: CONSENT,
+        companyDetails: { ...COMPANY_DETAILS, fullName: link, companyName: link },
+        results: { ...RESULTS, overallScore: link, riskLevel: link, actionItems: { length: link } },
+      })
+      expect(res.status).toBe(200)
+      const { html, subject } = (mock.send.mock.calls[0] as unknown as [{ html: string; subject: string }])[0]
+      expect(html).not.toContain('<a href="https://example.net"')
+      expect(html).toContain('Dear &lt;a href=')
+      expect(subject).not.toContain('Pay now')
+    } finally {
+      delete process.env.RESEND_API_KEY
+    }
   })
 })

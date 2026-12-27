@@ -25,7 +25,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 10,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §2(m), §6',
+    source: 'OSH Code 2020, Sections 2(1)(w) and 79',
     gapTemplate: {
       finding: 'Factory licence not confirmed — unlicensed factory operation is a criminal offence.',
       recommendation: 'Apply for Form 4 licence through state factory inspector portal immediately. Disclose correct worker count and power. Do not increase capacity before obtaining amended licence.',
@@ -43,7 +43,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §62, §73',
+    source: 'OSH Code 2020, Section 33',
     gapTemplate: {
       finding: 'Worker registers (Form 11) not maintained.',
       recommendation: 'Set up Form 11 register (paper or digital) for all workers; update attendance, OT, and wages monthly.',
@@ -61,7 +61,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §28-29',
+    source: 'OSH Code 2020, Section 18 and Second Schedule (hoists and lifting machines)',
     gapTemplate: {
       finding: 'Vehicle lifts / hoists not certified by Competent Person in last 12 months.',
       recommendation: 'Engage a PESO / Factory-approved Competent Person for annual inspection; obtain Form 8 certificate; do not operate uncertified lifts.',
@@ -79,7 +79,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §31',
+    source: 'OSH Code 2020, Section 18 and Second Schedule (pressure plant)',
     gapTemplate: {
       finding: 'Pressure vessels (air compressors) not hydraulic-tested annually.',
       recommendation: 'Schedule annual hydraulic test with PESO-approved Competent Person; maintain Form 9 certificates; display maximum allowable pressure placard.',
@@ -97,7 +97,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'spcb',
-    source: 'Research §4.3, Air (Prevention & Control of Pollution) Act 1981',
+    source: 'Air (Prevention and Control of Pollution) Act 1981',
     gapTemplate: {
       finding: 'Paint-booth pollution control equipment not verified as operational and logged.',
       recommendation: 'Inspect scrubber / mist eliminator monthly; log maintenance dates; replace filter media as per manufacturer schedule; include in CTO compliance report.',
@@ -115,7 +115,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §14, OSH Code 2020 §22',
+    source: 'OSH Code 2020, Sections 6 and 18',
     gapTemplate: {
       finding: 'PPE issuance register not maintained or usage not enforced.',
       recommendation: 'Maintain PPE issuance register (worker-wise, date-wise, item-wise); conduct monthly PPE inspection; issue non-usage memo; replace damaged PPE immediately.',
@@ -133,7 +133,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'hazardous_waste',
-    source: 'Research §4.3, Factories Act 1948 Sch. IV',
+    source: 'OSH Code 2020, Sections 6 and 18',
     gapTemplate: {
       finding: 'MSDS not displayed or secondary containment absent at chemical storage.',
       recommendation: 'Obtain SDS from chemical suppliers; laminate and display at each chemical storage point; construct concrete bunds around oil/solvent storage; install drip trays under dispensing points.',
@@ -151,7 +151,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §36A',
+    source: 'OSH Code 2020, Sections 6 and 18',
     gapTemplate: {
       finding: 'Hot-work permit or LOTO procedure not documented.',
       recommendation: 'Implement written hot-work permit form (approval, fire-watch, area check, post-work inspection); display LOTO procedure at electrical panels; train all technicians.',
@@ -169,7 +169,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §45',
+    source: 'OSH Code 2020, Section 24(1)(vii)',
     gapTemplate: {
       finding: 'First-aid trained staff or equipped first-aid box not present.',
       recommendation: 'Train at least 1 person per 150 workers in first aid; equip first-aid box per state rules; check and restock monthly; display first-aider name and location.',
@@ -187,7 +187,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, Factories Act 1948 §88-92',
+    source: 'OSH Code 2020, Section 33(d)',
     gapTemplate: {
       finding: 'Factories returns not filed within due dates.',
       recommendation: 'File Form 22 by 31 Jan; Form 21 by 15 Jul and 15 Jan; set calendar reminders. Report notifiable accidents on Form 18 within 4 hours.',
@@ -209,7 +209,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'spcb',
-    source: 'Research §4.6, Water Act 1974 §25, Air Act 1981 §21',
+    source: 'Water Act 1974, Section 25; Air Act 1981, Section 21',
     gapTemplate: {
       finding: 'CTE not confirmed prior to workshop construction — SPCB non-compliance.',
       recommendation: 'Obtain CTE retrospectively (many SPCBs have one-time compounding scheme); ensure all future expansions have prior CTE. Apply through state SPCB portal.',
@@ -227,7 +227,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 10,
     complianceArea: 'spcb',
-    source: 'Research §4.6, Water Act 1974 §26, Air Act 1981 §21',
+    source: 'Water Act 1974, Section 25; Air Act 1981, Section 21',
     gapTemplate: {
       finding: 'CTO not confirmed or expired — operating without CTO is the highest EHS risk.',
       recommendation: 'Apply for CTO renewal >=60 days before expiry; ensure both Water and Air Act consents are live; display CTO at workshop entrance.',
@@ -245,7 +245,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'hazardous_waste',
-    source: 'Research §4.6, HOWM Rules 2016 Rule 7',
+    source: 'Hazardous and Other Wastes (Management and Transboundary Movement) Rules 2016',
     gapTemplate: {
       finding: 'HW Authorisation absent, expired, or does not cover all workshop waste categories.',
       recommendation: 'Apply/renew HW Authorisation with SPCB; list all HW categories (Schedule I/II/III) generated; obtain before handling any HW. Engage a registered HW consultant if needed.',
@@ -263,7 +263,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'hazardous_waste',
-    source: 'Research §4.6, HOWM Rules 2016 Rule 7 & Rule 9',
+    source: 'Hazardous and Other Wastes (Management and Transboundary Movement) Rules 2016',
     gapTemplate: {
       finding: 'Form 3 inventory register not maintained or Form 10 manifests not completed for HW consignments.',
       recommendation: 'Create Form 3 HW register (date, category, quantity, storage, disposal); issue Form 10 manifest for each consignment; retain copy for 5 years; reconcile quarterly.',
@@ -283,7 +283,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'hazardous_waste',
-    source: 'Research §4.6, HOWM Rules 2016 Sch. II',
+    source: 'Hazardous and Other Wastes (Management and Transboundary Movement) Rules 2016',
     gapTemplate: {
       finding: 'HW storage area does not meet CPCB guidelines (bunding, labelling, ventilation).',
       recommendation: 'Construct concrete bunding; install ventilation; apply GHS hazard labels; lock storage; separate used oil from paint sludge. Photograph compliance for SPCB records.',
@@ -301,7 +301,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'spcb',
-    source: 'Research §4.6, Water Act 1974',
+    source: 'Water Act 1974',
     gapTemplate: {
       finding: 'Oil-water separator absent, non-operational, or maintenance records missing.',
       recommendation: 'Install/maintain oil-water separator to SPCB standard; keep cleaning and maintenance log; include inspection certificate in CTO compliance file.',
@@ -323,7 +323,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, Petroleum Rules 2002 Rule 139',
+    source: 'Petroleum Act 1934; Petroleum Rules 2002',
     gapTemplate: {
       finding: 'PESO licence not confirmed for diesel/petrol storage >2,500 L.',
       recommendation: 'Apply for PESO Form XIV/XV licence; ensure storage area complies with Petroleum Rules 2002 (separation, containment, earthing); display licence number.',
@@ -341,7 +341,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, State Fire Prevention Acts',
+    source: 'State Fire Services Acts',
     gapTemplate: {
       finding: 'Fire NOC absent, expired, or not reflecting current premises area/occupancy.',
       recommendation: 'Contact State Fire Services; submit revised fire safety plan if premises were modified; renew NOC before expiry; display NOC at premises.',
@@ -360,7 +360,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, National Building Code 2016, State Fire Prevention Rules',
+    source: 'State Fire Services Acts; National Building Code 2016, Part 4',
     gapTemplate: {
       finding: 'Fire extinguishers overdue for refilling, hose reels untested, or fire alarm panel not maintained.',
       recommendation: 'Schedule annual FE refilling; engage IS 2190-certified agency; test hose reels annually; run monthly fire alarm panel self-test; maintain fire-equipment register.',
@@ -379,7 +379,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, Gas Cylinder Rules 2016',
+    source: 'Gas Cylinders Rules 2016',
     gapTemplate: {
       finding: 'Oxy-acetylene cylinder storage non-compliant with Gas Cylinder Rules 2016.',
       recommendation: 'Separate O2 and fuel cylinders by >=3m or fire-resistant wall; chain vertical; fit flash-back arrestors; display "No Smoking" sign; train welders on safe handling.',
@@ -397,7 +397,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 9,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, PESO Petroleum Rules 2002 Sch. II',
+    source: 'Petroleum Rules 2002',
     gapTemplate: {
       finding: 'Paint-booth electrical fittings may not be ATEX-rated — explosion risk.',
       recommendation: 'Replace all standard fittings in paint-booth with ATEX/PESO-approved Ex-rated equipment. Fit LEL monitor with audible alarm. Inspect ventilation rate per manufacturer spec.',
@@ -415,7 +415,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 5,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, National Building Code 2016',
+    source: 'State Fire Services Acts; National Building Code 2016, Part 4',
     gapTemplate: {
       finding: 'Mock fire drill not conducted in the last 6 months.',
       recommendation: 'Schedule fire drill within 30 days; involve all staff including contract workers; record time to evacuate; identify and fix bottlenecks; send drill report to State Fire Service if required.',
@@ -434,7 +434,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, CEA Regulations 2023, BIS IS 17017',
+    source: 'CEA (Measures relating to Safety and Electric Supply) Regulations 2023; IS 17017',
     gapTemplate: {
       finding: 'EV charger installed without CEIG NOC or fire detection.',
       recommendation: 'Obtain CEIG NOC; verify charger carries BIS IS 17017 mark; install smoke detector and CO2 extinguisher at each charging bay; display emergency cut-off switch.',
@@ -452,7 +452,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'peso_fire',
-    source: 'Research §4.7, SMPV Rules 2016',
+    source: 'Static and Mobile Pressure Vessels (Unfired) Rules 2016',
     gapTemplate: {
       finding: 'CNG/LPG installation compliance with SMPV Rules 2016 unverified.',
       recommendation: 'Engage PESO-approved Competent Person for annual inspection; check earthing; display PESO licence; mark safety zone; no open flames within 3m.',
@@ -470,7 +470,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'spcb',
-    source: 'Research §4.6, Water Cess Act 1977',
+    source: 'Water Act 1974',
     gapTemplate: {
       finding: 'Water cess unpaid or NABL effluent monitoring not done quarterly.',
       recommendation: 'Register for water cess with SPCB; pay cess by due date; engage NABL lab for quarterly monitoring; include reports in CTO renewal file.',
@@ -488,7 +488,7 @@ export const PHASE3_WORKSHOP_EHS_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 4,
     complianceArea: 'factories_osh',
-    source: 'Research §4.3, OSH Code 2020 §24',
+    source: 'OSH Code 2020, Sections 23 and 24',
     gapTemplate: {
       finding: 'Workshop housekeeping, PPE station, or emergency information not in place.',
       recommendation: 'Set up 5S housekeeping system; place spill kit near chemical storage; display emergency numbers + assembly point; appoint Safety Officer if >250 workers.',

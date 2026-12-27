@@ -19,7 +19,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'battery_waste',
-    source: 'Research §4.6, Battery Waste Management Rules 2022, eprbattery.cpcb.gov.in',
+    source: 'Battery Waste Management Rules 2022',
     gapTemplate: {
       finding: 'Battery sales under own brand without CPCB EPR portal registration.',
       recommendation: 'Register on eprbattery.cpcb.gov.in as producer/importer; set annual collection targets; file quarterly EPR returns.',
@@ -37,7 +37,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'battery_waste',
-    source: 'Research §4.6, Battery Waste Management Rules 2022 Rule 6',
+    source: 'Battery Waste Management Rules 2022',
     gapTemplate: {
       finding: 'Used batteries not channelised to registered recyclers or EPR returns not filed.',
       recommendation: 'Identify CPCB-registered battery recyclers in your region; maintain collection register; file quarterly returns on CPCB EPR portal; keep Form 10 manifest for each consignment.',
@@ -59,7 +59,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'e_waste',
-    source: 'Research §4.6, E-Waste Management Rules 2022 Rule 16',
+    source: 'E-Waste (Management) Rules 2022',
     gapTemplate: {
       finding: 'Workshop e-waste not channelled to authorised dismantler.',
       recommendation: 'Identify CPCB-authorised e-waste dismantlers on cpcb.nic.in; establish annual e-waste channelisation agreement; maintain collection register; issue Waste Transfer Note.',
@@ -82,7 +82,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 8,
     complianceArea: 'elv',
-    source: 'Research §4.6 / §6, ELV Rules 2025 S.O. 98(E) 6 Jan 2025',
+    source: 'End-of-Life Vehicles Rules 2025 (S.O. 98(E), 6 Jan 2025)',
     gapTemplate: {
       finding: 'Demo/test fleet vehicles not confirmed as routed to registered RVSFs.',
       recommendation: 'Identify nearest CPCB-registered RVSF (parivahan.gov.in/RVSF list); route all ELV demo vehicles there; obtain Certificate of Destruction (COD); maintain COD register.',
@@ -100,7 +100,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'elv',
-    source: 'Research §4.6, ELV Rules 2025 §3 (Bulk Consumer definition)',
+    source: 'End-of-Life Vehicles Rules 2025 (S.O. 98(E), 6 Jan 2025)',
     gapTemplate: {
       finding: 'Fleet >100 vehicles but Bulk Consumer registration not confirmed.',
       recommendation: 'Register on CPCB ELV portal as Bulk Consumer; submit Form 1 annual declaration by 30 Apr; file quarterly reports; maintain Certificate of Destruction for each retired vehicle.',
@@ -118,7 +118,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'hazardous_waste',
-    source: 'Research §4.6, HOWM Rules 2016 Rule 9',
+    source: 'Hazardous and Other Wastes (Management and Transboundary Movement) Rules 2016',
     gapTemplate: {
       finding: 'Used oil not channelled to registered re-refiners or manifest not completed.',
       recommendation: 'Contract with a CPCB-listed used-oil re-refiner; complete Form 10 for every transfer; maintain consignment register; file Form 4 annual HW return by 30 Jun.',
@@ -136,7 +136,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 4,
     complianceArea: 'e_waste',
-    source: 'Research §4.6, Plastic Waste Management Rules 2016 (Amdt 2022)',
+    source: 'Plastic Waste Management Rules 2016, as amended',
     gapTemplate: {
       finding: 'Plastic packaging waste not managed under PWM Rules bulk-generator obligations.',
       recommendation: 'Estimate monthly plastic waste quantity; register with local ULB if >100 kg/day; channel plastic waste to registered recyclers; submit annual returns to ULB.',
@@ -154,7 +154,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'battery_waste',
-    source: 'Research §6, Battery Waste Management (Amendment) Rules 2025 (24 Feb 2025)',
+    source: 'Battery Waste Management Rules 2022, as amended on 24 Feb 2025',
     gapTemplate: {
       finding: 'EV battery end-of-life process not in compliance with 2025 Amendment Rules.',
       recommendation: 'Set up separate EV battery storage (non-flammable, ventilated); contract with CPCB-registered Li-ion battery recycler; file quarterly EPR returns; update HW authorisation to include Li-ion.',
@@ -173,7 +173,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'hazardous_waste',
-    source: 'Research §4.6, HOWM Rules 2016 Rule 7',
+    source: 'Hazardous and Other Wastes (Management and Transboundary Movement) Rules 2016',
     gapTemplate: {
       finding: 'HW Form 4 annual return not filed by 30 June or incomplete categories.',
       recommendation: 'Compile full HW inventory (all categories); file Form 4 by 30 Jun; include quantities generated, stored, transferred, and disposed. Late filing attracts EC.',
@@ -191,7 +191,7 @@ export const PHASE5_EPR_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'elv',
-    source: 'Research §6, ELV Rules 2025 S.O. 98(E), parivahan.gov.in ELV portal',
+    source: 'End-of-Life Vehicles Rules 2025 (S.O. 98(E), 6 Jan 2025)',
     gapTemplate: {
       finding: 'ELV producer status not assessed or Form 1 declaration not filed for FY 2025-26.',
       recommendation: 'Register on MoRTH / CPCB ELV portal as Producer; compute units sold in FY 2025-26; file Form 1 by 30 Apr 2026; set up annual reminder.',

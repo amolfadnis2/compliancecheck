@@ -131,3 +131,56 @@ describe('POST /api/assessment/state-wise-submit — consent', () => {
     expect((await ok.json()).assessmentId).toMatch(/^local_/)
   })
 })
+
+describe('POST /api/assessment/state-wise-submit: confirmation email', () => {
+  const LINK = '<a href="https://example.net">Pay now</a>'
+
+  it('never turns submitted text into markup or a subject line', async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://localhost'
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role'
+    process.env.RESEND_API_KEY = 're_test'
+    const fetchMock = vi.fn(async (_url: string, _init: { body: string }) => new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      const res = await post({
+        ...BASE,
+        consent: CONSENT,
+        userDetails: { ...USER_DETAILS, fullName: LINK, companyName: LINK },
+        scoreResult: { ...SCORE, overallScore: LINK, status: LINK, categoryScores: { [LINK]: { percentage: LINK } } },
+        applicabilitySummary: { applicableCount: LINK, criticalCount: LINK },
+      })
+      expect(res.status).toBe(200)
+      const call = fetchMock.mock.calls.find(([url]) => url === 'https://api.resend.com/emails')
+      const { html, subject } = JSON.parse(call![1].body)
+      expect(html).not.toContain('<a href="https://example.net"')
+      expect(html).toContain('Dear &lt;a href=')
+      expect(subject).not.toContain('Pay now')
+    } finally {
+      vi.unstubAllGlobals()
+      delete process.env.RESEND_API_KEY
+    }
+  })
+
+  it('shows the real score, status and category names', async () => {
+    process.env.RESEND_API_KEY = 're_test'
+    const fetchMock = vi.fn(async (_url: string, _init: { body: string }) => new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      await post({
+        ...BASE,
+        consent: CONSENT,
+        scoreResult: { ...SCORE, categoryScores: { 'Labour Law': { percentage: 40 } } },
+        applicabilitySummary: { applicableCount: 12, criticalCount: 3 },
+      })
+      const { html, subject } = JSON.parse(fetchMock.mock.calls[0][1].body)
+      expect(subject).toBe('Your State-Wise Compliance Report - 50% Needs Attention')
+      expect(html).toContain('Labour Law')
+      expect(html).toContain('40%')
+      expect(html).toContain('12 compliance requirements')
+      expect(html).toContain('3 critical areas')
+    } finally {
+      vi.unstubAllGlobals()
+      delete process.env.RESEND_API_KEY
+    }
+  })
+})

@@ -8,6 +8,7 @@ import { resolveContactAndOrg } from '@/lib/persistence/identity'
 import { submissionMeta } from '@/lib/persistence/acquisition'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { recordFromRow } from '@/lib/persistence/answers-findings'
+import { escapeHtml } from '@/lib/partner/email'
 import {
   consentRequiredResponse,
   parseConsentPayload,
@@ -147,11 +148,12 @@ export async function POST(request: NextRequest) {
     if (companyDetails.email) {
       try {
         await sendEmailNotification(companyDetails.email, {
-          companyName: companyDetails.companyName,
-          fullName: companyDetails.fullName,
-          score: results.overallScore,
-          riskLevel: results.riskLevel,
-          actionItemsCount: results.actionItems.length,
+          // From the request: never let it become markup or subject text.
+          companyName: escapeHtml(companyDetails.companyName),
+          fullName: escapeHtml(companyDetails.fullName),
+          score: Number(results.overallScore) || 0,
+          riskLevel: escapeHtml(results.riskLevel),
+          actionItemsCount: Number(results.actionItems.length) || 0,
           assessmentId,
         })
       } catch (emailError) {

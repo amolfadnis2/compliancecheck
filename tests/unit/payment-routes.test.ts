@@ -28,7 +28,10 @@ const mock = vi.hoisted(() => {
     })
     c.maybeSingle = async () => ({ data: state.rows[table] ?? null, error: null })
     c.single = c.maybeSingle
-    c.then = (resolve: (v: unknown) => void) => resolve({ error: state.failWrites[table] ?? null })
+    c.then = (resolve: (v: unknown) => void) => resolve({
+      data: state.rows[table] ? [state.rows[table]] : [],
+      error: state.failWrites[table] ?? null,
+    })
     return c
   }
   const rpc = async (fn: string, args: unknown) => {
