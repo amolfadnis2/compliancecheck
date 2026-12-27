@@ -5,6 +5,8 @@ import { ASSESSMENT_PRICES, ASSESSMENT_TYPES, type AssessmentType } from '@/lib/
 import { formatPrice } from '@/lib/constants/india'
 import { getAssessmentMeta } from '@/lib/seo/assessment-meta'
 import { LAW_LINE, landingDescription, lowestReportPriceINR, whyUsItems, whyUsLinks } from '@/lib/content/why-us'
+import { getRelevantQuestions } from '@/lib/assessments/dpdp-questions'
+import { HOME_FAQS } from '@/lib/content/home-faq'
 import { GET as llmsTxt } from '@/app/llms.txt/route'
 
 const T = ASSESSMENT_TYPES
@@ -98,6 +100,36 @@ describe('why choose us: how it works', () => {
 })
 
 describe('why choose us: claims elsewhere', () => {
+  it('every DPDP question count matches the question list', () => {
+    const files = [
+      'src/lib/content/why-us.ts',
+      'src/lib/seo/assessment-meta.ts',
+      'src/app/assessment/dpdp/layout.tsx',
+      'src/app/assessments/landing/dpdp-gap-assessment/page.tsx',
+      'src/app/HomePageClient.tsx',
+    ]
+    expect(files.filter((f) => /45[- ]question|<h3>45<|questions: '45'/.test(src(f)))).toEqual([])
+    expect(landingDescription(T.DPDP)).toContain(`${getRelevantQuestions(true).length}-question`)
+  })
+
+  it('no homepage price is typed by hand', () => {
+    for (const f of ['src/app/layout.tsx', 'src/lib/content/home-faq.ts', 'src/app/HomePageClient.tsx']) {
+      expect(src(f), f).not.toMatch(/₹(499|999|2,499|2,999)\b/)
+    }
+    expect(HOME_FAQS.map((f) => f.answer).join(' ')).toContain(formatPrice(lowestReportPriceINR()))
+  })
+
+  it('the example report uses the real rules, not typed-in law', () => {
+    const page = src('src/app/how-it-works/page.tsx')
+    expect(page).toContain('LABOUR_CODE_RULES')
+    expect(page).not.toMatch(/Payment of Gratuity Act|mandates annual leave/)
+  })
+
+  it('the homepage says contact details come before the summary', () => {
+    expect(HOME_FAQS.find((f) => f.question === 'What do I get for free?')?.answer).toContain('where to send your report')
+    expect(src('src/app/HomePageClient.tsx')).not.toContain('Instantly see your compliance score')
+  })
+
   it('no page promises an exact section for every gap', () => {
     const files = [
       'src/app/HomePageClient.tsx',

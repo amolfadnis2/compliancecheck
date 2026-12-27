@@ -88,7 +88,7 @@ const assessments: {
     id: 'dpdp-gap-assessment',
     title: 'DPDP Gap Assessment',
     description: 'Data protection compliance for DPDP Act 2023 (effective May 2027). Maturity scoring.',
-    questions: '45',
+    questions: '38',
     fullPrice: fullPriceLabel(ASSESSMENT_TYPES.DPDP),
     isLive: isPaymentLive(ASSESSMENT_TYPES.DPDP),
     href: '/assessments/landing/dpdp-gap-assessment',
@@ -693,7 +693,7 @@ function HowItWorksSection() {
     {
       number: '3',
       title: 'Get Your Free Summary',
-      description: 'Instantly see your compliance score, category breakdown, and the top gaps your business has. No payment needed.'
+      description: 'Tell us where to send your report, then see your compliance score, category breakdown, and the top gaps your business has. No payment needed.'
     },
     {
       number: '4',

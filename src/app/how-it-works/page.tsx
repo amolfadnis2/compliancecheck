@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, getAssessmentDisplayName, type AssessmentType } from '@/lib/constants/assessment-types'
 import { getSampleReportPath, SAMPLE_REPORT_SLUGS } from '@/lib/pdf/sample-report-paths'
 import { GST_CATEGORIES } from '@/lib/assessments/gst-compliance-questions'
+import { LABOUR_CODE_RULES } from '@/lib/assessments/labour-code-rules'
 import {
   Building2,
   Mail,
@@ -26,6 +27,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 const fullPriceLabel = (type: AssessmentType) =>
   `₹${Math.round(ASSESSMENT_PRICES[type].amountPaise / 100).toLocaleString('en-IN')}`
+
+// Real rules, so the example report can never show law we do not use
+const EXAMPLE_ACTIONS = [LABOUR_CODE_RULES.ss_4, LABOUR_CODE_RULES.wages_5]
 
 const gstSamplePath = getSampleReportPath(ASSESSMENT_TYPES.GST_COMPLIANCE)
 
@@ -460,26 +464,13 @@ export default function HowItWorksPage() {
                         High Priority Action Items
                       </h3>
                       <div className="space-y-3">
-                        <div className="border-l-4 border-red-500 bg-red-50 p-4 rounded-r">
-                          <p className="font-medium text-gray-900">Establish Gratuity Fund or Insurance</p>
-                          <p className="text-sm text-gray-600 mt-1">
-                            Section 4 of Payment of Gratuity Act requires employers with 10+ employees 
-                            to establish a gratuity fund. Penalty: Up to Rs. 1,00,000 for non-compliance.
-                          </p>
-                          <p className="text-xs text-blue-600 mt-2">
-                            Reference: shramsuvidha.gov.in/gratuity-registration
-                          </p>
-                        </div>
-                        <div className="border-l-4 border-red-500 bg-red-50 p-4 rounded-r">
-                          <p className="font-medium text-gray-900">Update Leave Policy for New Labour Codes</p>
-                          <p className="text-sm text-gray-600 mt-1">
-                            Code on Wages 2019 mandates annual leave of one day for every 20 days worked. 
-                            Your current policy needs revision to meet the new Code.
-                          </p>
-                          <p className="text-xs text-blue-600 mt-2">
-                            Reference: labour.gov.in/code-on-wages
-                          </p>
-                        </div>
+                        {EXAMPLE_ACTIONS.map((rule) => (
+                          <div key={rule.questionId} className="border-l-4 border-red-500 bg-red-50 p-4 rounded-r">
+                            <p className="font-medium text-gray-900">{rule.requirement}</p>
+                            <p className="text-sm text-gray-600 mt-1">Penalty: {rule.penalty}</p>
+                            <p className="text-xs text-blue-600 mt-2">Reference: {rule.governmentRef}</p>
+                          </div>
+                        ))}
                       </div>
                     </div>
 

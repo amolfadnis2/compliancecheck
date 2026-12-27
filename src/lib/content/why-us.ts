@@ -73,7 +73,7 @@ export function lowestReportPriceINR(): number {
 const DESCRIPTION_INTROS: Record<AssessmentType, string> = {
   [ASSESSMENT_TYPES.STATUTORY_HEALTH]: 'Check PF, ESI, Professional Tax, gratuity and bonus in 12 yes/no questions.',
   [ASSESSMENT_TYPES.LABOUR_CODE]: 'Check your readiness for the 4 Labour Codes, in force since 21 Nov 2025.',
-  [ASSESSMENT_TYPES.DPDP]: '45-question DPDP Act gap assessment: consent, rights, security and breaches.',
+  [ASSESSMENT_TYPES.DPDP]: '38-question DPDP Act gap assessment: consent, rights, security and breaches.',
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: 'See which state rules apply: Professional Tax, LWF, Shops & Establishments.',
   [ASSESSMENT_TYPES.FOOD_BUSINESS]: 'Check FSSAI, Fire NOC, liquor licence, GST and labour for your food business.',
   [ASSESSMENT_TYPES.POSH]: 'Check your POSH committee, policy, training, complaints and annual report.',

@@ -69,7 +69,7 @@ export const ASSESSMENT_META: AssessmentMeta[] = [
     landingSlug: 'dpdp-gap-assessment',
     assessmentRoute: 'dpdp',
     blurb:
-      'A 45-question gap assessment for the Digital Personal Data Protection (DPDP) Act 2023, scoring data-protection maturity across 6 phases.',
+      'A 38-question gap assessment for the Digital Personal Data Protection (DPDP) Act 2023, scoring data-protection maturity across 6 phases.',
     faqs: [
       {
         question: 'What is the DPDP Act 2023?',
