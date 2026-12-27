@@ -13,7 +13,7 @@
 
 import type { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
-import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export type StateWiseComplianceRule = ComplianceRule;
 
@@ -723,7 +723,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'Industrial Relations Code 2020 - Section 4 | IR Code Rules',
     officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Now - the Labour Codes have applied since 21 November 2025',
-    penalty: 'Fine up to Rs.50,000 for non-constitution; adverse impact in industrial disputes',
+    penalty: `${IR_OTHER_BREACH_PENALTY}; adverse impact in industrial disputes`,
     actionIfNonCompliant: [
       'Constitute Grievance Redressal Committee with equal representation',
       'Include management representatives and worker representatives',

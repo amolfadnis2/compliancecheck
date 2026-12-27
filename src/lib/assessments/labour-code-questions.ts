@@ -116,11 +116,11 @@ export const LABOUR_CODE_QUESTIONS: Question[] = [
   },
   {
     id: 'wages_2',
-    text: 'Do you pay wages within 7 days of the wage period end (for monthly wages)?',
+    text: 'Do you pay monthly wages by the 7th of the next month?',
     type: 'yes_no',
     category: 'wages',
     weight: 8,
-    helpText: 'The Code mandates payment within 7 days for monthly wage periods.',
+    helpText: 'Code on Wages s.17: monthly wages by the 7th of the next month, fortnightly within 2 days after the fortnight ends, weekly on the last working day of the week, daily at the end of the shift.',
   },
   {
     id: 'wages_3',

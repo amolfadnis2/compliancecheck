@@ -89,3 +89,18 @@ describe('PF, ESI, gratuity and FSSAI penalties', () => {
     }
   })
 })
+
+describe('Labour Code fines and wage due dates', () => {
+  it('uses the monthly wage due date in Code on Wages s.17', () => {
+    expect(LABOUR_CODE_RULES.wages_2.deadline).toContain('by the 7th of the next month')
+    for (const rule of Object.values(LABOUR_CODE_RULES)) expect(rule.deadline, rule.questionId).not.toMatch(/10th/)
+  })
+
+  it('quotes the fines in the Gazette texts', () => {
+    expect(LABOUR_CODE_RULES.wages_1.penalty).toContain('s.54(1)(a)')
+    expect(LABOUR_CODE_RULES.wages_2.penalty).toContain('Rs.20,000')
+    expect(LABOUR_CODE_RULES.osh_2.penalty).toContain('Rs.2 lakh to Rs.3 lakh (s.94)')
+    expect(LABOUR_CODE_RULES.ir_1.penalty).toContain('s.86(20)')
+    expect(LABOUR_CODE_RULES.ir_5.penalty).toContain('Rs.50,000 to Rs.1 lakh')
+  })
+})

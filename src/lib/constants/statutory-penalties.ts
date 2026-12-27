@@ -22,6 +22,23 @@ export const PF_OLD_DUES_STEP =
 export const ESI_OLD_DUES_STEP =
   'For ESI that fell due before 21 November 2026, ask ESIC which damages rate applies: the 2026 Regulations do not change earlier defaults'
 
+// Code on Wages 2019, s. 54(1)(a)-(d), and wage due dates in s. 17 (checked 27 Dec 2026), Gazette copy:
+// https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf
+export const WAGES_UNDERPAID_PENALTY =
+  'Fine up to Rs.50,000 for paying less than is due (Code on Wages s.54(1)(a)); a repeat within 5 years: imprisonment up to 3 months and/or fine up to Rs.1 lakh'
+export const WAGES_OTHER_BREACH_PENALTY =
+  'Fine up to Rs.20,000 (Code on Wages s.54(1)(c)); a repeat within 5 years: imprisonment up to 1 month and/or fine up to Rs.40,000'
+
+// OSH Code 2020, ss. 94 and 97(1) (checked 27 Dec 2026), Gazette copy:
+// https://www.labour.gov.in/static/uploads/2025/07/e0971b414d2951d58dd958ecec9c8c09.pdf
+// Both sections can cover the same breach, so the wording gives both ranges.
+export const OSH_BREACH_PENALTY =
+  'Penalty under the OSH Code of Rs.50,000 to Rs.1 lakh (s.97) or Rs.2 lakh to Rs.3 lakh (s.94), depending on the section applied'
+
+// Industrial Relations Code 2020, s. 86(3), (10), (13), (14), (20) (checked 27 Dec 2026), Gazette copy:
+// https://www.labour.gov.in/static/uploads/2025/07/682a44b5426bff2c1f4943ee1b2fd566.pdf
+export const IR_OTHER_BREACH_PENALTY = 'Fine up to Rs.1 lakh (Industrial Relations Code s.86(20))'
+
 /** Not registered, so contributions were not paid either. */
 export const SOCIAL_SECURITY_UNREGISTERED_PENALTY =
   'Back contributions with 12% interest a year and monthly damages, plus penalties under the Code on Social Security 2020 (s.133)'

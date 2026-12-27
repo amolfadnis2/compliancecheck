@@ -1105,7 +1105,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: employeeCount >= 50 ? `Applicable - You have ${employeeRange} employees (threshold: 50)` : `Not applicable - Need 50+ employees`,
     threshold: '50 employees',
     keyRequirements: ['Provide creche facility', 'Allow visits during work'],
-    penaltyRange: 'Fine under OSH Code',
+    penaltyRange: 'Penalties under the Code on Social Security 2020',
     priority: employeeCount >= 50 ? 'high' : 'low',
   });
 
