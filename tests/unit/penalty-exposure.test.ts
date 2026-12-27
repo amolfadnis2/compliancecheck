@@ -42,12 +42,14 @@ describe('penalty calculator', () => {
     expect(calculateExposure({ ...base, employeeCount: 1 }).highest?.id).toBe('wages_underpaid')
   })
 
-  it('shows no amount or jail term for sections not yet read in an official copy', () => {
-    const unconfirmed = PENALTY_RULES.filter((r) => r.fine === null)
-    expect(unconfirmed.map((r) => r.id)).toEqual([
-      'pf_not_paid', 'esi_not_paid', 'gratuity_not_paid',
-    ])
-    for (const r of unconfirmed) expect([r.maxFine, r.jail]).toEqual([null, undefined])
+  it('shows the PF, ESI and gratuity penalties set by Section 133 of the Code on Social Security', () => {
+    const rule = (id: string) => PENALTY_RULES.find((r) => r.id === id)
+    for (const id of ['pf_not_paid', 'esi_not_paid']) {
+      expect(rule(id)?.maxFine).toBe(100_000)
+      expect(rule(id)?.jail).toContain('1 to 3 years')
+    }
+    expect(rule('gratuity_not_paid')?.maxFine).toBe(50_000)
+    expect(PENALTY_RULES.every((r) => r.fine !== null)).toBe(true)
   })
 
   it('caps the GST late fee by turnover', () => {

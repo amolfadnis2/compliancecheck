@@ -86,8 +86,8 @@ export function generatePenaltyPDF(input: BusinessInput, result: PenaltyExposure
     { color: TEXT_LIGHT, gap: 4 }
   )
   if (result.highest?.maxFine != null) {
-    write(`Highest confirmed fine: ${formatPrice(result.highest.maxFine)}`, { size: 16, color: DANGER, bold: true, gap: 1 })
-    write(`${result.highest.law}: ${result.highest.violation}. First offence, among the amounts we have confirmed.`, { gap: 4 })
+    write(`Highest fixed fine: ${formatPrice(result.highest.maxFine)}`, { size: 16, color: DANGER, bold: true, gap: 1 })
+    write(`${result.highest.law}: ${result.highest.violation}. First offence.`, { gap: 4 })
   }
   write(
     'This is what the law allows, not a prediction. The authority decides the actual fine after looking at your case. If you already comply, these penalties do not apply to you. This is general information, not legal advice.',
