@@ -10,11 +10,18 @@ import {
   parseConsentPayload,
   recordAssessmentConsent,
 } from '@/lib/consent/assessment-consent'
-import { recommendAssessment } from '@/lib/calculators/penalty-exposure/calculator'
+import { calculateExposure, recommendAssessment } from '@/lib/calculators/penalty-exposure/calculator'
 import { PENALTIES_CHECKED_ON } from '@/lib/calculators/penalty-exposure/rules'
-import type { BusinessInput } from '@/lib/calculators/penalty-exposure/types'
+import { generatePenaltyPDF } from '@/lib/calculators/penalty-exposure/pdf-generator'
+import {
+  EMPLOYEE_SNAP_POINTS,
+  INDUSTRY_OPTIONS,
+  TURNOVER_BAND_TO_CR,
+  type BusinessInput,
+} from '@/lib/calculators/penalty-exposure/types'
+import { checkRateLimit } from '@/lib/rate-limit'
 import { formatReviewDate } from '@/lib/constants/assessment-types'
-import { formatPrice } from '@/lib/constants/india'
+import { formatPrice, INDIAN_STATES } from '@/lib/constants/india'
 import { describeAssessment, getAssessmentMeta } from '@/lib/seo/assessment-meta'
 
 const SITE = 'https://compliancecheck.co.in'
@@ -41,8 +48,29 @@ function getSupabase() {
   return _supabase
 }
 
-function generateEmailHtml(input: Partial<BusinessInput>): string {
-  const a = describeAssessment(getAssessmentMeta(recommendAssessment(input as BusinessInput)))
+/**
+ * The calculator form's answers, or null if any is not one the form offers.
+ * They are printed in the PDF, so free text must never get through.
+ */
+function parseInput(raw: unknown): BusinessInput | null {
+  const i = (raw ?? {}) as BusinessInput
+  const valid =
+    (INDIAN_STATES as readonly string[]).includes(i.state) &&
+    INDUSTRY_OPTIONS.some((o) => o.value === i.industry) &&
+    (EMPLOYEE_SNAP_POINTS as readonly number[]).includes(i.employeeCount) &&
+    Object.values(TURNOVER_BAND_TO_CR).includes(i.annualTurnoverCr)
+  if (!valid) return null
+  return {
+    state: i.state,
+    industry: i.industry,
+    employeeCount: i.employeeCount,
+    annualTurnoverCr: i.annualTurnoverCr,
+    processesPersonalData: i.processesPersonalData === true,
+  }
+}
+
+function generateEmailHtml(input: BusinessInput): string {
+  const a = describeAssessment(getAssessmentMeta(recommendAssessment(input)))
   return `
     <!DOCTYPE html>
     <html>
@@ -126,17 +154,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { email, pdfBase64, input, summary } = body
-
-    if (!email || !pdfBase64) {
-      return NextResponse.json(
-        { success: false, error: 'Email and PDF data are required' },
-        { status: 400 }
-      )
-    }
+    const { email } = body
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
+    if (typeof email !== 'string' || !emailRegex.test(email)) {
       return NextResponse.json(
         { success: false, error: 'Invalid email address' },
         { status: 400 }
@@ -146,17 +167,42 @@ export async function POST(request: NextRequest) {
     const consent = parseConsentPayload(body)
     if (!consent) return consentRequiredResponse()
 
+    // The PDF is built here from the form's answers. Never accept a file from
+    // the request: this sends from our own domain to any address.
+    const input = parseInput(body.input)
+    if (!input) {
+      return NextResponse.json(
+        { success: false, error: 'Please run the calculator again and retry.' },
+        { status: 400 }
+      )
+    }
+
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
+    const HOUR = 60 * 60_000
+    if (
+      !checkRateLimit(`penalty-report:ip:${ip}`, 5, HOUR) ||
+      !checkRateLimit(`penalty-report:to:${email.toLowerCase()}`, 3, HOUR)
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Too many reports sent. Please try again in an hour.' },
+        { status: 429, headers: { 'Retry-After': '3600' } }
+      )
+    }
+
+    const result = calculateExposure(input)
+
     const dateStr = new Date().toISOString().split('T')[0]
 
     const { data, error } = await getResendClient().emails.send({
       from: process.env.EMAIL_FROM || 'ComplianceCheck <noreply@compliancecheck.co.in>',
       to: email,
       subject: 'Penalties that can apply to your business',
-      html: generateEmailHtml(input ?? {}),
+      html: generateEmailHtml(input),
       attachments: [
         {
           filename: `Compliance-Penalties-${dateStr}.pdf`,
-          content: pdfBase64,
+          // A data URI: the file itself is what follows the comma.
+          content: generatePenaltyPDF(input, result).split(',')[1],
         },
       ],
     })
@@ -170,7 +216,6 @@ export async function POST(request: NextRequest) {
 
     const supabase = getSupabase()
     if (supabase) {
-      const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
       await recordAssessmentConsent(
         supabase,
         { email, consent, source: 'penalty_calculator', ip: ip === 'unknown' ? null : ip },
@@ -182,7 +227,7 @@ export async function POST(request: NextRequest) {
     // request. Awaited: an un-awaited promise can be dropped when the
     // serverless function returns. assessment_type 'penalty_exposure' is
     // accepted from migration 20261130000800 on.
-    if (supabase && input) {
+    if (supabase) {
       try {
         const userId = await upsertLegacyUser(supabase, { email }, ROUTE)
         const identity = await resolveContactAndOrg(supabase, { email, state: input.state, industry: input.industry }, { route: ROUTE })
@@ -194,12 +239,16 @@ export async function POST(request: NextRequest) {
           status: 'completed',
           responses: {
             input,
-            summary: summary ?? null,
+            summary: {
+              currentCount: result.current.length,
+              upcomingCount: result.upcoming.length,
+              highestFine: result.highest?.maxFine ?? null,
+            },
             userDetails: {
               email,
-              industry: input.industry ?? null,
-              state: input.state ?? null,
-              employeeCount: input.employeeCount != null ? String(input.employeeCount) : null,
+              industry: input.industry,
+              state: input.state,
+              employeeCount: String(input.employeeCount),
             },
           },
           // No score: this tool lists legal amounts, it does not rate the business.

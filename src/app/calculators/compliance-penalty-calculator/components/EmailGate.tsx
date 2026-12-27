@@ -8,18 +8,16 @@ import { Label } from '@/components/ui/label'
 import { analytics } from '@/lib/analytics'
 import { ConsentFields, type ConsentFieldsValue } from '@/components/identity/ConsentCheckboxes'
 import { toConsentPayload } from '@/lib/assessments/contact-details'
-import type { BusinessInput, PenaltyExposureResult } from '@/lib/calculators/penalty-exposure/types'
-import { generatePenaltyPDF } from '@/lib/calculators/penalty-exposure/pdf-generator'
+import type { BusinessInput } from '@/lib/calculators/penalty-exposure/types'
 import { getAcquisition } from '@/lib/analytics/entry-source'
 
 interface Props {
   input: BusinessInput
-  result: PenaltyExposureResult
 }
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
-export function EmailGate({ input, result }: Props) {
+export function EmailGate({ input }: Props) {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [errorMsg, setErrorMsg] = useState('')
@@ -46,10 +44,6 @@ export function EmailGate({ input, result }: Props) {
     try {
       analytics.penaltyPdfRequested()
 
-      const pdfDataUri = generatePenaltyPDF(input, result)
-      // Strip the data URI prefix to get pure base64
-      const base64 = pdfDataUri.split(',')[1]
-
       const res = await fetch('/api/calculators/penalty-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -57,13 +51,7 @@ export function EmailGate({ input, result }: Props) {
           acquisition: getAcquisition(),
           email,
           consent: consentPayload,
-          pdfBase64: base64,
           input,
-          summary: {
-            currentCount: result.current.length,
-            upcomingCount: result.upcoming.length,
-            highestFine: result.highest?.maxFine ?? null,
-          },
         }),
       })
 

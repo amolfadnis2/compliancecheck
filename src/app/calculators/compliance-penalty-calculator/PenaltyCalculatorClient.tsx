@@ -204,7 +204,7 @@ export default function PenaltyCalculatorClient() {
                   </button>
                 </div>
 
-                <EmailGate input={businessInput} result={result} />
+                <EmailGate input={businessInput} />
               </>
             )}
           </div>
