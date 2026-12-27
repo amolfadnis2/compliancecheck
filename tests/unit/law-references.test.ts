@@ -7,6 +7,7 @@ import { FOOD_COMPLIANCE_RULES } from '@/lib/pdf/food-business-compliance-rules'
 import { GST_COMPLIANCE_RULES } from '@/lib/assessments/gst-compliance-rules'
 import { DPDP_COMPLIANCE_RULES } from '@/lib/pdf/dpdp-compliance-rules'
 import { POSH_COMPLIANCE_RULES } from '@/lib/assessments/posh/posh-compliance-rules'
+import { PHASE2_STATUTORY_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-2-statutory'
 import { checkRules, namesOnlyReplacedLaw } from '../utils/law-references'
 
 const RULE_SETS: [string, Record<string, { governmentRef: string }>][] = [
@@ -85,5 +86,42 @@ describe('law references', () => {
     expect(GST_COMPLIANCE_RULES.ann_3.governmentRef).toContain('74A(8)')
     // Section 52(13) is about unanswered notices, not the three-year filing limit.
     expect(GST_COMPLIANCE_RULES.ret_4.governmentRef).not.toContain('52(13)')
+  })
+
+  it('the POSH definition, committee and fee references name the right provision', () => {
+    const posh = (id: string) => POSH_COMPLIANCE_RULES.find((r) => r.questionId === id)!
+    expect(posh('POSH_POL_002').governmentRef).toContain('Section 2(n)') // the five types; 3(2) lists circumstances
+    expect(JSON.stringify(POSH_COMPLIANCE_RULES)).not.toMatch(/Rule 6 |Rule 6'|per Section 3|Section 3\(2\) requirements|all Section 3 harassment/)
+    expect(STATE_WISE_COMPLIANCE_RULES.POSH_01.governmentRef).not.toContain('Rule 4') // local committee members
+    expect(JSON.stringify(STATE_WISE_COMPLIANCE_RULES.GRATUITY_02)).toContain('Section 53(6)')
+  })
+
+  it('DPDP penalties match the Schedule for the section cited', () => {
+    const tier = (ref: string) =>
+      /8\(5\)/.test(ref) ? 250 : /8\(6\)|Section (5\(1\), )?9/.test(ref) ? 200 : /Section 10/.test(ref) ? 150 : 50
+    const wrong = Object.values(DPDP_COMPLIANCE_RULES)
+      .filter((r) => !r.penalty.includes(`Rs. ${tier(r.governmentRef)} Cr`))
+      .map((r) => `${r.questionId}: ${r.penalty}`)
+    expect(wrong).toEqual([])
+    expect(STATE_WISE_COMPLIANCE_RULES.DPDP_01.penalty).toContain('Rs.50 Crore')
+  })
+
+  it.each([
+    ['DPDP', Object.values(DPDP_COMPLIANCE_RULES)],
+    ['POSH', POSH_COMPLIANCE_RULES],
+  ] as const)('%s: good practice never carries a fine of its own', (_name, rules) => {
+    const wrong = rules
+      .filter((r) => r.governmentRef.startsWith('Good practice') && /Rs\.|fine|Section 26/i.test(r.penalty))
+      .filter((r) => !r.penalty.startsWith('No separate penalty'))
+      .map((r) => `${r.questionId}: ${r.penalty}`)
+    expect(wrong).toEqual([])
+  })
+
+  it('GST demands name section 74A, which replaced 73 and 74 from FY 2024-25', () => {
+    const penalties = [
+      ...Object.values(GST_COMPLIANCE_RULES).map((r) => [r.questionId, r.penalty]),
+      ...PHASE2_STATUTORY_QUESTIONS.map((q) => [q.id, q.gapTemplate.penaltyExposure]),
+    ]
+    expect(penalties.filter(([, p]) => /(Section|Sec|u\/s) 7[34]\b/.test(p) && !p.includes('74A'))).toEqual([])
   })
 })

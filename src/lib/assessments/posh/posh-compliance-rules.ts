@@ -80,7 +80,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
       'Third option: Person familiar with labor/civil/criminal law AND connection to women\'s causes',
       'Verify qualification: NGO membership certificate OR experience letters OR legal credentials plus women\'s cause connection',
       'Issue formal nomination order with term dates (max 3 years)',
-      'Arrange payment: Rs. 200/day sitting fee + travel (3-tier AC equivalent) per Rule 6',
+      'Arrange payment: Rs. 200/day sitting fee + travel (3-tier AC equivalent) per Rule 3',
       'Document external member\'s qualification in ICC records',
     ],
     actionIfCompliant: 'Verify external member qualification is documented. Track tenure for reconstitution. Review engagement and payment records annually.',
@@ -144,7 +144,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
     deadline: 'Ongoing (as services rendered)',
     penalty: 'External member may disengage; potential Section 26 penalty if ICC becomes non-functional',
     actionIfNonCompliant: [
-      'Review Rule 6 requirements: Rs. 200/day sitting fee + travel reimbursement',
+      'Review Rule 3 requirements: Rs. 200/day sitting fee + travel reimbursement',
       'Travel reimbursement is 3-tier AC train fare or equivalent',
       'Establish payment process with finance/accounts team',
       'Create attendance and payment register for external member',
@@ -219,7 +219,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
     deadline: 'Before commencing operations (immediate if not existing)',
     penalty: 'Rs. 50,000+ for Section 19 violation; employer liability in harassment incidents',
     actionIfNonCompliant: [
-      'Draft comprehensive POSH policy covering all Section 3 harassment types',
+      'Draft comprehensive POSH policy covering all harassment types in Section 2(n)',
       'Include ICC composition, contact details, and complaint procedure',
       'Specify inquiry process, timelines (90-day completion, 60-day implementation)',
       'Add interim relief provisions, confidentiality clause, and anti-retaliation measures',
@@ -231,13 +231,13 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   },
   {
     questionId: 'POSH_POL_002',
-    requirement: 'Define All Five Types of Sexual Harassment per Section 3',
-    governmentRef: 'POSH Act 2013, Section 3(2)',
+    requirement: 'Define All Five Types of Sexual Harassment per Section 2(n)',
+    governmentRef: 'POSH Act 2013, Section 2(n)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of policy creation',
     penalty: 'Incomplete policy may not meet Section 19 requirements; Rs. 50,000+ penalty',
     actionIfNonCompliant: [
-      'Review current policy against Section 3(2) requirements',
+      'Review current policy against Section 2(n) requirements',
       'Include Type 1: Physical contact and advances',
       'Include Type 2: Demand or request for sexual favors',
       'Include Type 3: Making sexually colored remarks',
@@ -334,7 +334,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_POL_008',
     requirement: 'Address Virtual/Remote Workplace Harassment in Policy',
-    governmentRef: 'POSH Act 2013, Section 2(o) (workplace includes a dwelling place)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 2(o))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate (especially for remote/hybrid workplaces)',
     penalty: 'May not cover modern harassment scenarios; employer liability',

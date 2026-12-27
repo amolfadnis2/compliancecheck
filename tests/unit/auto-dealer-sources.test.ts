@@ -27,7 +27,7 @@ describe('Auto Dealer sources', () => {
   })
 
   it('each names a law, notification or guideline, or says "Good practice"', () => {
-    const named = /\b(Acts?|Code|Rules?|Regulations|Notification|Guidelines?|G\.?S\.?R\.?|directions)\b|^Good practice/
+    const named = /\b(Acts?|Code|Rules?|Regulations|Scheme|Notification|Guidelines?|G\.?S\.?R\.?|directions)\b|^Good practice/
     expect(questions.filter((q) => !named.test(q.source)).map((q) => `${q.id}: ${q.source}`)).toEqual([])
   })
 

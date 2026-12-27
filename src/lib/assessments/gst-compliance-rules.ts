@@ -122,7 +122,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Notifications 9/2025 and 10/2025-Central Tax (Rate), effective 22 Sept 2025, as amended',
     officialLink: 'https://cbic-gst.gov.in/gst-goods-services-rates.html',
     deadline: 'From the effective date of each rate notification',
-    penalty: 'Short-paid tax with 18% interest (Section 50) and penalty under Section 73 / 74',
+    penalty: 'Short-paid tax with 18% interest (Section 50) and penalty under Section 74A',
     actionIfNonCompliant: [
       'Export your item master with HSN/SAC and current rates',
       'Check each line against the current rate schedule on the CBIC site (most items now at 5%, 18% or 40%)',
@@ -207,7 +207,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Act 2017, Section 16(2)(aa); CGST Rules, Rule 36(4)',
     officialLink: GST_PORTAL,
     deadline: 'Monthly, after GSTR-2B is generated (14th) and before the GSTR-3B due date',
-    penalty: 'Excess ITC is recovered with 18% interest (Section 50(3)) and penalty under Section 73 / 74',
+    penalty: 'Excess ITC is recovered with 18% interest (Section 50(3)) and penalty under Section 73 / 74, or 74A (FY 2024-25 onwards)',
     actionIfNonCompliant: [
       'Download GSTR-2B each month from the portal',
       'Match it invoice by invoice with your purchase register (GSTIN, invoice number, date, taxable value, tax)',
@@ -356,7 +356,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Act 2017, Section 50(1); CGST Rules, Rule 88B',
     officialLink: GST_PORTAL,
     deadline: 'With the late payment',
-    penalty: 'Interest is recovered through a demand under Section 73 / 75(12), with penalty',
+    penalty: 'Interest is recovered through a demand under Section 73 (74A from FY 2024-25) / 75(12), with penalty',
     actionIfNonCompliant: [
       'List every period where tax was paid after the due date',
       'Compute 18% p.a. interest on the cash (net of ITC) liability for the days of delay',
@@ -515,7 +515,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Rules, Rules 88C, 88D and 99; CGST Act 2017, Section 61',
     officialLink: GST_PORTAL,
     deadline: '7 days for DRC-01B / 01C; 30 days for ASMT-10 (or as stated)',
-    penalty: 'GSTR-1 blocked; proceedings under Section 73 / 74 with interest and penalty',
+    penalty: 'GSTR-1 blocked; proceedings under Section 73 / 74, or 74A (FY 2024-25 onwards), with interest and penalty',
     actionIfNonCompliant: [
       'List every open intimation or notice from the portal',
       'Reply with reconciliations and reasons, or pay the difference through DRC-03',

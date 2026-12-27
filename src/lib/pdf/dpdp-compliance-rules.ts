@@ -87,7 +87,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'DPDP Act 2023 - Section 6(10)',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Unable to demonstrate lawful processing - Up to Rs. 250 Cr',
+    penalty: 'Unable to demonstrate lawful processing - Up to Rs. 50 Cr',
     actionIfNonCompliant: [
       'Implement consent logging with: timestamp, IP address, user agent, consent version',
       'Store consent records for minimum 7 years (recommended)',
@@ -155,7 +155,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'Good practice (supports DPDP Act 2023, Section 6(10))',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Inability to demonstrate compliance - Up to Rs. 50 Cr',
+    penalty: 'No separate penalty; supports proof of consent (up to Rs. 50 Cr)',
     actionIfNonCompliant: [
       'Implement version control for all consent forms and privacy notices',
       'Track which consent version each user agreed to',
@@ -295,7 +295,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'Good practice (supports DPDP Act 2023, Section 8(5))',
     officialLink: 'https://www.cert-in.org.in',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 250 Cr for security negligence',
+    penalty: 'No separate penalty; supports the security safeguards duty (up to Rs. 250 Cr)',
     actionIfNonCompliant: [
       'Implement continuous vulnerability scanning for all public-facing assets',
       'Conduct quarterly penetration testing by certified third parties',
@@ -312,7 +312,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'Good practice (supports DPDP Act 2023, Section 8(5))',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 250 Cr for security-by-design failures',
+    penalty: 'No separate penalty; supports the security safeguards duty (up to Rs. 250 Cr)',
     actionIfNonCompliant: [
       'Implement security requirements in all development projects',
       'Conduct threat modeling during design phase',
@@ -439,7 +439,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'Good practice (supports DPDP Act 2023, Section 8(6), and DPDP Rules 2025, Rule 7)',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 200 Cr for breach notification failure',
+    penalty: 'No separate penalty; supports the breach notification duty (up to Rs. 200 Cr)',
     actionIfNonCompliant: [
       'Create documented incident response plan with roles and responsibilities',
       'Define breach detection and assessment procedures',
@@ -490,7 +490,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'Good practice (supports DPDP Act 2023, Section 8(6), and DPDP Rules 2025, Rule 7(2))',
     officialLink: 'https://www.cert-in.org.in',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 200 Cr for inadequate incident management',
+    penalty: 'No separate penalty; supports the breach notification duty (up to Rs. 200 Cr)',
     actionIfNonCompliant: [
       'Maintain comprehensive incident register with all security events',
       'Document: incident timeline, impact assessment, containment actions',
@@ -507,7 +507,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'DPDP Act 2023 - Section 8(5) | DPDP Rules 2025 - Rule 6(1)(c)',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 200 Cr for repeat incidents from same cause',
+    penalty: 'Up to Rs. 250 Cr for security failures leading to repeat incidents',
     actionIfNonCompliant: [
       'Conduct post-incident review within 2 weeks of incident closure',
       'Document lessons learned and improvement recommendations',
@@ -579,7 +579,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'DPDP Act 2023 - Section 8(7), 12(3)',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 200 Cr for retaining children data improperly',
+    penalty: 'Up to Rs. 50 Cr for retaining children data improperly',
     actionIfNonCompliant: [
       'Implement mechanism for parents to request deletion of child data',
       'Automatically flag children accounts for data minimization',
@@ -651,7 +651,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'Good practice (supports DPDP Act 2023, Section 8(4))',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 50 Cr for inadequate documentation',
+    penalty: 'No separate penalty; supports the general compliance duty (up to Rs. 50 Cr)',
     actionIfNonCompliant: [
       'Create ROPA template with mandatory fields: processing purpose, data categories, retention periods',
       'Document legal basis for each processing activity (consent, contract, legal obligation)',
@@ -668,7 +668,7 @@ export const DPDP_COMPLIANCE_RULES: Record<string, DPDPComplianceRule> = {
     governmentRef: 'Good practice (supports DPDP Act 2023, Section 8(4))',
     officialLink: 'https://www.meity.gov.in/data-protection-framework',
     deadline: '13 May 2027',
-    penalty: 'Up to Rs. 150 Cr for employee-caused violations',
+    penalty: 'No separate penalty; supports the general compliance duty (up to Rs. 50 Cr)',
     actionIfNonCompliant: [
       'Implement mandatory annual data protection training for all employees',
       'Specialized training for employees handling personal data',

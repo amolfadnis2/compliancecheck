@@ -810,7 +810,7 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     questionId: 'epf_uan_allotted',
     category: 'Labor_Compliance',
     requirement: 'UAN for Every Eligible Employee',
-    governmentRef: 'Code on Social Security 2020, Section 16; EPFO UAN circulars',
+    governmentRef: 'EPF Scheme 2026, Para 24(2)(iii)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: 'Within the month of joining',
     penalty: 'Contributions cannot be credited; damages and interest on delayed deposits',
