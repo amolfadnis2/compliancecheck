@@ -49,6 +49,7 @@
 - Produces: in the test file, `REPLACED_ACTS: { act: RegExp; replacedBy: RegExp }[]`, `EXCEPTIONS: Record<string, string>` (rule id to reason) and `checkRules(rules: Record<string, { governmentRef: string }>): string[]` returning the offending rule ids. Tasks 2 to 4 add their rule sets to it.
 
 - [ ] **Step 1: Confirm the repeal lists** in the official Code texts (`LABOUR_CODE_TEXT` in `src/lib/constants/official-links.ts`): Code on Wages s.69, Social Security s.164, OSH s.143, IR s.104, including what each savings clause keeps alive and for how long, and the commencement notifications for the sections cited.
+  Already read (Social Security Code s.164(2)(b)): the EPF Scheme 1952, EPS 1995, EDLI Scheme 1976 and the ESI rules and regulations stay in force for one year from the Code's commencement. With commencement on 21 Nov 2025, that year has ended, so a lone reference to them also needs its 2026 replacement. Confirm the commencement date from the notification, and treat them like replaced Acts in the test. The calculators and blog posts that mention them are outside this plan; list them in the pull request.
 - [ ] **Step 2: Write the failing test.** `REPLACED_ACTS` covers the Acts those lists confirm (expected: Payment of Wages, Minimum Wages, Payment of Bonus, Equal Remuneration; EPF, ESI, Gratuity, Maternity Benefit, Employees' Compensation; Factories, Contract Labour; Industrial Disputes, Standing Orders, Trade Unions), each with its Code as `replacedBy`.
 
 ```ts
