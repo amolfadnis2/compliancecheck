@@ -21,6 +21,7 @@
 import { type AssessmentType, ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { getAssessmentMeta, describeAssessment } from '@/lib/seo/assessment-meta'
 import { formatPrice } from '@/lib/constants/india'
+import { LAW_LINE } from '@/lib/content/why-us'
 import { getSampleReportPath } from '@/lib/pdf/sample-report-paths'
 import type { BlogCtaHook } from '@/lib/blog/cta-map'
 import { CtaLink } from './CtaLink'
@@ -131,6 +132,7 @@ export function AssessmentCTA({ assessment, variant = 'end', postSlug, hook }: A
           </li>
         )}
       </ul>
+      <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">{LAW_LINE}</p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <CtaLink
           href={href}
