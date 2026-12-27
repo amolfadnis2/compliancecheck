@@ -7,6 +7,7 @@ import { upsertLegacyUser } from '@/lib/persistence/legacy-user';
 import { captureServerException } from '@/lib/analytics/server';
 import { resolveContactAndOrg } from '@/lib/persistence/identity';
 import { submissionMeta } from '@/lib/persistence/acquisition';
+import { escapeHtml } from '@/lib/partner/email';
 import { recordFromRow } from '@/lib/persistence/answers-findings';
 import {
   consentRequiredResponse,
@@ -138,24 +139,29 @@ async function sendReportEmail(
   
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://compliancecheck.co.in';
   const resultsUrl = `${appUrl}/results/${assessmentId}`;
-  const statusColor = scoreResult.status === 'Compliant' ? '#059669' : scoreResult.status === 'Needs Attention' ? '#D97706' : '#DC2626';
+  // Everything here comes from the request: never let it become markup or subject text.
+  const score = Number(scoreResult.overallScore) || 0;
+  const status = ['Compliant', 'Needs Attention'].includes(scoreResult.status) ? scoreResult.status : 'Non-Compliant';
+  const applicableCount = Number(applicabilitySummary.applicableCount) || 0;
+  const criticalCount = Number(applicabilitySummary.criticalCount) || 0;
+  const statusColor = status === 'Compliant' ? '#059669' : status === 'Needs Attention' ? '#D97706' : '#DC2626';
   
   const categoryList = Object.entries(scoreResult.categoryScores || {})
-    .map(([cat, data]) => `<tr><td style="padding: 8px; border-bottom: 1px solid #eee;">${cat}</td><td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${data.percentage}%</td></tr>`)
+    .map(([cat, data]) => `<tr><td style="padding: 8px; border-bottom: 1px solid #eee;">${escapeHtml(cat)}</td><td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${Number(data.percentage) || 0}%</td></tr>`)
     .join('');
   
   const emailHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Your State-Wise Compliance Report</title></head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
 <div style="background: #7C3AED; color: white; padding: 20px; text-align: center;"><h1 style="margin: 0;">ComplianceCheck</h1><p style="margin: 5px 0 0 0; opacity: 0.9;">State-Wise Comprehensive Compliance Report</p></div>
-<div style="padding: 30px 20px;"><p>Dear ${userDetails.fullName},</p>
-<p>Thank you for completing the State-Wise Comprehensive Compliance Check for <strong>${userDetails.companyName}</strong>.</p>
+<div style="padding: 30px 20px;"><p>Dear ${escapeHtml(userDetails.fullName)},</p>
+<p>Thank you for completing the State-Wise Comprehensive Compliance Check for <strong>${escapeHtml(userDetails.companyName)}</strong>.</p>
 <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
 <h2 style="margin: 0 0 10px 0; color: #333;">Your Compliance Score</h2>
-<div style="font-size: 48px; font-weight: bold; color: ${statusColor};">${scoreResult.overallScore}%</div>
-<div style="font-size: 18px; color: ${statusColor}; font-weight: bold;">${scoreResult.status}</div></div>
+<div style="font-size: 48px; font-weight: bold; color: ${statusColor};">${score}%</div>
+<div style="font-size: 18px; color: ${statusColor}; font-weight: bold;">${status}</div></div>
 <div style="background: #e8f4fd; padding: 15px; border-radius: 8px; margin: 20px 0;"><strong>Compliance Areas Identified:</strong>
-<ul style="margin: 10px 0 0 0; padding-left: 20px;"><li>${applicabilitySummary.applicableCount} compliance requirements apply to your business</li>
-${applicabilitySummary.criticalCount > 0 ? `<li style="color: #DC2626;"><strong>${applicabilitySummary.criticalCount} critical areas</strong> require immediate attention</li>` : ''}</ul></div>
+<ul style="margin: 10px 0 0 0; padding-left: 20px;"><li>${applicableCount} compliance requirements apply to your business</li>
+${criticalCount > 0 ? `<li style="color: #DC2626;"><strong>${criticalCount} critical areas</strong> require immediate attention</li>` : ''}</ul></div>
 ${categoryList ? `<h3>Category-wise Scores:</h3><table style="width: 100%; border-collapse: collapse; margin: 10px 0;"><thead><tr style="background: #f0f0f0;"><th style="padding: 10px; text-align: left;">Category</th><th style="padding: 10px; text-align: right;">Score</th></tr></thead><tbody>${categoryList}</tbody></table>` : ''}
 <div style="text-align: center; margin: 30px 0;"><a href="${resultsUrl}" style="background: #7C3AED; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">View Full Report & Download PDF</a></div>
 <p style="color: #666; font-size: 14px;"><strong>Note:</strong> This is an automated assessment. Consult qualified professionals for specific compliance matters.</p></div>
@@ -168,7 +174,7 @@ ${categoryList ? `<h3>Category-wise Scores:</h3><table style="width: 100%; borde
       headers: { 'Authorization': `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: 'ComplianceCheck <noreply@compliancecheck.co.in>', to: [userDetails.email],
-        subject: `Your State-Wise Compliance Report - ${scoreResult.overallScore}% ${scoreResult.status}`, html: emailHtml,
+        subject: `Your State-Wise Compliance Report - ${score}% ${status}`, html: emailHtml,
       }),
     });
     if (!response.ok) console.error('Resend API error:', await response.text());

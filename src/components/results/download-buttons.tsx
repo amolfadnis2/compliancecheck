@@ -387,10 +387,6 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
           body: JSON.stringify({
             email,
             assessmentId: id,
-            // Omitted when unknown so the server uses the row's company name.
-            companyName: assessmentData?.userDetails?.companyName || assessmentData?.responses?.userDetails?.companyName,
-            // Omitted when unknown so the server uses the row's score.
-            score: assessmentData?.overall_score,
             assessmentType,
           }),
         })
@@ -419,81 +415,8 @@ export function DownloadButtons({ assessmentId, assessmentType: propAssessmentTy
         return
       }
 
-      // local_/temp_ fallback ids: build from what this device stored.
-      const data = resolveLocalAssessmentData(id, assessmentData)
-      if (!data) {
-        setEmailError(LOCAL_REPORT_MISSING)
-        return
-      }
-
-      const resolvedEmail = emailOverride || resolveEmail(data)
-      if (!resolvedEmail) {
-        setEmailError('No email address found. Please download the report instead.')
-        return
-      }
-
-      const assessmentType = data.assessment_type || propAssessmentType || ASSESSMENT_TYPES.STATUTORY_HEALTH
-      const companyName =
-        data.userDetails?.companyName || data.responses?.userDetails?.companyName || 'Your Company'
-
-      // Lazy-load jsPDF + adapters only when the user clicks Email
-      const [{ generateUnifiedReportBlob: genBlob }, { buildReportData }, { withReportLogo }] = await Promise.all([
-        import('@/lib/pdf/unified-report-generator'),
-        import('@/lib/pdf/report-registry'),
-        import('@/lib/partner/logo'),
-      ])
-
-      // Transform assessment data via the type-specific adapter (registry)
-      const reportData = await withReportLogo(buildReportData(assessmentType, data))
-
-      // Generate consistent PDF using unified generator
-      const blob = genBlob(reportData)
-
-      // Convert blob to base64
-      const reader = new FileReader()
-      const pdfBase64 = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => {
-          const result = reader.result as string
-          // Remove the data:application/pdf;base64, prefix
-          const base64 = result.split(',')[1]
-          resolve(base64)
-        }
-        reader.onerror = () => reject(new Error('Failed to read PDF'))
-        reader.readAsDataURL(blob)
-      })
-
-      // Send to email API
-      const response = await fetch('/api/email/send-report', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: resolvedEmail,
-          assessmentId: id,
-          pdfBase64,
-          companyName,
-          score: data.overall_score ?? 0,
-          assessmentType,
-        }),
-      })
-
-      const result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'Failed to send email')
-      }
-
-      // Track successful email
-      analytics.trackEvent('report_emailed', {
-        assessment_type: assessmentType as AssessmentType,
-        compliance_score: data.overall_score ?? complianceScore ?? 0,
-        assessment_id: id,
-        user_tier: 'free',
-      })
-
-      setEmailSuccess(true)
-      setTimeout(() => setEmailSuccess(false), 5000)
+      // local_/temp_ fallback ids: never saved, so the server has nothing to send.
+      setEmailError('This report was not saved online, so it cannot be emailed. Please download it instead.')
     } catch (err) {
       console.error('Email error:', err)
       setEmailError(err instanceof Error ? err.message : 'Failed to send email. Please try again.')

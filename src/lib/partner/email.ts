@@ -8,7 +8,7 @@
 import { preparerContactLine, preparerLine, type PreparedBy } from './types'
 import { isAllowedLogoUrl } from './logo'
 
-function esc(value: string | undefined | null): string {
+export function escapeHtml(value: string | undefined | null): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -28,7 +28,7 @@ export function partnerEmailHtml(opts: {
   const { preparedBy: pb, reportLabel, companyName, score, status, statusColour } = opts
   const accent = pb.brandColor ?? '#1E40AF'
   const logo = isAllowedLogoUrl(pb.logoUrl)
-    ? `<img src="${esc(pb.logoUrl)}" alt="${esc(pb.firmName)}" style="max-height: 56px; max-width: 200px; margin-bottom: 12px; background: #ffffff; padding: 6px; border-radius: 6px;">`
+    ? `<img src="${escapeHtml(pb.logoUrl)}" alt="${escapeHtml(pb.firmName)}" style="max-height: 56px; max-width: 200px; margin-bottom: 12px; background: #ffffff; padding: 6px; border-radius: 6px;">`
     : ''
   return `
     <!DOCTYPE html>
@@ -38,23 +38,23 @@ export function partnerEmailHtml(opts: {
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
     <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #374151; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <div style="background: ${esc(accent)}; padding: 28px; border-radius: 12px 12px 0 0; text-align: center;">
+      <div style="background: ${escapeHtml(accent)}; padding: 28px; border-radius: 12px 12px 0 0; text-align: center;">
         ${logo}
-        <h1 style="color: #ffffff; margin: 0; font-size: 22px;">${esc(pb.firmName)}</h1>
-        <p style="color: rgba(255,255,255,0.9); margin: 6px 0 0 0; font-size: 14px;">${esc(preparerLine(pb))}${pb.city ? ` &middot; ${esc(pb.city)}` : ''}</p>
+        <h1 style="color: #ffffff; margin: 0; font-size: 22px;">${escapeHtml(pb.firmName)}</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 6px 0 0 0; font-size: 14px;">${escapeHtml(preparerLine(pb))}${pb.city ? ` &middot; ${escapeHtml(pb.city)}` : ''}</p>
       </div>
       <div style="background: #ffffff; padding: 28px; border: 1px solid #E5E7EB; border-top: none;">
-        <h2 style="color: #1F2937; margin-top: 0;">${esc(reportLabel)} Report</h2>
-        ${companyName ? `<p style="color: #6B7280; margin-bottom: 20px;">Prepared for: <strong style="color: #1F2937;">${esc(companyName)}</strong></p>` : ''}
-        <div style="background: #F9FAFB; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center; border-left: 4px solid ${esc(statusColour)};">
+        <h2 style="color: #1F2937; margin-top: 0;">${escapeHtml(reportLabel)} Report</h2>
+        ${companyName ? `<p style="color: #6B7280; margin-bottom: 20px;">Prepared for: <strong style="color: #1F2937;">${escapeHtml(companyName)}</strong></p>` : ''}
+        <div style="background: #F9FAFB; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center; border-left: 4px solid ${escapeHtml(statusColour)};">
           <p style="color: #6B7280; margin: 0 0 5px 0; font-size: 14px;">Overall Compliance Score</p>
-          <p style="font-size: 48px; font-weight: bold; color: ${esc(statusColour)}; margin: 0;">${score ?? 0}%</p>
-          <p style="color: ${esc(statusColour)}; font-weight: 600; margin: 5px 0 0 0;">${esc(status)}</p>
+          <p style="font-size: 48px; font-weight: bold; color: ${escapeHtml(statusColour)}; margin: 0;">${score ?? 0}%</p>
+          <p style="color: ${escapeHtml(statusColour)}; font-weight: 600; margin: 5px 0 0 0;">${escapeHtml(status)}</p>
         </div>
         <p>The detailed report is attached as a PDF: every gap found, the legal provision behind it, a 30 / 60 / 90-day action plan and the government portal for each action.</p>
         <div style="background: #F3F4F6; border-radius: 8px; padding: 16px; margin-top: 20px;">
           <p style="margin: 0 0 4px; font-weight: 600; color: #1F2937;">Questions about this report?</p>
-          <p style="margin: 0; font-size: 14px;">Contact ${esc(pb.preparerName)} at ${esc(pb.firmName)}: ${esc(preparerContactLine(pb).replace(/ {2}\| {2}/g, ' | '))}</p>
+          <p style="margin: 0; font-size: 14px;">Contact ${escapeHtml(pb.preparerName)} at ${escapeHtml(pb.firmName)}: ${escapeHtml(preparerContactLine(pb).replace(/ {2}\| {2}/g, ' | '))}</p>
         </div>
       </div>
       <div style="padding: 16px; text-align: center; font-size: 12px; color: #9CA3AF;">
