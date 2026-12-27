@@ -23,6 +23,8 @@ export const REPLACED_ACTS: { act: RegExp; replacedBy: RegExp }[] = [
   { act: /Factories Act|Contract Labour \(Reg|CLRA|Inter-?State Migrant Workmen|Building and Other Construction Workers \(Reg/i, replacedBy: OSH },
   { act: /Industrial Disputes Act|Standing Orders\) Act|Trade Unions Act/i, replacedBy: INDUSTRIAL_RELATIONS },
   { act: /Income[- ]Tax Act(?!,? 2025)|Section 43B|\bIT Act,? (1961|s(ection|\.) ?(36|40|43|192))/i, replacedBy: /Income-tax Act,? 2025/i },
+  { act: /Solid Waste Management Rules,? 2016/i, replacedBy: /Solid Waste Management Rules,? 2026/i },
+  { act: /Indian Penal Code|\bIPC\b/, replacedBy: /Bharatiya Nyaya Sanhita|\bBNS\b/ },
   { act: /E-?Waste[^|;]*2016/i, replacedBy: /E-?Waste[^|;]*2022/i },
 ]
 

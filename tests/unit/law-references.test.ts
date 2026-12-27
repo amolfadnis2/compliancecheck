@@ -2,16 +2,24 @@ import { describe, it, expect } from 'vitest'
 import { LABOUR_CODE_RULES } from '@/lib/assessments/labour-code-rules'
 import { STATE_WISE_COMPLIANCE_RULES } from '@/lib/pdf/state-wise-compliance-rules'
 import { STATUTORY_HEALTH_COMPLIANCE_RULES } from '@/lib/pdf/statutory-health-compliance-rules'
-import { LABOUR_CODE_CONFIG, STATE_WISE_CONFIG, STATUTORY_HEALTH_CONFIG } from '@/lib/pdf/report-configs'
+import { FOOD_BUSINESS_CONFIG, LABOUR_CODE_CONFIG, POSH_CONFIG, STATE_WISE_CONFIG, STATUTORY_HEALTH_CONFIG } from '@/lib/pdf/report-configs'
+import { FOOD_COMPLIANCE_RULES } from '@/lib/pdf/food-business-compliance-rules'
+import { GST_COMPLIANCE_RULES } from '@/lib/assessments/gst-compliance-rules'
+import { DPDP_COMPLIANCE_RULES } from '@/lib/pdf/dpdp-compliance-rules'
+import { POSH_COMPLIANCE_RULES } from '@/lib/assessments/posh/posh-compliance-rules'
 import { checkRules, namesOnlyReplacedLaw } from '../utils/law-references'
 
 const RULE_SETS: [string, Record<string, { governmentRef: string }>][] = [
   ['Statutory Health', STATUTORY_HEALTH_COMPLIANCE_RULES],
   ['State-wise', STATE_WISE_COMPLIANCE_RULES],
   ['Labour Code', LABOUR_CODE_RULES],
+  ['Food Business', FOOD_COMPLIANCE_RULES],
+  ['DPDP', DPDP_COMPLIANCE_RULES],
+  ['GST', GST_COMPLIANCE_RULES],
+  ['POSH', Object.fromEntries(POSH_COMPLIANCE_RULES.map((r) => [r.questionId, r]))],
 ]
 
-const CONFIGS = [STATUTORY_HEALTH_CONFIG, STATE_WISE_CONFIG, LABOUR_CODE_CONFIG]
+const CONFIGS = [STATUTORY_HEALTH_CONFIG, STATE_WISE_CONFIG, LABOUR_CODE_CONFIG, FOOD_BUSINESS_CONFIG, POSH_CONFIG]
 
 describe('law references', () => {
   it.each(RULE_SETS)('%s: no replaced Act without its current law', (_name, rules) => {
@@ -42,5 +50,40 @@ describe('law references', () => {
     expect(ref('osh_7')).toMatch(/OSH Code 2020, Section 24\(1\)\(v\)/) // canteen
     expect(ref('osh_8')).toMatch(/OSH Code 2020, Section 59/) // inter-State migrants
     expect(ref('ir_6')).toMatch(/Section 2\(o\)/) // fixed term; 2(p) is "industry"
+  })
+
+  it('licence display and POSH references point at the provision that sets the duty', () => {
+    const posh = (id: string) => POSH_COMPLIANCE_RULES.find((r) => r.questionId === id)!.governmentRef
+    expect(FOOD_COMPLIANCE_RULES.fssai_displayed.governmentRef).toContain('Regulation 2.1.4(6)')
+    expect(STATE_WISE_COMPLIANCE_RULES.FSSAI_02.governmentRef).toContain('Regulation 2.1.4(6)')
+    expect(posh('POSH_ICC_007')).toMatch(/Rule 3$/) // member fees; rule 6 is complaints
+    expect(posh('POSH_POL_006')).toContain('19(i)') // misconduct; 19(j) is report monitoring
+    expect(posh('POSH_CMP_006')).not.toContain('19(f)') // 19(f) is giving information to the committee
+  })
+
+  it.each([
+    ['DPDP', Object.values(DPDP_COMPLIANCE_RULES)],
+    ['POSH', POSH_COMPLIANCE_RULES],
+  ] as const)('%s: every reference is a legal provision or says "Good practice"', (_name, rules) => {
+    const wrong = rules.filter(
+      (r) =>
+        /best practice|OWASP/i.test(r.governmentRef) ||
+        !(/Section|Rule|Schedule/.test(r.governmentRef) || r.governmentRef.startsWith('Good practice'))
+    )
+    expect(wrong.map((r) => `${r.questionId}: ${r.governmentRef}`)).toEqual([])
+  })
+
+  it('GST: every reference names a section, rule or notification', () => {
+    const wrong = Object.values(GST_COMPLIANCE_RULES).filter((r) => !/Section|Rule|Notification/.test(r.governmentRef))
+    expect(wrong.map((r) => `${r.questionId}: ${r.governmentRef}`)).toEqual([])
+  })
+
+  it('GST: references that had the wrong clause point to the right one', () => {
+    // Rule 59(6)(e), not (d), blocks GSTR-1 after DRC-01C (Notification 38/2023).
+    expect(GST_COMPLIANCE_RULES.itc_3.governmentRef).toContain('Rule 59(6)(e)')
+    // Section 74A replaces 73 and 74 from FY 2024-25 (Finance (No. 2) Act 2024).
+    expect(GST_COMPLIANCE_RULES.ann_3.governmentRef).toContain('74A(8)')
+    // Section 52(13) is about unanswered notices, not the three-year filing limit.
+    expect(GST_COMPLIANCE_RULES.ret_4.governmentRef).not.toContain('52(13)')
   })
 })

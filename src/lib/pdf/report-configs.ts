@@ -174,7 +174,7 @@ export const POSH_CONFIG: ReportConfig = {
   legislation: [
     'Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013',
     'POSH Rules, 2013',
-    'IPC Section 354A (Sexual Harassment)',
+    'Bharatiya Nyaya Sanhita, 2023 - Section 75 (Sexual Harassment)',
     'Companies Act, 2013 (Annual Report Disclosure)',
   ],
   deadlines: [
@@ -209,11 +209,10 @@ export const FOOD_BUSINESS_CONFIG: ReportConfig = {
   legislation: [
     'Food Safety and Standards Act, 2006',
     'FSS (Licensing and Registration) Regulations, 2011',
-    'FSS (Packaging and Labeling) Regulations, 2011',
+    'FSS (Labelling and Display) Regulations, 2020',
     'Central Goods and Services Tax Act, 2017',
-    'Employees Provident Funds and Miscellaneous Provisions Act, 1952',
-    'Employees State Insurance Act, 1948',
-    'Payment of Gratuity Act, 1972',
+    'Code on Social Security, 2020 (PF, ESI, gratuity)',
+    'Code on Wages, 2019',
     'Sexual Harassment of Women at Workplace (POSH) Act, 2013',
     'State Shops and Establishments Acts',
     'State Excise Acts (for liquor service)',

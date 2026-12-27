@@ -804,7 +804,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     questionId: 'FSSAI_02',
     category: 'Food Safety (FSSAI)',
     requirement: 'FSSAI License Display on Products and Premises',
-    governmentRef: 'FSS (Licensing) Regulations 2011 - Regulation 2.1.2(4)',
+    governmentRef: 'FSS (Licensing and Registration) Regulations 2011 - Regulation 2.1.4(6) (premises) | FSS (Labelling and Display) Regulations 2020 (products)',
     officialLink: 'https://foscos.fssai.gov.in',
     deadline: 'From date of license - continuous requirement',
     penalty: 'Up to Rs.5 Lakh fine; product recall; license suspension',
