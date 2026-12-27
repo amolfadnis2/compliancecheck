@@ -115,6 +115,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   '29-acts-into-4-codes-the-complete-mapping-table': {
     assessment: LC,
     cluster: 'labour-codes',
+    calculator: 'penalty',
     hook: {
       question: 'Mapped the 29 Acts? Now check which Labour Code rules your business meets: wages, PF, ESI, gratuity, working hours, standing orders.',
       action: 'Run the free Labour Code check',
@@ -221,7 +222,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
       action: 'Check your records, free',
     },
   },
-  'employee-vs-consultant-vs-contractor-how-india-draws-the-line': { assessment: SH, cluster: 'business-compliance' },
+  'employee-vs-consultant-vs-contractor-how-india-draws-the-line': { assessment: SH, cluster: 'business-compliance', calculator: 'penalty' },
   'employee-vs-contractor-misclassification-the-real-exposure': { assessment: SH, cluster: 'business-compliance' },
   'employee-transport-compliance-checklist-under-the-labour-codes': {
     assessment: LC,
@@ -368,6 +369,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'leave-rules-under-the-labour-codes-el-cl-sl-and-encashment': {
     assessment: LC,
     cluster: 'labour-codes',
+    calculator: 'penalty',
     hook: {
       question: 'Leave is only one of the things the Labour Codes changed. Is your HR policy ready for the rest: wages, overtime, working hours, gratuity?',
       action: 'See what applies to you, free',
@@ -471,6 +473,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'the-complete-compliance-checklist-for-hospitals-and-clinics-in-india': {
     assessment: SH,
     cluster: 'business-compliance',
+    calculator: 'penalty',
     hook: {
       question: 'Run a hospital or clinic? Check your staff side first: PF, ESI, Professional Tax, gratuity and bonus.',
       action: '12 yes/no questions, free summary',
@@ -487,7 +490,7 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
   'the-complete-compliance-checklist-for-retail-chains-in-india': { assessment: SH, cluster: 'business-compliance' },
   'the-complete-compliance-checklist-for-salons-gyms-and-wellness-businesses': { assessment: SH, cluster: 'business-compliance' },
   'the-complete-compliance-checklist-for-schools-and-edtech-in-india': { assessment: SH, cluster: 'business-compliance' },
-  'the-complete-compliance-checklist-for-staffing-and-manpower-agencies': { assessment: LC, cluster: 'labour-codes' },
+  'the-complete-compliance-checklist-for-staffing-and-manpower-agencies': { assessment: LC, cluster: 'labour-codes', calculator: 'penalty' },
   'the-complete-restaurant-licence-stack-fssai-fire-trade-liquor-music': { assessment: FOOD, cluster: 'food-business' },
   'the-employers-payroll-compliance-calendar-month-by-month': { assessment: SH, cluster: 'payroll-pf-esi' },
   'the-external-member-who-qualifies-what-to-pay': {
