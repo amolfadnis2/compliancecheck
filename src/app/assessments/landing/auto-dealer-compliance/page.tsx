@@ -7,10 +7,13 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 export const metadata: Metadata = {
   title: 'Auto Dealer Compliance Assessment: Licence, GST, Labour',
-  description: 'Compliance check for 2W and 4W dealers in India: trade certificate, GST, labour, environment and workshop rules. Free summary; full report ₹2,999.',
+  description: landingDescription(ASSESSMENT_TYPES.AUTO_DEALER),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/auto-dealer-compliance',
   },
@@ -241,6 +244,8 @@ export default function AutoDealerCompliancePage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.AUTO_DEALER} containerClassName={styles.container} />
+
       <section className={styles.pricing} style={{ background: 'white' }}>
         <div className={styles.container}>
           <div className={styles.sectionHeader}><h2>Simple, Transparent Pricing</h2><p>No subscriptions. Pay only when you need an assessment.</p></div>
@@ -260,6 +265,8 @@ export default function AutoDealerCompliancePage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.AUTO_DEALER} containerClassName={styles.container} />
 
       <section className={styles.finalCta}>
         <div className={styles.container}>
