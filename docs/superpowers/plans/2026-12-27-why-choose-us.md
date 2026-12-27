@@ -193,6 +193,7 @@ expect(cleanSource('ESI Act 1948 §2A')).toBe('ESI Act 1948 §2A')
 - [ ] **Step 1: Write the failing test:** in the page source, these headings appear in this order: "Tell Us About Your Business", "Answer Yes/No Questions", "Tell Us Where to Send Your Report", "See Your Free Summary", "Pay Only for the Full Report", "Download Your PDF Report"; neither file contains `under 10 minutes` or `4 simple steps`; `site.ts` says `in about 15 minutes`.
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3: Implement.** Step 1's example card keeps employee count, industry and state; contact name, company and email move to the new step 3. Time wording: "Most take 5 to 15 minutes". Page descriptions list the six steps in order, without a step count.
+- [ ] **Step 3b (added after the stage 1 review):** two live sentences promise more than the reports give. In `src/components/results/assessment-summary.tsx`, "cites the exact section behind each gap" becomes "names the law behind each legal gap". In `src/app/about/page.tsx`, "every gap in a paid report cites the act, section or rule it comes from" becomes "every legal gap in a paid report names the law it comes from", and "the EPF and ESI Acts" becomes "the PF and ESI rules". Test both first.
 - [ ] **Step 4:** Tests, lint, build pass. Browser check at both widths. Commit "Put the free summary before payment on How it works".
 
 ### Task 10: Blog card, comparison post, llms.txt
