@@ -270,7 +270,7 @@ export function AssessmentSummary({
                 Relevant Legal References
               </CardTitle>
               <CardDescription>
-                The laws this assessment checks you against. The detailed report cites the exact section behind each gap.
+                The laws this assessment checks you against. The detailed report names the law behind each legal gap.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -296,7 +296,7 @@ export function AssessmentSummary({
             {[
               `Step-by-step fixes for all ${gapsCount} gap${gapsCount !== 1 ? 's' : ''}`,
               '30 / 60 / 90-day action plan you can hand to your team',
-              'Exact legal sections, penalties and deadlines for every gap',
+              'The law behind each legal gap, with penalties and deadlines',
               'Links to the government portal for each action',
               'PDF report, sent to your email and WhatsApp',
             ].map((item) => (

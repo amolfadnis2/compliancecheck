@@ -6,6 +6,7 @@ import { getSampleReportPath, SAMPLE_REPORT_SLUGS } from '@/lib/pdf/sample-repor
 import { GST_CATEGORIES } from '@/lib/assessments/gst-compliance-questions'
 import {
   Building2,
+  Mail,
   ClipboardCheck,
   FileCheck2,
   Download,
@@ -60,7 +61,7 @@ export default function HowItWorksPage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-full px-4 py-2 text-sm text-blue-700 font-medium mb-6">
             <Clock className="h-4 w-4" />
-            Complete in under 10 minutes
+            Most take 5 to 15 minutes
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
             How ComplianceCheck Works
@@ -87,7 +88,7 @@ export default function HowItWorksPage() {
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-3 flex items-center gap-3">
                   <Building2 className="h-6 w-6 text-blue-700" />
-                  Enter Your Company Details
+                  Tell Us About Your Business
                 </h2>
                 <p className="text-gray-600 mb-6">
                   Tell us about your business so we can tailor the assessment to your specific situation. 
@@ -96,19 +97,11 @@ export default function HowItWorksPage() {
                 
                 <Card className="border-2 border-gray-200 shadow-md">
                   <CardHeader className="bg-gray-50 border-b">
-                    <CardTitle className="text-base">Company Information</CardTitle>
-                    <CardDescription>We collect only what&apos;s needed for your assessment</CardDescription>
+                    <CardTitle className="text-base">Business details</CardTitle>
+                    <CardDescription>Only what decides which questions you see</CardDescription>
                   </CardHeader>
                   <CardContent className="pt-6">
                     <div className="grid md:grid-cols-2 gap-6">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Contact Name</label>
-                        <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">Rahul Sharma</div>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
-                        <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">TechStart Solutions Pvt Ltd</div>
-                      </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">Employee Count</label>
                         <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">51-100 employees</div>
@@ -121,15 +114,7 @@ export default function HowItWorksPage() {
                         <label className="block text-sm font-medium text-gray-700 mb-2">Registered State</label>
                         <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">Maharashtra</div>
                       </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                        <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">rahul@techstart.in</div>
-                      </div>
                     </div>
-                    <p className="text-xs text-gray-500 mt-4 flex items-center gap-1">
-                      <Shield className="h-3 w-3" />
-                      Your data is protected under DPDP Act 2023. We never share your information.
-                    </p>
                   </CardContent>
                 </Card>
               </div>
@@ -169,7 +154,7 @@ export default function HowItWorksPage() {
                       Do you submit EPF returns on or before the 15th of each month?
                     </h3>
                     <p className="text-sm text-gray-500 mb-6">
-                      EPF Act requires monthly returns by the 15th. Late filing attracts penalties.
+                      PF contributions are due by the 15th of the next month. Paying late adds interest and damages.
                     </p>
                     <div className="grid grid-cols-2 gap-4">
                       <button className="h-14 border-2 border-green-500 bg-green-50 rounded-xl flex items-center justify-center gap-2 text-green-700 font-medium hover:bg-green-100 transition-colors">
@@ -202,39 +187,41 @@ export default function HowItWorksPage() {
               </div>
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-3 flex items-center gap-3">
-                  <CreditCard className="h-6 w-6 text-blue-700" />
-                  Complete Payment
+                  <Mail className="h-6 w-6 text-blue-700" />
+                  Tell Us Where to Send Your Report
                 </h2>
                 <p className="text-gray-600 mb-6">
-                  After completing the assessment, securely pay via Razorpay. We accept UPI, cards, 
-                  net banking, and wallets. You only pay once — no recurring subscriptions.
+                  Your answers are done. Tell us who the report is for and where to save it.
                 </p>
                 
                 <Card className="border-2 border-gray-200 shadow-md">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-6">
+                  <CardHeader className="bg-gray-50 border-b">
+                    <CardTitle className="text-base">Your contact details</CardTitle>
+                    <CardDescription>Asked after the questions, just before your summary</CardDescription>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <p className="font-medium text-gray-900">Labour Code Readiness Assessment</p>
-                        <p className="text-sm text-gray-500">One-time payment • Instant access</p>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Your name</label>
+                        <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">Rahul Sharma</div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-2xl font-bold text-gray-900">Pay Now</p>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">rahul@techstart.in</div>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">WhatsApp number</label>
+                        <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">98765 43210</div>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                        <div className="h-10 bg-gray-100 rounded-md border flex items-center px-3 text-gray-500">TechStart Solutions Pvt Ltd</div>
                       </div>
                     </div>
-                    <div className="border rounded-lg p-4 bg-gray-50">
-                      <p className="text-sm font-medium text-gray-700 mb-3">Payment Methods</p>
-                      <div className="flex flex-wrap gap-3">
-                        <span className="px-3 py-1.5 bg-white border rounded text-sm">UPI</span>
-                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Credit Card</span>
-                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Debit Card</span>
-                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Net Banking</span>
-                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Wallets</span>
-                      </div>
-                    </div>
-                    <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 mt-4 flex items-center gap-1">
                       <Shield className="h-3 w-3" />
-                      Secured by Razorpay • PCI DSS Compliant
-                    </div>
+                      Your data is protected under DPDP Act 2023. We never share your information.
+                    </p>
                   </CardContent>
                 </Card>
               </div>
@@ -252,10 +239,10 @@ export default function HowItWorksPage() {
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-3 flex items-center gap-3">
                   <FileCheck2 className="h-6 w-6 text-blue-700" />
-                  View Your Results Summary
+                  See Your Free Summary
                 </h2>
                 <p className="text-gray-600 mb-6">
-                  Instantly see your compliance score with category-wise breakdowns. 
+                  See your compliance score for free, with category-wise breakdowns. 
                   Understand exactly where you stand and what needs attention.
                 </p>
                 
@@ -340,11 +327,60 @@ export default function HowItWorksPage() {
           </div>
 
           {/* Step 5 */}
+          <div className="relative mb-16">
+            <div className="flex items-start gap-8">
+              <div className="flex-shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-blue-700 text-white flex items-center justify-center text-xl font-bold shadow-lg">
+                  5
+                </div>
+              </div>
+              <div className="flex-1">
+                <h2 className="text-2xl font-bold text-gray-900 mb-3 flex items-center gap-3">
+                  <CreditCard className="h-6 w-6 text-blue-700" />
+                  Pay Only for the Full Report
+                </h2>
+                <p className="text-gray-600 mb-6">
+                  The summary is free. To unlock the full report, pay securely via Razorpay. We accept UPI, cards, 
+                  net banking, and wallets. You only pay once — no recurring subscriptions.
+                </p>
+                
+                <Card className="border-2 border-gray-200 shadow-md">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <div>
+                        <p className="font-medium text-gray-900">Labour Code Readiness Assessment</p>
+                        <p className="text-sm text-gray-500">One-time payment • Instant access</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-2xl font-bold text-gray-900">{fullPriceLabel(ASSESSMENT_TYPES.LABOUR_CODE)}</p>
+                      </div>
+                    </div>
+                    <div className="border rounded-lg p-4 bg-gray-50">
+                      <p className="text-sm font-medium text-gray-700 mb-3">Payment Methods</p>
+                      <div className="flex flex-wrap gap-3">
+                        <span className="px-3 py-1.5 bg-white border rounded text-sm">UPI</span>
+                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Credit Card</span>
+                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Debit Card</span>
+                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Net Banking</span>
+                        <span className="px-3 py-1.5 bg-white border rounded text-sm">Wallets</span>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
+                      <Shield className="h-3 w-3" />
+                      Secured by Razorpay • PCI DSS Compliant
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+
+          {/* Step 6 */}
           <div className="relative">
             <div className="flex items-start gap-8">
               <div className="flex-shrink-0">
                 <div className="w-14 h-14 rounded-2xl bg-green-600 text-white flex items-center justify-center text-xl font-bold shadow-lg">
-                  5
+                  6
                 </div>
               </div>
               <div className="flex-1">
@@ -487,7 +523,7 @@ export default function HowItWorksPage() {
               Example: the GST Compliance Health Check
             </h2>
             <p className="text-gray-600 max-w-3xl mx-auto">
-              The same five steps, applied to GST. You only answer the questions that fit your
+              The same process, applied to GST. You only answer the questions that fit your
               registration, turnover and set-up, and you can download the full sample report below
               before you pay anything.
             </p>
@@ -934,7 +970,7 @@ export default function HowItWorksPage() {
             Ready to Check Your Compliance?
           </h2>
           <p className="text-blue-100 text-lg mb-8">
-            Start your assessment now and see your free compliance summary in under 10 minutes.
+            Start your assessment now and see your free compliance summary.
           </p>
           <Link href="/assessment/statutory-health">
             <Button size="lg" className="bg-white text-blue-800 hover:bg-gray-100 text-lg px-8 py-6">
