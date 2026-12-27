@@ -13,7 +13,7 @@
 
 import type { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
-import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, MATERNITY_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export type StateWiseComplianceRule = ComplianceRule;
 
@@ -492,7 +492,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'Code on Social Security, 2020 - Section 60 (replaced the Maternity Benefit Act, 1961 from 21 Nov 2025)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'In force (26 weeks since 1 April 2017; now Code on Social Security s.60)',
-    penalty: 'Penalties under the Code on Social Security 2020 (s.133)',
+    penalty: MATERNITY_PENALTY,
     actionIfNonCompliant: [
       'Update maternity leave policy to provide 26 weeks for first two children',
       '12 weeks for third child onwards',

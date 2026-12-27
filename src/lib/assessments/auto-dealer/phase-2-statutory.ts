@@ -179,7 +179,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'ESI contributions not deposited by 15th or Form 6 return overdue.',
       recommendation: 'Configure payroll to calculate ESI correctly; file Form 6 returns by 11 May and 11 Nov; clear arrears with 12% interest.',
       timeline: '30_days',
-      penaltyExposure: `${ESI_LATE_PENALTY}. Not filing returns also draws penalties under the Code on Social Security 2020 (s.133)`,
+      penaltyExposure: `${ESI_LATE_PENALTY}. Not filing returns: fine up to Rs.50,000 (Code on Social Security 2020 s.133(e))`,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 10),

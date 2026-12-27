@@ -103,4 +103,11 @@ describe('Labour Code fines and wage due dates', () => {
     expect(LABOUR_CODE_RULES.ir_1.penalty).toContain('s.86(20)')
     expect(LABOUR_CODE_RULES.ir_5.penalty).toContain('Rs.50,000 to Rs.1 lakh')
   })
+
+  it('quotes Code on Social Security s.133', () => {
+    expect(LABOUR_CODE_RULES.ss_1.penalty).toContain('1 to 3 years and a Rs.1 lakh fine')
+    expect(LABOUR_CODE_RULES.ss_4.penalty).toContain('s.133(g)')
+    expect(LABOUR_CODE_RULES.ss_6.penalty).toContain('up to 6 months')
+    expect(LABOUR_CODE_RULES.ss_8.penalty).toContain('s.133(m)')
+  })
 })

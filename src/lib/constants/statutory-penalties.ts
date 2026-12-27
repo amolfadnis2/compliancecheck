@@ -7,8 +7,8 @@
 //   They replace the 1950 Regulations except for things done or omitted earlier.
 // - Interest of 12% a year: S.O. 2698(E), 29 May 2026: https://www.labour.gov.in/static/uploads/2026/06/730db9e9a2b244dba77b741b37fd842d.pdf
 // - FSS Act 2006, s. 63 (as amended from 7 Nov 2023), Health Ministry copy: https://www.mohfw-dohfw.gov.in/static/uploads/2026/10/909196b66389b2a2fdcdbde474952184.pdf
-// The fine and jail amounts in Code on Social Security ss. 133-134 are left out on
-// purpose: they could not be read in an official copy. Add them once confirmed.
+// - Code on Social Security 2020, ss. 133-134 (checked 27 Dec 2026), Gazette copy:
+//   https://www.labour.gov.in/static/uploads/2025/07/b0620548445580767b5c0d18c95c26f7.pdf
 
 export const PF_LATE_PENALTY =
   'Interest at 12% a year plus damages, for each month of delay, of 0.25% of the arrears (up to 2 months late), 0.5% (2 to 4 months) or 1% (over 4 months). Damages cannot exceed the arrears'
@@ -41,12 +41,15 @@ export const IR_OTHER_BREACH_PENALTY = 'Fine up to Rs.1 lakh (Industrial Relatio
 
 /** Not registered, so contributions were not paid either. */
 export const SOCIAL_SECURITY_UNREGISTERED_PENALTY =
-  'Back contributions with 12% interest a year and monthly damages, plus penalties under the Code on Social Security 2020 (s.133)'
+  'Back contributions with 12% interest a year and monthly damages. Not paying contributions is an offence under the Code on Social Security 2020 (s.133): imprisonment of 1 to 3 years and a Rs.1 lakh fine if the employee share was deducted but not paid, or 2 to 6 months and a Rs.50,000 fine in other cases'
 
 export const GRATUITY_UNPAID_PENALTY =
-  'Not paying gratuity: interest from the due date, plus penalties under the Code on Social Security 2020 (s.133)'
+  'Not paying gratuity: interest from the due date, plus imprisonment up to 1 year and/or fine up to Rs.50,000 (Code on Social Security 2020 s.133(g))'
 
 export const FSSAI_NO_LICENCE_PENALTY = 'Penalty up to Rs.10 lakh for running without a licence (FSS Act s.63)'
 
-/** Maternity, creche and gig worker duties under the Code. */
-export const SOCIAL_SECURITY_BREACH_PENALTY = 'Penalties under the Code on Social Security 2020 (s.133)'
+export const MATERNITY_PENALTY =
+  'Not giving maternity benefit: imprisonment up to 6 months and/or fine up to Rs.50,000 (Code on Social Security 2020 s.133(i))'
+
+/** Creche and gig worker duties: breaches with no penalty of their own. */
+export const SOCIAL_SECURITY_BREACH_PENALTY = 'Fine up to Rs.50,000 (Code on Social Security 2020 s.133(m))'

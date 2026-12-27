@@ -6,7 +6,7 @@
 
 import { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
-import { ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, OSH_BREACH_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY, WAGES_OTHER_BREACH_PENALTY, WAGES_UNDERPAID_PENALTY } from '@/lib/constants/statutory-penalties';
+import { ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, MATERNITY_PENALTY, OSH_BREACH_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY, WAGES_OTHER_BREACH_PENALTY, WAGES_UNDERPAID_PENALTY } from '@/lib/constants/statutory-penalties';
 
 /**
  * LABOUR CODE COMPLIANCE RULES
@@ -289,7 +289,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Code on Social Security 2020, Section 60-67; Maternity Benefit Act 1961',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous compliance; payments due on regular pay dates',
-    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
+    penalty: MATERNITY_PENALTY,
     actionIfNonCompliant: [
       'Update maternity policy to reflect new entitlements',
       '26 weeks paid leave for first two children',
