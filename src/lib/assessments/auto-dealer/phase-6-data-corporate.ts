@@ -23,7 +23,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'dpdp',
-    source: 'Research §4.11, DPDP Act 2023 §5, DPDP Rules 2025 Rule 3 (gazette 14 Nov 2025)',
+    source: 'DPDP Act 2023, Section 5; DPDP Rules 2025, Rule 3',
     gapTemplate: {
       finding: 'Privacy notice not issued at all customer data-collection touchpoints.',
       recommendation: 'Design a compliant privacy notice covering: purpose, data categories, retention, rights, grievance mechanism. Embed in test-drive form, KYC, service intake. Prepare translations for dominant local language.',
@@ -41,7 +41,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'dpdp',
-    source: 'Research §4.11, DPDP Act 2023 §6',
+    source: 'DPDP Act 2023, Section 6',
     gapTemplate: {
       finding: 'Customer consent is bundled with T&C or not purpose-specific.',
       recommendation: 'Implement separate consent checkboxes for each purpose (mandatory fulfilment vs. optional marketing); use positive opt-in for marketing; store consent records with timestamp.',
@@ -59,7 +59,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'dpdp',
-    source: 'Research §4.11, DPDP Rules 2025 Rule 6',
+    source: 'Good practice (supports DPDP Act 2023, Section 8(4))',
     gapTemplate: {
       finding: 'Data inventory not completed — customer data flows not mapped.',
       recommendation: 'Conduct data discovery workshop; map all data categories, systems (DMS, CRM, OEM portal), retention periods, and cross-border transfer points; document as ROPA (Records of Processing Activities).',
@@ -77,7 +77,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'dpdp',
-    source: 'Research §4.11, DPDP Rules 2025 Rule 6',
+    source: 'DPDP Act 2023, Section 8(2); DPDP Rules 2025, Rule 6(1)(f)',
     gapTemplate: {
       finding: 'DPAs not in place with DMS vendor, OEM portal, or telecalling agency.',
       recommendation: 'Identify all data processors; request DPA from each; ensure DPA covers: purpose limitation, security obligations, breach notification, sub-processor restrictions, data deletion on termination.',
@@ -95,7 +95,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'dpdp',
-    source: 'Research §4.11, DPDP Act 2023 §8(6)',
+    source: 'DPDP Act 2023, Section 8(6); DPDP Rules 2025, Rule 7',
     gapTemplate: {
       finding: 'Breach response playbook not documented.',
       recommendation: 'Draft incident-response procedure covering: detection, containment, assessment (threshold: >100 affected), notification to DPB (72 hrs) and customers (immediate). Test with tabletop exercise annually.',
@@ -113,7 +113,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 5,
     complianceArea: 'dpdp',
-    source: 'Research §4.11, DPDP Act 2023 §12-15',
+    source: 'DPDP Act 2023, Sections 11 to 14; DPDP Rules 2025, Rule 14',
     gapTemplate: {
       finding: 'Customer data rights process not operationalised.',
       recommendation: 'Set up a dedicated email / web form for data rights requests; assign a Privacy Officer to respond within 30 days; document all responses; link from privacy notice.',
@@ -135,7 +135,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 7,
     complianceArea: 'companies_act',
-    source: 'Research §4.13, Companies Act 2013 §92, §137',
+    source: 'Companies Act 2013, Sections 92 and 137',
     gapTemplate: {
       finding: 'MCA annual filings (AOC-4 / MGT-7) not confirmed as filed on time.',
       recommendation: 'File AOC-4 within 30 days of AGM; MGT-7 within 60 days; ensure all directors have updated DIN KYC (DIR-3 KYC) by 30 Sep. Engage company secretary for tracking.',
@@ -154,7 +154,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'companies_act',
-    source: 'Research §4.13, Companies Act 2013 §88, §173, §96',
+    source: 'Companies Act 2013, Sections 88, 96 and 173',
     gapTemplate: {
       finding: 'Board meetings or AGM not held within statutory timeline.',
       recommendation: 'Schedule all 4 board meetings at year start; hold AGM by 30 Sep (31 Dec for first year); update statutory registers; maintain minutes book.',
@@ -173,7 +173,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'csr',
-    source: 'Research §4.13, Companies Act 2013 §135',
+    source: 'Companies Act 2013, Section 135',
     gapTemplate: {
       finding: 'CSR threshold crossed but policy not adopted or 2% spend not executed.',
       recommendation: 'Adopt CSR policy; constitute CSR committee (>=3 directors); execute 2% average net-profit spend; file Form CSR-2 with ROC by 31 Mar.',
@@ -192,7 +192,7 @@ export const PHASE6_DATA_CORPORATE_QUESTIONS: AutoDealerQuestion[] = [
     type: 'yes_no',
     weight: 6,
     complianceArea: 'lease',
-    source: 'Research §4.13, Registration Act 1908 §17',
+    source: 'Registration Act 1908, Section 17',
     gapTemplate: {
       finding: 'Lease deed(s) not registered or renewal not tracked.',
       recommendation: 'Register all leases >=12 months with local Sub-Registrar; pay stamp duty (state-variable: typically 1-5% of annual rent x term); set 90-day renewal reminder; maintain executed lease file.',
