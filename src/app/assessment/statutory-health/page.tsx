@@ -9,6 +9,7 @@ import { AssessmentProgress } from '@/components/assessment/assessment-progress'
 import { YesNoButtons } from '@/components/assessment/yes-no-buttons'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
 import { validatePartnerFirm } from '@/lib/partner/partner-store'
+import { focusFirstError } from '@/lib/assessments/focus-first-error'
 import {
   BusinessDetailsFields,
   type BusinessDetailsValue,
@@ -134,13 +135,13 @@ export default function StatutoryHealthAssessmentPage() {
     setRestoredContact(undefined)
   }
 
-  const onBusinessSubmit = (e: React.FormEvent) => {
+  const onBusinessSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const errs = validateBusiness(business)
     setBusinessErrors(errs)
     const partnerErr = validatePartnerFirm()
     setPartnerError(partnerErr)
-    if (Object.keys(errs).length > 0 || partnerErr) return
+    if (Object.keys(errs).length > 0 || partnerErr) return focusFirstError(e.currentTarget)
     setStep('questions')
     assessmentTracking.trackStart()
   }

@@ -155,16 +155,16 @@ export const CLUSTER_HUBS: ClusterHub[] = [
 ]
 
 /**
- * Top posts by visitors (PostHog, October 2026) — featured on /blog.
+ * Top posts by visitors (PostHog, last 60 days to 28 December 2026) — featured on /blog.
  * Update when the traffic mix changes.
  */
 export const FEATURED_POST_SLUGS = [
   'the-2027-master-compliance-calendar-all-laws-one-page',
   'leave-rules-under-the-labour-codes-el-cl-sl-and-encashment',
-  'posh-act-icc-requirements',
+  'the-external-member-who-qualifies-what-to-pay',
+  'canteen-creche-and-restroom-thresholds-explained',
+  '29-acts-into-4-codes-the-complete-mapping-table',
   'professional-tax-state-wise-guide',
-  'pf-esi-applicability-employer-guide',
-  'factory-licence-under-the-osh-code-thresholds-and-process',
 ]
 
 export function getClusterHub(key: string): ClusterHub | null {

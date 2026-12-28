@@ -24,6 +24,7 @@ import { ASSESSMENT_TYPES, ASSESSMENT_PRICES } from '@/lib/constants/assessment-
 import { useAssessmentTracking, analytics } from '@/lib/analytics'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
 import { validatePartnerFirm } from '@/lib/partner/partner-store'
+import { focusFirstError } from '@/lib/assessments/focus-first-error'
 import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft'
 import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit'
 import type { DraftStage } from '@/lib/assessments/draft'
@@ -403,13 +404,13 @@ export default function FoodBusinessAssessmentPage() {
   // ============================================================================
 
   // Step 0: Business details (contact details come after the questions)
-  const onBusinessSubmit = (e: React.FormEvent) => {
+  const onBusinessSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const errs = validateBusiness(business)
     setBusinessErrors(errs)
     const partnerErr = validatePartnerFirm()
     setPartnerError(partnerErr)
-    if (Object.keys(errs).length > 0 || partnerErr) return
+    if (Object.keys(errs).length > 0 || partnerErr) return focusFirstError(e.currentTarget)
 
     // Pre-populate state (and size when unambiguous) so applicability skips those questions
     setApplicabilityResponses(prev => ({ ...prev, ...prefillFromBusiness(business) }))
