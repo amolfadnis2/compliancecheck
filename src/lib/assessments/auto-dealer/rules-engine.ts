@@ -132,6 +132,7 @@ export function computePhaseScores(
 
       // "not_applicable" answers are excluded from both numerator and denominator (Fix #5)
       if (answer === 'not_applicable') continue
+      if (!answer && q.addedLater) continue
 
       maxPoints += q.weight
 

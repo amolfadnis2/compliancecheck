@@ -7,6 +7,8 @@ import { describe, it, expect } from 'vitest'
 import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicability-questions'
 import { PHASE2_STATUTORY_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-2-statutory'
 import { PHASE4_DEALER_SPECIFIC_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-4-dealer-specific'
+import { computePhaseScores } from '@/lib/assessments/auto-dealer/rules-engine'
+import type { ApplicabilityProfile } from '@/types/auto-dealer'
 import { GST_COMPLIANCE_RULES } from '@/lib/assessments/gst-compliance-rules'
 import { STATE_WISE_COMPLIANCE_RULES } from '@/lib/pdf/state-wise-compliance-rules'
 import { STATUTORY_HEALTH_COMPLIANCE_RULES } from '@/lib/pdf/statutory-health-compliance-rules'
@@ -50,6 +52,33 @@ describe('2026 law changes', () => {
   it('old-return advice warns that ITC for 2025-26 and earlier has lapsed', () => {
     for (const id of ['ret_1', 'ret_4']) {
       expect(GST_COMPLIANCE_RULES[id].actionIfNonCompliant.join(' ')).toMatch(/16\(4\).*2025-26 and earlier.*30 November 2026/)
+    }
+  })
+})
+
+describe('changes confirmed on 1 January 2027', () => {
+  it('GST reports carry the 1 April 2027 filing limit, late-fee relief and blocked-credit changes', () => {
+    expect(GST_COMPLIANCE_RULES.ret_4.deadline).toMatch(/31 March 2027.*30 November after the financial year/)
+    expect(GST_COMPLIANCE_RULES.ret_1.actionIfNonCompliant.join(' ')).toMatch(/From 1 April 2027, no CGST late fee.*does not cover GSTR-1/)
+    expect(GST_COMPLIANCE_RULES.itc_5.actionIfNonCompliant.join(' ')).toMatch(/From 1 April 2027, outdoor catering, life and health insurance/)
+    expect(JSON.stringify(GST_COMPLIANCE_RULES)).not.toMatch(/recommended waiving/)
+  })
+
+  it('Auto Dealer asks about used vehicles without changing the score of reports finished earlier', () => {
+    const used = q('AD_P4_021')
+    expect(used.source).toMatch(/G\.S\.R\. 1059\(E\)/)
+    const score = (responses: Record<string, string>) =>
+      computePhaseScores({} as ApplicabilityProfile, [{ ...q('AD_P4_001') }, used], responses).find((s) => s.phase === 4)!.score
+    expect(score({ AD_P4_001: 'yes' })).toBe(100)
+    expect(score({ AD_P4_001: 'yes', AD_P4_021: 'not_applicable' })).toBe(100)
+    expect(score({ AD_P4_001: 'yes', AD_P4_021: 'no' })).toBeLessThan(100)
+  })
+
+  it('the GST posts no longer call the Acts pending', () => {
+    for (const slug of ['gst-amendment-bills-2026-what-changes-for-small-businesses', 'igst-amendment-bill-2026-export-of-services', 'cgst-amendment-bill-2026-clause-by-clause-for-tax-professionals']) {
+      const post = readFileSync(`content/blog/${slug}.mdx`, 'utf8')
+      expect(post).not.toMatch(/pending (as of|in the Lok Sabha|in Parliament)|if (it is )?enacted/i)
+      expect(post).toMatch(/31 December 2026/)
     }
   })
 })

@@ -1,4 +1,4 @@
-import { INTEREST_RATE_PERCENT, LATE_FEE, PROPOSED_3B_WAIVER, TIME_BAR_YEARS } from './constants'
+import { GST_AMENDMENT_2026_START, GSTR3B_LATE_FEE_RELIEF, INTEREST_RATE_PERCENT, LATE_FEE, TIME_BAR_YEARS } from './constants'
 
 export const RETURN_TYPES = [
   { id: 'GSTR-3B', label: 'GSTR-3B (monthly / quarterly summary return)' },
@@ -30,9 +30,11 @@ export interface LateReturnResult {
   cap: number
   interest: number
   total: number
+  /** Last day this return can be filed (ISO). */
+  lastFilingDate: string
   timeBarred: boolean
-  /** True when the proposed (not notified) 57th Council GSTR-3B waiver would cover this return. */
-  proposedWaiverWouldApply: boolean
+  /** True when the Sec 47(1) proviso (due dates from 1 April 2027) covers this GSTR-3B. Not deducted from lateFee. */
+  lateFeeReliefApplies: boolean
 }
 
 const DAY_MS = 86_400_000
@@ -46,10 +48,28 @@ export function daysBetween(fromIso: string, toIso: string): number {
   return Math.max(0, Math.round((parseDate(toIso) - parseDate(fromIso)) / DAY_MS))
 }
 
-/** True once the 3-year window from the due date has passed on `todayIso`. */
-export function isTimeBarred(dueDateIso: string, todayIso: string): boolean {
+const toIso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
+/**
+ * Last day a return can be filed. Three years from its due date; from 1 April
+ * 2027, GSTR-1 / 3B / 4 close on 30 November after the financial year instead.
+ * Our reading: the amending Act has no saving clause, so a period whose
+ * 30 November has already passed closes on 31 March 2027. Ignores the earlier
+ * cut-off when the annual return has been filed (the page says so).
+ */
+export function lastFilingDate(dueDateIso: string, returnType: ReturnType): string {
   const [y, m, d] = dueDateIso.split('-').map(Number)
-  return parseDate(todayIso) > Date.UTC(y + TIME_BAR_YEARS, m - 1, d)
+  const threeYears = toIso(Date.UTC(y + TIME_BAR_YEARS, m - 1, d))
+  if (returnType === 'GSTR-9' || threeYears < GST_AMENDMENT_2026_START) return threeYears
+  // March returns fall due in April (or are extended into it), so Jan-Apr due dates belong to the year just ending.
+  const fyEndYear = returnType === 'GSTR-4' || m <= 4 ? y : y + 1
+  const november30 = `${fyEndYear}-11-30`
+  return november30 < GST_AMENDMENT_2026_START ? toIso(parseDate(GST_AMENDMENT_2026_START) - DAY_MS) : november30
+}
+
+/** True once the filing window has closed on `todayIso`. */
+export function isTimeBarred(dueDateIso: string, todayIso: string, returnType: ReturnType = 'GSTR-3B'): boolean {
+  return todayIso > lastFilingDate(dueDateIso, returnType)
 }
 
 function lateFeeCap(input: LateReturnInput): { perDay: number; cap: number } {
@@ -65,7 +85,7 @@ function lateFeeCap(input: LateReturnInput): { perDay: number; cap: number } {
   return { perDay: LATE_FEE.perDay, cap: band.cap }
 }
 
-/** Filed by the last day of the due date's month (the proposed waiver's condition). */
+/** Filed by the last day of the due date's month (the Sec 47(1) proviso's condition). */
 function filedWithinDueMonth(dueIso: string, filingIso: string): boolean {
   const [y, m] = dueIso.split('-').map(Number)
   return parseDate(filingIso) < Date.UTC(y, m, 1)
@@ -78,10 +98,11 @@ export function calculateLateReturn(input: LateReturnInput, todayIso: string): L
   const lateFeeCgst = Math.round(lateFee / 2)
   const tax = Math.max(0, input.cashTaxPaidLate ?? 0)
   const interest = input.nilReturn ? 0 : Math.round(tax * INTEREST_RATE_PERCENT / 100 * daysLate / 365)
-  const proposedWaiverWouldApply =
+  const lateFeeReliefApplies =
     input.returnType === 'GSTR-3B' &&
+    input.dueDate >= GST_AMENDMENT_2026_START &&
     daysLate > 0 &&
-    (input.priorYearTurnover ?? 0) <= PROPOSED_3B_WAIVER.turnoverUpTo &&
+    (input.priorYearTurnover ?? 0) <= GSTR3B_LATE_FEE_RELIEF.turnoverUpTo &&
     filedWithinDueMonth(input.dueDate, input.filingDate)
   return {
     daysLate,
@@ -91,8 +112,9 @@ export function calculateLateReturn(input: LateReturnInput, todayIso: string): L
     cap,
     interest,
     total: lateFee + interest,
-    timeBarred: isTimeBarred(input.dueDate, todayIso),
-    proposedWaiverWouldApply,
+    lastFilingDate: lastFilingDate(input.dueDate, input.returnType),
+    timeBarred: isTimeBarred(input.dueDate, todayIso, input.returnType),
+    lateFeeReliefApplies,
   }
 }
 

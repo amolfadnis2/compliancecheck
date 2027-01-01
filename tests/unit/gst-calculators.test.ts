@@ -6,7 +6,7 @@ import {
   calculateLateReturn,
   summariseExposure,
   isTimeBarred,
-  PROPOSED_3B_WAIVER,
+  lastFilingDate,
   type LateReturnInput,
 } from '@/lib/calculators/gst'
 
@@ -100,13 +100,25 @@ describe('late fee and interest', () => {
     expect(isTimeBarred('2023-10-20', '2026-10-21')).toBe(true)
     expect(isTimeBarred('2023-10-20', '2026-10-20')).toBe(false)
   })
-  it('keeps the 57th Council waiver off by default and only flags where it would apply', () => {
-    expect(PROPOSED_3B_WAIVER.notified).toBe(false)
-    const r = calculateLateReturn(base, '2026-12-13')
+  it('closes GSTR-1, 3B and 4 on 30 November after the year from 1 April 2027 (Act 26 of 2026)', () => {
+    expect(lastFilingDate('2024-01-20', 'GSTR-3B')).toBe('2027-01-20') // 3 years ends before the Act starts
+    expect(lastFilingDate('2024-04-20', 'GSTR-3B')).toBe('2027-03-31') // March 2024
+    expect(lastFilingDate('2026-04-20', 'GSTR-3B')).toBe('2027-03-31') // March 2026
+    expect(lastFilingDate('2026-05-20', 'GSTR-3B')).toBe('2027-11-30') // April 2026
+    expect(lastFilingDate('2027-04-11', 'GSTR-1')).toBe('2027-11-30') // March 2027
+    expect(lastFilingDate('2026-06-30', 'GSTR-4')).toBe('2027-03-31') // FY 2025-26
+    expect(lastFilingDate('2025-12-31', 'GSTR-9')).toBe('2028-12-31') // Sec 44 unchanged
+    expect(isTimeBarred('2026-04-20', '2027-03-31')).toBe(false)
+    expect(isTimeBarred('2026-04-20', '2027-04-01')).toBe(true)
+  })
+  it('flags the GSTR-3B late-fee relief only for due dates from 1 April 2027 and never deducts it', () => {
+    expect(calculateLateReturn(base, '2026-12-13').lateFeeReliefApplies).toBe(false)
+    const may = { ...base, dueDate: '2027-05-20', filingDate: '2027-05-30' }
+    const r = calculateLateReturn(may, '2027-06-01')
     expect(r.lateFee).toBe(500)
-    expect(r.proposedWaiverWouldApply).toBe(true)
-    expect(calculateLateReturn({ ...base, filingDate: '2026-11-02' }, '2026-12-13').proposedWaiverWouldApply).toBe(false)
-    expect(calculateLateReturn({ ...base, returnType: 'GSTR-1' }, '2026-12-13').proposedWaiverWouldApply).toBe(false)
+    expect(r.lateFeeReliefApplies).toBe(true)
+    expect(calculateLateReturn({ ...may, filingDate: '2027-06-01' }, '2027-06-01').lateFeeReliefApplies).toBe(false)
+    expect(calculateLateReturn({ ...may, returnType: 'GSTR-1' }, '2027-06-01').lateFeeReliefApplies).toBe(false)
   })
   it('sums exposure across returns', () => {
     const s = summariseExposure([base, { ...base, returnType: 'GSTR-1', cashTaxPaidLate: 0 }], '2026-12-13')
