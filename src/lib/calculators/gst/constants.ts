@@ -75,6 +75,15 @@ export const INTEREST_RATE_PERCENT = 18
 export const TIME_BAR_YEARS = 3
 
 /**
+ * General start date of the CGST (Amendment) Act, 2026 (No. 26 of 2026, assent
+ * 31 Dec 2026): https://egazette.gov.in/WriteReadData/2026/279233.pdf
+ * From this date returns under Sec 37 and 39 (GSTR-1, GSTR-3B, GSTR-4) close on
+ * 30 November after the financial year (or on filing the annual return, if
+ * earlier). GSTR-9 (Sec 44, not amended) keeps the 3-year limit.
+ */
+export const GST_AMENDMENT_2026_START = '2027-04-01'
+
+/**
  * Late fee per day (CGST + SGST combined) and caps.
  * GSTR-3B / GSTR-1: Notifications 19/2021 & 20/2021-CT.
  * GSTR-4: Notification 21/2021-CT. GSTR-9: Notification 07/2023-CT.
@@ -97,12 +106,11 @@ export const LATE_FEE = {
 } as const
 
 /**
- * 57th GST Council (8 Oct 2026) recommended waiving the GSTR-3B late fee for
- * taxpayers with prior-year turnover up to ₹5 crore who file by the end of the
- * due month. NOT NOTIFIED as of the review date — off by default.
+ * Sec 47(1) proviso, from GST_AMENDMENT_2026_START: no late fee on a GSTR-3B
+ * filed by the last day of its due month when preceding-year turnover was up to
+ * ₹5 crore. Covers the CGST half; the SGST half needs each State's amendment.
  */
-export const PROPOSED_3B_WAIVER = {
-  notified: false,
+export const GSTR3B_LATE_FEE_RELIEF = {
   turnoverUpTo: 5 * CRORE,
 } as const
 

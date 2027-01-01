@@ -8,7 +8,7 @@
 
 import type { AutoDealerQuestion, ApplicabilityProfile } from '@/types/auto-dealer'
 import { employeeGte, operatesInPTState, turnoverGte } from './rules-engine'
-import { ESI_LATE_PENALTY, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties'
+import { ESI_LATE_PENALTY, GRATUITY_UNPAID_PENALTY, OSH_BREACH_PENALTY, PF_LATE_PENALTY, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY, WAGES_OTHER_BREACH_PENALTY, WAGES_UNDERPAID_PENALTY } from '@/lib/constants/statutory-penalties'
 
 export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
   // --------------------------------------------------------------------------
@@ -18,16 +18,16 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     id: 'AD_P2_001',
     phase: 2,
     text: 'Are appointment letters issued in writing to ALL workers, including contract staff and apprentices?',
-    helpText: 'Under the OSH Code 2020, appointment letters are mandatory for all workers. Penalty for non-issuance: up to Rs.50,000 per default under Occupational Safety Code.',
+    helpText: 'Under the OSH Code 2020 s.6(1)(f), every employee must get a letter of appointment.',
     type: 'yes_no',
     weight: 8,
     complianceArea: 'wages',
     source: 'OSH Code 2020, Section 6(1)(f)',
     gapTemplate: {
-      finding: 'Appointment letters not issued to all workers — OSH Code violation.',
+      finding: 'Appointment letters not issued to all workers — OSH Code breach.',
       recommendation: 'Issue appointment letters to all employees (permanent, fixed-term, contract, apprentice) stating wages, terms, and designation. Use bilingual format where required by state.',
       timeline: '30_days',
-      penaltyExposure: 'Up to Rs.50,000 per default; further Rs.1,000/day for continuing default',
+      penaltyExposure: OSH_BREACH_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 1),
@@ -36,7 +36,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     id: 'AD_P2_002',
     phase: 2,
     text: 'Are wages paid to all workers by the 7th of the following month via bank transfer or digital payment?',
-    helpText: 'Code on Wages 2019 requires wages to be paid within 7 days (establishments with <1,000 workers) via bank/digital. Cash payments attract additional scrutiny.',
+    helpText: 'Code on Wages 2019 s.17: monthly wages are due by the 7th of the next month, whatever the number of workers. Pay by bank or digital transfer so you can prove the date.',
     type: 'yes_no',
     weight: 8,
     complianceArea: 'wages',
@@ -45,7 +45,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Wages not paid within statutory timeline or via non-compliant mode.',
       recommendation: 'Configure payroll to credit all wages by 7th of month. Maintain Form X wage register electronically.',
       timeline: '30_days',
-      penaltyExposure: 'Up to Rs.50,000 per default; delayed wages attract interest at prescribed rate',
+      penaltyExposure: WAGES_OTHER_BREACH_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 1),
@@ -81,7 +81,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Minimum wages may not be aligned to current rates including latest VDA revision.',
       recommendation: 'Check state labour department portal for latest minimum wages (revised semi-annually). Maintain Form X with current rates. Arrears, if any, must be paid within 3 years.',
       timeline: '30_days',
-      penaltyExposure: 'Rs.500 per default (Minimum Wages Act); repeat = Rs.1,000; imprisonment up to 6 months',
+      penaltyExposure: WAGES_UNDERPAID_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 1),
@@ -179,7 +179,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'ESI contributions not deposited by 15th or Form 6 return overdue.',
       recommendation: 'Configure payroll to calculate ESI correctly; file Form 6 returns by 11 May and 11 Nov; clear arrears with 12% interest.',
       timeline: '30_days',
-      penaltyExposure: `${ESI_LATE_PENALTY}. Not filing returns also draws penalties under the Code on Social Security 2020 (s.133)`,
+      penaltyExposure: `${ESI_LATE_PENALTY}. Not filing returns: fine up to Rs.50,000 (Code on Social Security 2020 s.133(e))`,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 10),
@@ -317,7 +317,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Statutory bonus not confirmed as paid by statutory deadline.',
       recommendation: 'Calculate allocable surplus; pay minimum 8.33% bonus by 30 Nov (March YE); maintain Form A, B, C, D registers; submit Form D to Labour Commissioner by 31 Jan.',
       timeline: '30_days',
-      penaltyExposure: 'Imprisonment up to 6 months and/or fine up to Rs.1,000 per default',
+      penaltyExposure: WAGES_UNDERPAID_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 20),
@@ -589,7 +589,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Creche not provided despite threshold of women/total employees being crossed.',
       recommendation: 'Establish creche at or near workplace, or tie up with a registered creche; allow women to visit 4 times a day including rest intervals; notify employees of creche location.',
       timeline: '90_days',
-      penaltyExposure: 'Rs.10,000 to Rs.50,000 per default; repeat = Rs.1 lakh; imprisonment up to 3 months',
+      penaltyExposure: SOCIAL_SECURITY_BREACH_PENALTY,
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) =>

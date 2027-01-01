@@ -1079,7 +1079,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: employeeCount >= 10 ? `Applicable - You have ${employeeRange} employees (threshold: 10)` : `Not applicable - Need 10+ employees`,
     threshold: '10 employees',
     keyRequirements: ['Provision 4.81% annually', 'Pay on exit after 5 years', 'Maximum Rs.20 lakh'],
-    penaltyRange: 'Interest + penalties under the Code on Social Security 2020',
+    penaltyRange: 'Interest + up to 1 year imprisonment and/or fine up to Rs.50,000',
     priority: employeeCount >= 10 ? 'high' : 'low',
   });
 
@@ -1092,7 +1092,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: hasWomenEmployees && employeeCount >= 10 ? 'Applicable - You employ women and have 10+ employees' : !hasWomenEmployees ? 'Not applicable - No women employees' : 'Not applicable - Need 10+ employees',
     threshold: '10 employees + women employed',
     keyRequirements: ['26 weeks paid leave', '12 weeks for adoptive mothers', 'Creche if 50+'],
-    penaltyRange: 'Penalties under the Code on Social Security 2020',
+    penaltyRange: 'Up to 6 months imprisonment and/or fine up to Rs.50,000',
     priority: hasWomenEmployees && employeeCount >= 10 ? 'high' : 'low',
   });
 
@@ -1105,7 +1105,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: employeeCount >= 50 ? `Applicable - You have ${employeeRange} employees (threshold: 50)` : `Not applicable - Need 50+ employees`,
     threshold: '50 employees',
     keyRequirements: ['Provide creche facility', 'Allow visits during work'],
-    penaltyRange: 'Fine under OSH Code',
+    penaltyRange: 'Fine up to Rs.50,000',
     priority: employeeCount >= 50 ? 'high' : 'low',
   });
 

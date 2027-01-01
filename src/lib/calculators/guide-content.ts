@@ -514,7 +514,7 @@ function gstLateFeeGuide(): CalculatorGuideContent {
       `GSTR-3B and GSTR-1 caps by previous-year turnover: ${inr(small.cap)} up to ${crore(small.upTo)}, ${inr(mid.cap)} up to ${crore(mid.upTo)}, ${inr(large.cap)} above that; ${inr(LATE_FEE.nilCap)} for nil returns. GSTR-4 is capped at ${inr(LATE_FEE.gstr4Cap)}.`,
       `GSTR-9: ${LATE_FEE.gstr9.map((b) => `${inr(b.perDay)}/day capped at ${b.capPercentOfTurnover}% of state turnover${Number.isFinite(b.upTo) ? ` (up to ${crore(b.upTo)})` : ' (above that)'}`).join('; ')}.`,
       `Interest (Section 50(1)) = ${INTEREST_RATE_PERCENT}% a year on the tax paid in cash late, for each day of delay. Interest has no cap.`,
-      `A return cannot be filed more than ${TIME_BAR_YEARS} years after its due date.`,
+      `A return cannot be filed more than ${TIME_BAR_YEARS} years after its due date. From 1 April 2027, GSTR-1, GSTR-3B and GSTR-4 close on 30 November after the financial year, or when the annual return is filed, if earlier.`,
     ],
     example: {
       intro: `A business with previous-year turnover of ${crore(10_000_000)} files its September GSTR-3B (due 20 October 2026) on 19 November 2026, paying ${inr(200_000)} of tax in cash.`,
@@ -528,7 +528,7 @@ function gstLateFeeGuide(): CalculatorGuideContent {
     eligibility: [
       'Late fee applies to every registered person who files GSTR-1, GSTR-3B, GSTR-4 or GSTR-9 after the due date, including nil returns.',
       'Interest applies only to tax paid in cash after the due date, not to ITC set-off.',
-      'Proposed, not law: the 57th GST Council (8 October 2026) recommended waiving the GSTR-3B late fee for businesses with previous-year turnover up to ₹5 crore that file within the due month. It has not been notified, does not cover GSTR-1, GSTR-4 or GSTR-9, and is not applied in the calculator unless you switch it on to see the effect.',
+      'From 1 April 2027, the CGST (Amendment) Act, 2026 removes the CGST late fee on a GSTR-3B filed by the last day of its due month, if previous-year turnover was up to ₹5 crore. It does not cover GSTR-1, GSTR-4 or GSTR-9, and the SGST half needs each State to make the same change. The calculator shows the full fee unless you switch the relief on.',
     ],
     faqs: [
       {
@@ -541,11 +541,11 @@ function gstLateFeeGuide(): CalculatorGuideContent {
       },
       {
         question: 'Can I still file a GST return from three years ago?',
-        answer: `No. Since the July 2025 tax period, the portal does not accept a return more than ${TIME_BAR_YEARS} years after its due date. The tax can still be demanded through assessment.`,
+        answer: `No. Since the July 2025 tax period, the portal does not accept a return more than ${TIME_BAR_YEARS} years after its due date. From 1 April 2027 the limit for GSTR-1, GSTR-3B and GSTR-4 is shorter: 30 November after the financial year. On our reading, any of these still pending for periods up to March 2026 must be filed by 31 March 2027. The tax can still be demanded through assessment.`,
       },
       {
         question: 'Has the GSTR-3B late fee been waived?',
-        answer: 'Not yet. The 57th GST Council recommended a waiver for small taxpayers who file within the due month, but as of December 2026 it had not been notified, so the late fee still applies.',
+        answer: 'For short delays, from 1 April 2027. The CGST (Amendment) Act, 2026 removes the CGST late fee when previous-year turnover was up to ₹5 crore and the return is filed by the last day of its due month. Until then the normal late fee applies. Interest is not waived.',
       },
     ],
     relatedSlugs: GST_RELATED_SLUGS,

@@ -167,6 +167,7 @@ export interface AutoDealerQuestion {
   gapTemplate: GapTemplate             // used when answer is non-compliant
   compliantAnswers: string[]           // answer values that count as fully compliant
   partiallyCompliantAnswers?: string[] // answer values that score 50%
+  addedLater?: boolean                 // added after launch: left out of the score when unanswered, so finished reports keep theirs
   // Predicate — pure function evaluated against ApplicabilityProfile
   // Returns true if this question should be shown for the given profile
   appliesWhen: (profile: ApplicabilityProfile) => boolean

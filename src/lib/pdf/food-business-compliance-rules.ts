@@ -4,7 +4,7 @@
  */
 
 import type { ComplianceRule } from '@/types/compliance';
-import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY, WAGES_UNDERPAID_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export type FoodComplianceRule = ComplianceRule;
 
@@ -767,7 +767,7 @@ export const FOOD_COMPLIANCE_RULES: Record<string, FoodComplianceRule> = {
     governmentRef: 'Code on Wages 2019, Sections 5 and 6; State minimum wage notifications',
     officialLink: 'https://labour.gov.in',
     deadline: 'Every pay cycle; rates are revised periodically',
-    penalty: 'Up to Rs.50,000 fine for a first offence, plus payment of the shortfall',
+    penalty: `${WAGES_UNDERPAID_PENALTY}. The shortfall must also be paid`,
     actionIfNonCompliant: [
       'Download your state minimum wage notification for the hotel / restaurant schedule',
       'Compare each employee\'s wage with the rate for their skill category',

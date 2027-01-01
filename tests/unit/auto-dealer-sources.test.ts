@@ -18,8 +18,8 @@ describe('cleanSource', () => {
 })
 
 describe('Auto Dealer sources', () => {
-  it('covers all 100 questions', () => {
-    expect(questions).toHaveLength(100)
+  it('covers all 101 questions', () => {
+    expect(questions).toHaveLength(101)
   })
 
   it('none carries an internal research note', () => {
