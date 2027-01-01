@@ -584,6 +584,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
       action: 'Run the free State-wise check',
     },
   },
+  'e-commerce-rules-2027-what-online-sellers-must-change': {
+    assessment: DPDP,
+    cluster: 'business-compliance',
+    hook: {
+      question: 'Changing your checkout for the new rules? Check how your store handles customer data and consent too.',
+      action: 'Run the free DPDP check',
+    },
+  },
   'employee-records-what-to-keep-and-for-how-long': {
     assessment: SH,
     cluster: 'business-compliance',

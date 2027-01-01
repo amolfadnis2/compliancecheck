@@ -960,7 +960,7 @@ export default function HowItWorksPage() {
             <Link href="/terms" className="hover:text-gray-900">Terms of Service</Link>
             <Link href="mailto:contact@compliancecheck.co.in" className="hover:text-gray-900">Contact</Link>
           </div>
-          <p className="text-sm text-gray-400">© {new Date().getFullYear()} ComplianceCheck</p>
+          <p className="text-sm text-gray-400">© <span suppressHydrationWarning>{new Date().getFullYear()}</span> ComplianceCheck</p>
         </div>
       </footer>
     </div>

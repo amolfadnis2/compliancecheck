@@ -98,7 +98,7 @@ export function usePartnerState(): PartnerState {
   return useSyncExternalStore(subscribe, getPartnerState, () => EMPTY)
 }
 
-/** True when the box is ticked — host forms use this to relabel their fields. */
+/** True when "A client" is chosen — host forms use this to relabel their fields. */
 export function usePartnerMode(): boolean {
   return usePartnerState().enabled
 }
