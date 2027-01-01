@@ -8,6 +8,8 @@ import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicabi
 import { PHASE2_STATUTORY_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-2-statutory'
 import { PHASE4_DEALER_SPECIFIC_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-4-dealer-specific'
 import { computePhaseScores } from '@/lib/assessments/auto-dealer/rules-engine'
+import { PHASE3_WORKSHOP_EHS_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-3-workshop-ehs'
+import { PHASE2_QUESTIONS } from '@/lib/assessments/state-wise-compliance-questions'
 import type { ApplicabilityProfile } from '@/types/auto-dealer'
 import { GST_COMPLIANCE_RULES } from '@/lib/assessments/gst-compliance-rules'
 import { STATE_WISE_COMPLIANCE_RULES } from '@/lib/pdf/state-wise-compliance-rules'
@@ -138,5 +140,77 @@ describe('Labour Code fines and wage due dates', () => {
     expect(LABOUR_CODE_RULES.ss_4.penalty).toContain('s.133(g)')
     expect(LABOUR_CODE_RULES.ss_6.penalty).toContain('up to 6 months')
     expect(LABOUR_CODE_RULES.ss_8.penalty).toContain('s.133(m)')
+  })
+})
+
+describe('factory size, safety, accidents, boilers and pollution consent (OSH Code, OSH Central Rules 2026, Boilers Act 2025, G.S.R. 63(E))', () => {
+  const workshop = (id: string) => PHASE3_WORKSHOP_EHS_QUESTIONS.find((x) => x.id === id)!
+  const read = (path: string) => readFileSync(path, 'utf8')
+  const blog = (slug: string) => read(`content/blog/${slug}.mdx`)
+
+  it('a factory is 20 workers with power or 40 without, unless the state set its own number', () => {
+    const stateWise = read('src/lib/assessments/state-wise-compliance-questions.ts')
+    const texts = [
+      STATE_WISE_COMPLIANCE_RULES.FACTORY_01.actionIfNonCompliant.join(' '),
+      PHASE2_QUESTIONS.find((x) => x.id === 'FACTORY_01')!.helpText!,
+      workshop('AD_P3_001').helpText!,
+      q('AD_APP_011').gapTemplate.recommendation,
+      blog('factory-licence-under-the-osh-code-thresholds-and-process'),
+      blog('opening-your-first-factory-the-compliance-checklist'),
+      blog('shops-and-establishments-vs-factory-licence-which-applies-to-you'),
+    ]
+    for (const t of texts) {
+      expect(t).toMatch(/20 or more workers with power|20\+ workers (with|using) power/)
+      expect(t).toMatch(/state.{0,60}own (number|law)/i)
+    }
+    for (const t of [...texts.slice(0, 4), stateWise, blog('shops-and-establishments-vs-factory-licence-which-applies-to-you')]) {
+      expect(t).not.toMatch(/10\+ workers \(?(with|using)|10 workers \(with power\)|10 or more workers|20\+ (workers )?\(?without/)
+    }
+  })
+
+  it('a Consent to Operate no longer expires every few years', () => {
+    expect(STATE_WISE_COMPLIANCE_RULES.PCB_01.deadline).toMatch(/valid until cancelled/)
+    expect(workshop('AD_P3_012').helpText).toMatch(/valid until cancelled/)
+    const post = blog('pollution-board-consent-cte-cto-and-who-needs-them')
+    expect(post).toMatch(/G\.S\.R\. 63\(E\)/)
+    expect(post).not.toMatch(/1 to 5 years|renewed periodically|renewal is mandatory/)
+    expect(blog('the-complete-compliance-checklist-for-manufacturing-smes-in-india')).not.toMatch(/commencing production; renewed periodically/)
+  })
+
+  it('unlicensed operation quotes the penalties in force', () => {
+    for (const p of [STATE_WISE_COMPLIANCE_RULES.FACTORY_01.penalty, workshop('AD_P3_001').gapTemplate.penaltyExposure, q('AD_APP_011').gapTemplate.penaltyExposure, q('AD_P2_028').gapTemplate.penaltyExposure]) {
+      expect(p).toMatch(/Rs\.2 lakh to Rs\.3 lakh.*s\.94/)
+    }
+    for (const p of [STATE_WISE_COMPLIANCE_RULES.PCB_01.penalty, workshop('AD_P3_012').gapTemplate.penaltyExposure]) {
+      expect(p).toMatch(/18 months to 6 years.*s\.39D/)
+    }
+  })
+
+  it('accident notices use the times in rule 7 of the OSH (Central) Rules, 2026', () => {
+    const post = blog('reporting-a-workplace-accident-forms-deadlines-compensation')
+    expect(post).toMatch(/within 12 hours/)
+    expect(post).toMatch(/Form XI/)
+    expect(post).not.toMatch(/24 (to|-) ?48 hours|24-48|under the \*\*Employees' Compensation Act\*\*/)
+    expect(workshop('AD_P3_010').helpText).not.toMatch(/4 hours|Form 18/)
+  })
+
+  it('safety officer and welfare officer numbers come from the Code itself', () => {
+    const post = blog('safety-officers-and-safety-committees-the-headcount-triggers')
+    expect(post).toMatch(/Section 22\(2\)/)
+    expect(post).toMatch(/250 or more/)
+    for (const slug of ['opening-your-first-factory-the-compliance-checklist', 'crossing-50-employees-creche-canteen-and-what-else']) {
+      expect(blog(slug)).toMatch(/\| Welfare officer \| 250\+/)
+      expect(blog(slug)).not.toMatch(/welfare officer\**:? (becomes mandatory|requirement|\|)?[^\n(]{0,40}500/i)
+    }
+  })
+
+  it('boilers are under the Boilers Act, 2025 and the OSH posts no longer wait for the Central rules', () => {
+    expect(blog('boilers-lifts-and-pressure-vessels-certification-and-renewals')).not.toMatch(/Indian Boilers Act/)
+    for (const slug of ['boilers-lifts-and-pressure-vessels-certification-and-renewals', 'opening-your-first-factory-the-compliance-checklist']) {
+      expect(blog(slug)).toMatch(/Boilers Act, 2025/)
+    }
+    for (const slug of ['factory-licence-under-the-osh-code-thresholds-and-process', 'the-osh-code-what-changed-for-factories-and-sites', 'reporting-a-workplace-accident-forms-deadlines-compensation']) {
+      expect(blog(slug)).not.toMatch(/expected around|still in progress through 2026/)
+    }
   })
 })

@@ -612,7 +612,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       finding: 'Factory licence (Form 4) not confirmed as current under legacy regime.',
       recommendation: 'Renew Form 4 through state Factory Inspector portal. Display at factory entrance. Ensure licence covers current worker count and power load.',
       timeline: '30_days',
-      penaltyExposure: 'Up to Rs.5 lakh + imprisonment up to 2 yrs for unlicensed factory operation',
+      penaltyExposure: 'Rs.2 lakh to Rs.3 lakh, plus up to Rs.2,000 a day if it continues after conviction (OSH Code s.94)',
     },
     compliantAnswers: ['yes'],
     appliesWhen: (p: ApplicabilityProfile) =>
