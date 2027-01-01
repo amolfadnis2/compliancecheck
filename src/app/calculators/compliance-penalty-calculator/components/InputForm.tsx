@@ -26,7 +26,6 @@ export interface FormValues {
   industry: IndustryType
   turnoverBand: TurnoverBand
   processesPersonalData: boolean
-  hasWomenEmployees: boolean
 }
 
 interface Props {
@@ -154,36 +153,21 @@ export function InputForm({ values, onChange, onCalculate, isLoading }: Props) {
         testId="turnover-band-group"
       />
 
-      {/* Switches */}
-      <div className="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+      {/* Personal data */}
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
         <div className="flex items-center justify-between gap-4">
           <div>
             <Label htmlFor="personal-data-switch" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Process customer personal data?
+              Do you keep customers&apos; personal data?
             </Label>
-            <p className="text-xs text-gray-500 dark:text-gray-500">
-              Enables DPDP Act 2023 penalty calculation
+            <p className="text-xs text-gray-600 dark:text-gray-400">
+              Such as names, phone numbers or emails
             </p>
           </div>
           <Switch
             id="personal-data-switch"
             checked={values.processesPersonalData}
             onCheckedChange={(v) => onChange({ ...values, processesPersonalData: v })}
-          />
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <Label htmlFor="women-employees-switch" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Employ women?
-            </Label>
-            <p className="text-xs text-gray-500 dark:text-gray-500">
-              Enables POSH Act 2013 penalty calculation
-            </p>
-          </div>
-          <Switch
-            id="women-employees-switch"
-            checked={values.hasWomenEmployees}
-            onCheckedChange={(v) => onChange({ ...values, hasWomenEmployees: v })}
           />
         </div>
       </div>
@@ -198,12 +182,12 @@ export function InputForm({ values, onChange, onCalculate, isLoading }: Props) {
         {isLoading ? (
           <>
             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            Calculating…
+            Checking…
           </>
         ) : (
           <>
             <Calculator className="mr-2 h-5 w-5" />
-            Calculate My Exposure
+            Show my penalties
           </>
         )}
       </Button>

@@ -5,8 +5,12 @@ import {
   contactLabels,
   normalizeContact,
   toConsentPayload,
+  contactStepPromise,
+  countFilledContactFields,
   type ContactDetails,
 } from '@/lib/assessments/contact-details'
+import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, isPaymentLive } from '@/lib/constants/assessment-types'
+import { formatPrice } from '@/lib/constants/india'
 
 const valid: ContactDetails = {
   fullName: 'Asha Rao',
@@ -99,5 +103,35 @@ describe('toConsentPayload', () => {
       deadlineReminders: true,
       marketing: false,
     })
+  })
+})
+
+// Week 2026-52: both real visitors who reached the contact step left without
+// submitting. The step now says what is free and what is paid, and the abandon
+// event says how far they got with the form.
+describe('contactStepPromise', () => {
+  it('says the summary is free and names the paid report with its price', () => {
+    const lines = contactStepPromise(ASSESSMENT_TYPES.POSH)
+    expect(lines.free).toMatch(/^Free:.*score.*gaps.*top 3 actions/)
+    expect(lines.free).toMatch(/No payment needed/)
+    expect(lines.paid).toBe(
+      `Optional: the full report with a dated action plan and an official link for each action, ${formatPrice(ASSESSMENT_PRICES[ASSESSMENT_TYPES.POSH].amountPaise / 100)}.`
+    )
+    expect(lines.consent).toMatch(/only if you tick/)
+  })
+  it('takes the price from ASSESSMENT_PRICES for every type', () => {
+    for (const t of Object.values(ASSESSMENT_TYPES)) {
+      const p = contactStepPromise(t).paid
+      if (isPaymentLive(t)) expect(p).toContain(formatPrice(ASSESSMENT_PRICES[t].amountPaise / 100))
+      else expect(p).toBeNull()
+    }
+  })
+})
+
+describe('countFilledContactFields', () => {
+  it('counts fields with at least one non-space character', () => {
+    expect(countFilledContactFields({ fullName: '', email: '', phone: '', companyName: '' })).toBe(0)
+    expect(countFilledContactFields({ ...valid, phone: '  ', companyName: '' })).toBe(2)
+    expect(countFilledContactFields(valid)).toBe(4)
   })
 })

@@ -34,6 +34,7 @@ import {
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
 import { validatePartnerFirm } from '@/lib/partner/partner-store'
+import { focusFirstError } from '@/lib/assessments/focus-first-error'
 import { useAssessmentDraft } from '@/lib/assessments/use-assessment-draft'
 import { useAssessmentSubmit } from '@/lib/assessments/use-assessment-submit'
 import type { DraftStage } from '@/lib/assessments/draft'
@@ -244,8 +245,9 @@ export default function DPDPAssessmentPage() {
   }
 
   // Step 0: business profile (contact details come after the questions)
-  const onProfileSubmit = (e: React.FormEvent) => {
+  const onProfileSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const form = e.currentTarget
     const partnerErr = validatePartnerFirm()
     setPartnerError(partnerErr)
     const parsed = organizationProfileSchema.safeParse(profile)
@@ -256,10 +258,11 @@ export default function DPDPAssessmentPage() {
         if (!errs[key]) errs[key] = issue.message
       }
       setProfileErrors(errs)
+      focusFirstError(form)
       return
     }
     setProfileErrors({})
-    if (partnerErr) return
+    if (partnerErr) return focusFirstError(form)
     setCurrentQuestionIndex(0)
     setStage('questions')
     // Track assessment start

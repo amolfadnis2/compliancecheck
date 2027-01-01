@@ -5,7 +5,11 @@
 // Wording rules: IMS is "functionally decisive", not "legally mandatory".
 // Interest on wrongly availed and utilised ITC is 18% (Sec 50(3), as amended
 // by Finance Act 2022), not 24%. 57th Council recommendations (8 Oct 2026)
-// are cited only as "recommended, not notified".
+// are cited only as "recommended, not notified" until notified (e-invoicing for
+// RCM self-invoices and import of services: Notification 04/2026, 1 Jan 2027).
+// CGST (Amendment) Act, 2026 (No. 26 of 2026), generally in force 1 April 2027:
+// https://egazette.gov.in/WriteReadData/2026/279233.pdf (read 1 Jan 2027).
+// State the current rule AND the 1 April 2027 change until that date passes.
 
 import type { ComplianceRule } from '@/types/compliance'
 
@@ -70,7 +74,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Rules, Rule 19 (REG-14 amendment)',
     officialLink: GST_PORTAL,
     deadline: 'Within 15 days of the change',
-    penalty: 'General penalty up to Rs. 25,000 (Section 125); registration can be suspended after a failed physical verification',
+    penalty: 'General penalty up to Rs. 25,000 (Section 125; Rs. 10,000 from 1 April 2027); registration can be suspended after a failed physical verification',
     actionIfNonCompliant: [
       'Log in to the GST portal and review Services > Registration > Amendment of Registration',
       'Update core fields (address, additional places of business, partners/directors) through REG-14',
@@ -106,7 +110,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Act 2017, Section 31; CGST Rules, Rules 46 and 49',
     officialLink: CBIC_GST,
     deadline: 'At the time of supply (services: within 30 days)',
-    penalty: 'Rs. 25,000 general penalty (Section 125); buyer\'s ITC can be denied for defective invoices',
+    penalty: 'General penalty up to Rs. 25,000 (Section 125; Rs. 10,000 from 1 April 2027); buyer\'s ITC can be denied for defective invoices',
     actionIfNonCompliant: [
       'Update your invoice template: name, address and GSTIN of supplier and recipient, consecutive serial number (max 16 characters, unique per FY), date, HSN/SAC, description, quantity, taxable value, rate and amount of CGST/SGST/IGST, place of supply, reverse-charge flag, signature',
       'Composition dealers: issue a bill of supply with "composition taxable person, not eligible to collect tax on supplies"',
@@ -121,7 +125,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'Notifications 9/2025 and 10/2025-Central Tax (Rate), effective 22 Sept 2025, as amended',
     officialLink: 'https://cbic-gst.gov.in/gst-goods-services-rates.html',
     deadline: 'From the effective date of each rate notification',
-    penalty: 'Short-paid tax with 18% interest (Section 50) and penalty under Section 73 / 74',
+    penalty: 'Short-paid tax with 18% interest (Section 50) and penalty under Section 74A',
     actionIfNonCompliant: [
       'Export your item master with HSN/SAC and current rates',
       'Check each line against the current rate schedule on the CBIC site (most items now at 5%, 18% or 40%)',
@@ -135,7 +139,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'inv_3',
     category: 'inv',
     requirement: 'Generate an IRN (e-invoice) for every B2B invoice, credit note and debit note',
-    governmentRef: 'CGST Rules, Rule 48(4); Notification 10/2023-Central Tax (AATO above Rs. 5 crore)',
+    governmentRef: 'CGST Rules, Rule 48(4); Notification 10/2023-Central Tax (AATO above Rs. 5 crore); Notification 04/2026-Central Tax (from 1 January 2027)',
     officialLink: 'https://einvoice1.gst.gov.in',
     deadline: 'Before issuing the invoice',
     penalty: 'Invoice without IRN is not a valid invoice (Rule 48(5)); penalty under Section 122 and the buyer\'s ITC is denied',
@@ -144,14 +148,15 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
       'Register on the e-invoice portal (einvoice1.gst.gov.in) and enable API or offline-tool access',
       'Integrate your ERP / billing software or use the IRP\'s free tools to generate IRN and QR codes',
       'Print the signed QR code on every B2B invoice',
+      'From 1 January 2027, also generate an IRN for self-invoices on reverse-charge purchases from unregistered suppliers and for import of services',
     ],
-    actionIfCompliant: 'Monitor IRP advisories; e-invoice scope can widen (57th Council recommended RCM and import cases, not yet notified).',
+    actionIfCompliant: 'From 1 January 2027, extend IRN generation to self-invoices on reverse-charge purchases from unregistered suppliers and to import of services (Notification 04/2026-Central Tax).',
   },
   inv_4: {
     questionId: 'inv_4',
     category: 'inv',
     requirement: 'Report invoices to the IRP within 30 days of the invoice date',
-    governmentRef: 'GSTN advisory dated 5 Nov 2024 (AATO Rs. 10 crore and above, from 1 April 2025)',
+    governmentRef: 'CGST Rules, Rule 48(4); GSTN advisory dated 5 Nov 2024 (AATO Rs. 10 crore and above, from 1 April 2025)',
     officialLink: 'https://einvoice1.gst.gov.in',
     deadline: '30 days from the document date',
     penalty: 'The IRP rejects late documents, so the invoice cannot be validly issued and the buyer loses ITC',
@@ -205,7 +210,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Act 2017, Section 16(2)(aa); CGST Rules, Rule 36(4)',
     officialLink: GST_PORTAL,
     deadline: 'Monthly, after GSTR-2B is generated (14th) and before the GSTR-3B due date',
-    penalty: 'Excess ITC is recovered with 18% interest (Section 50(3)) and penalty under Section 73 / 74',
+    penalty: 'Excess ITC is recovered with 18% interest (Section 50(3)) and penalty under Section 73 / 74, or 74A (FY 2024-25 onwards)',
     actionIfNonCompliant: [
       'Download GSTR-2B each month from the portal',
       'Match it invoice by invoice with your purchase register (GSTIN, invoice number, date, taxable value, tax)',
@@ -234,7 +239,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'itc_3',
     category: 'itc',
     requirement: 'Keep GSTR-3B ITC within GSTR-2B to avoid DRC-01C',
-    governmentRef: 'CGST Rules, Rule 88D and Rule 59(6)(d)',
+    governmentRef: 'CGST Rules, Rule 88D and Rule 59(6)(e)',
     officialLink: GST_PORTAL,
     deadline: 'Reply to any DRC-01C within 7 days',
     penalty: 'Unexplained excess must be paid with interest through DRC-03, and GSTR-1 filing is blocked until you reply',
@@ -264,7 +269,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'itc_5',
     category: 'itc',
     requirement: 'Reverse blocked credits and the exempt-supply share of common credit',
-    governmentRef: 'CGST Act 2017, Section 17(2) and 17(5); CGST Rules, Rules 42 and 43',
+    governmentRef: 'CGST Act 2017, Section 17(2) and 17(5) (Section 17(5) amended from 1 April 2027 by Act 26 of 2026); CGST Rules, Rules 42 and 43',
     officialLink: CBIC_GST,
     deadline: 'Monthly, with annual true-up by the September return of the following year',
     penalty: 'Wrongly availed and utilised ITC recovered with 18% interest (Section 50(3)) plus penalty',
@@ -272,6 +277,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
       'Tag blocked-credit expenses in your books (motor vehicles, food and beverages, club memberships, works contracts for immovable property, personal use)',
       'Exclude them from ITC claims',
       'If you make exempt supplies, compute the Rule 42/43 reversal monthly and true it up annually',
+      'From 1 April 2027, outdoor catering, life and health insurance and free samples come off the blocked list (CGST (Amendment) Act, 2026, Section 5). Do not claim them before that date, and check that your State has amended its own GST Act for the SGST part',
     ],
     actionIfCompliant: 'Review the blocked-credit tagging when new expense heads are added.',
   },
@@ -314,16 +320,17 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'rcm_2',
     category: 'rcm',
     requirement: 'Raise self-invoices and payment vouchers for RCM purchases',
-    governmentRef: 'CGST Act 2017, Section 31(3)(f) and (g); CGST Rules, Rule 47A',
+    governmentRef: 'CGST Act 2017, Section 31(3)(f) and (g); CGST Rules, Rule 47A; Notification 04/2026-Central Tax (e-invoice from 1 January 2027)',
     officialLink: CBIC_GST,
     deadline: 'Within 30 days of receiving the supply',
-    penalty: 'ITC on RCM tax at risk; general penalty up to Rs. 25,000 (Section 125)',
+    penalty: 'ITC on RCM tax at risk; general penalty up to Rs. 25,000 (Section 125; Rs. 10,000 from 1 April 2027)',
     actionIfNonCompliant: [
       'Create a separate self-invoice series for RCM purchases from unregistered suppliers',
       'Issue a payment voucher when paying the supplier',
+      'From 1 January 2027, generate an IRN for these self-invoices and for import of services if your aggregate turnover exceeded Rs. 5 crore in any FY from 2017-18',
       'Keep these with the supplier\'s bill for audit',
     ],
-    actionIfCompliant: 'Check the self-invoice series for gaps each month.',
+    actionIfCompliant: 'Check the self-invoice series for gaps each month. From 1 January 2027 these self-invoices, and import of services, need an IRN if your turnover exceeded Rs. 5 crore in any FY from 2017-18.',
   },
 
   // ==========================================================================
@@ -333,15 +340,16 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ret_1',
     category: 'ret',
     requirement: 'File GSTR-1 and GSTR-3B by the due date every period',
-    governmentRef: 'CGST Act 2017, Sections 37, 39 and 47; Notifications 19/2021 and 20/2021-Central Tax',
+    governmentRef: 'CGST Act 2017, Sections 16(4), 37, 39 and 47; Notifications 19/2021 and 20/2021-Central Tax',
     officialLink: GST_PORTAL,
     deadline: 'GSTR-1: 11th (monthly) / 13th after quarter (QRMP). GSTR-3B: 20th (monthly) / 22nd-24th after quarter (QRMP)',
     penalty: 'Late fee Rs. 50/day (Rs. 20/day nil), capped at Rs. 2,000 / 5,000 / 10,000 by turnover, per return; 18% interest on late tax',
     actionIfNonCompliant: [
       'File every pending return now, oldest first',
+      'Before filing, check input tax credit: the Section 16(4) time limit for 2025-26 and earlier years ended on 30 November 2026, so a pending GSTR-3B for those years generally means paying the full output tax without that credit. Budget for it and confirm the position with your CA',
       'Set reminders five days before each due date and assign a named owner',
       'Use the free ComplianceCheck GST late fee calculator to size the exposure',
-      'Note: the 57th Council recommended waiving the GSTR-3B late fee for turnover up to Rs. 5 crore when filed within the due month; this is not notified and does not apply to GSTR-1',
+      'From 1 April 2027, no CGST late fee is payable on a GSTR-3B filed by the last day of the month in which it is due, if turnover in the preceding financial year was up to Rs. 5 crore (Section 47(1) proviso). It does not cover GSTR-1 or interest, and the SGST half needs a matching State amendment',
     ],
     actionIfCompliant: 'Keep the filing calendar and owner in place.',
   },
@@ -352,7 +360,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Act 2017, Section 50(1); CGST Rules, Rule 88B',
     officialLink: GST_PORTAL,
     deadline: 'With the late payment',
-    penalty: 'Interest is recovered through a demand under Section 73 / 75(12), with penalty',
+    penalty: 'Interest is recovered through a demand under Section 73 (74A from FY 2024-25) / 75(12), with penalty',
     actionIfNonCompliant: [
       'List every period where tax was paid after the due date',
       'Compute 18% p.a. interest on the cash (net of ITC) liability for the days of delay',
@@ -378,17 +386,19 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
   ret_4: {
     questionId: 'ret_4',
     category: 'ret',
-    requirement: 'File all past returns before the three-year time-bar',
-    governmentRef: 'CGST Act 2017, Sections 37(5), 39(11), 44(2) and 52(13) (Finance Act 2023)',
+    requirement: 'File all past returns before the filing window closes',
+    governmentRef: 'CGST Act 2017, Sections 37, 39, 44 and 52 (three-year filing limit, Finance Act 2023); CGST (Amendment) Act, 2026 (No. 26 of 2026), Sections 9 and 10 (shorter limit under Sections 37 and 39 from 1 April 2027); Section 16(4) (ITC time limit)',
     officialLink: GST_PORTAL,
-    deadline: 'Within three years of each return\'s due date',
+    deadline: 'GSTR-1, GSTR-3B and GSTR-4 for periods up to March 2026: by 31 March 2027, or three years from the due date if that is earlier. From 1 April 2027: by 30 November after the financial year, or the annual return if earlier. GSTR-9: three years from the due date',
     penalty: 'Return can never be filed; liabilities are then raised by best-judgement assessment (Section 62) with interest and penalty',
     actionIfNonCompliant: [
       'Download your return-filing status for all periods from the portal',
       'File every pending return now, starting with those closest to three years old',
+      'Treat 31 March 2027 as the last day for GSTR-1, GSTR-3B and GSTR-4 for periods up to March 2026. On our reading, from 1 April 2027 these can no longer be filed, because their new limit (30 November 2026) has passed and the amending Act has no grace period',
+      'Before filing, check input tax credit: the Section 16(4) time limit for 2025-26 and earlier years ended on 30 November 2026, so a pending GSTR-3B for those years generally means paying the full output tax without that credit. Budget for it and confirm the position with your CA',
       'For time-barred periods, consult your CA on paying tax through DRC-03 and responding to assessment',
     ],
-    actionIfCompliant: 'Check filing status once a quarter.',
+    actionIfCompliant: 'Check filing status once a quarter. From 1 April 2027 the limit for GSTR-1, GSTR-3B and GSTR-4 is 30 November after the financial year, or the annual return if earlier.',
   },
   ret_5: {
     questionId: 'ret_5',
@@ -458,7 +468,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ann_3',
     category: 'ann',
     requirement: 'Reconcile books with GSTR-1, 3B and 2B before the annual return',
-    governmentRef: 'CGST Act 2017, Sections 44 and 73(5)',
+    governmentRef: 'CGST Act 2017, Sections 44, 73(5) and 74A(8) (FY 2024-25 onwards)',
     officialLink: GST_PORTAL,
     deadline: 'Before filing GSTR-9',
     penalty: 'Differences found by the department lead to demand with interest and penalty',
@@ -480,7 +490,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Act 2017, Sections 35 and 36; CGST Rules, Rule 56',
     officialLink: CBIC_GST,
     deadline: '72 months from the due date of the annual return for the year',
-    penalty: 'Unaccounted goods are presumed supplied (Section 35(6)); penalty up to Rs. 25,000 or 10,000 depending on the default',
+    penalty: 'Unaccounted goods are presumed supplied (Section 35(6)); penalty up to Rs. 25,000 (Rs. 10,000 from 1 April 2027) or Rs. 10,000, depending on the default',
     actionIfNonCompliant: [
       'Keep invoices, bills of supply, credit/debit notes, e-way bills, ITC workings, stock records and books for 72 months',
       'Store electronic records with a backup and an audit trail',
@@ -510,7 +520,7 @@ export const GST_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'CGST Rules, Rules 88C, 88D and 99; CGST Act 2017, Section 61',
     officialLink: GST_PORTAL,
     deadline: '7 days for DRC-01B / 01C; 30 days for ASMT-10 (or as stated)',
-    penalty: 'GSTR-1 blocked; proceedings under Section 73 / 74 with interest and penalty',
+    penalty: 'GSTR-1 blocked; proceedings under Section 73 / 74, or 74A (FY 2024-25 onwards), with interest and penalty',
     actionIfNonCompliant: [
       'List every open intimation or notice from the portal',
       'Reply with reconciliations and reasons, or pay the difference through DRC-03',

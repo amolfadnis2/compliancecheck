@@ -12,6 +12,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { parsePreparedBy, SUBMISSION_MODES, type PreparedBy, type SubmissionMode } from './types'
+import { captureServerException } from '@/lib/analytics/server'
 
 export interface PartnerSubmission {
   submissionMode: SubmissionMode
@@ -70,12 +71,13 @@ export async function resolvePartnerSubmission(
         )
         .select('id')
         .single()
-      if (error) console.error('[partner] preparer upsert failed:', error.message)
+      // Message + code only: the error's details can echo the row (email, phone).
+      if (error) await captureServerException(new Error(error.message), { route: 'partner/preparer-upsert', code: error.code })
       preparerId = data?.id ?? null
     } catch (err) {
       // Never fail an assessment over partner bookkeeping — the snapshot on the
       // row is what drives the branded report.
-      console.error('[partner] preparer upsert error:', err)
+      await captureServerException(err, { route: 'partner/preparer-upsert' })
     }
   }
 

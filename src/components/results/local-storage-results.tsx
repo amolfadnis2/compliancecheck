@@ -94,8 +94,8 @@ const QUESTION_SUMMARIES: Record<string, { compliant: string; nonCompliant: stri
     priority: 'high'
   },
   wages_2: {
-    compliant: 'Wages paid within 7-day timeline',
-    nonCompliant: 'Wage payment delays - Code mandates payment within 7 days',
+    compliant: 'Wages paid on time',
+    nonCompliant: 'Wage payment delays - monthly wages are due by the 7th of the next month',
     priority: 'high'
   },
   wages_3: {

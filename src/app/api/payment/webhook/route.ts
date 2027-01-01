@@ -5,7 +5,8 @@ import { captureServerEvent, captureServerException } from '@/lib/analytics/serv
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import { getAssessmentPartner, partnerEventProps } from '@/lib/partner/server'
-import { markOrderFailed, markOrderPaid } from '@/lib/payment/orders'
+import { markOrderFailed } from '@/lib/payment/orders'
+import { findOrderEntitlement, settleOrder, type OrderEntitlement } from '@/lib/payment/settle-order'
 
 /**
  * Razorpay webhook — the backstop for /api/payment/verify.
@@ -70,15 +71,12 @@ export async function POST(request: Request) {
     }
 
     const supabase = getSupabase()
-    const { data: entitlement, error: lookupError } = await supabase
-      .from('assessment_entitlements')
-      .select('assessment_id, assessment_type, status, amount_paise, email')
-      .eq('razorpay_order_id', orderId)
-      .maybeSingle()
-
-    if (lookupError) {
+    let entitlement: OrderEntitlement | null
+    try {
+      entitlement = await findOrderEntitlement(supabase, orderId)
+    } catch (error) {
       // Let Razorpay retry on a transient DB error.
-      await captureServerException(lookupError, { route: 'payment/webhook', stage: 'entitlement_lookup', order_id: orderId })
+      await captureServerException(error, { route: 'payment/webhook', stage: 'entitlement_lookup', order_id: orderId })
       return NextResponse.json({ error: 'Lookup failed' }, { status: 500 })
     }
     if (!entitlement) {
@@ -115,26 +113,20 @@ export async function POST(request: Request) {
     }
 
     // payment.captured / order.paid — idempotent.
-    if (entitlement.status === 'paid' || entitlement.status === 'waived') {
+    if (entitlement.status === 'waived') {
       return NextResponse.json({ success: true, alreadyPaid: true })
     }
 
-    const { error: updateError } = await supabase
-      .from('assessment_entitlements')
-      .update({
-        status: 'paid',
-        payment_method: 'razorpay',
-        razorpay_payment_id: payment?.id ?? null,
-        paid_at: new Date().toISOString(),
-      })
-      .eq('razorpay_order_id', orderId)
-
-    if (updateError) {
-      await captureServerException(updateError, { route: 'payment/webhook', stage: 'entitlement_update', order_id: orderId })
+    let settled: boolean
+    try {
+      settled = await settleOrder(supabase, entitlement, { orderId, paymentId: payment?.id ?? null }, 'payment/webhook')
+    } catch (error) {
+      await captureServerException(error, { route: 'payment/webhook', stage: 'entitlement_update', order_id: orderId })
       return NextResponse.json({ error: 'Update failed' }, { status: 500 })
     }
-
-    await markOrderPaid(supabase, orderId, payment?.id ?? null, 'payment/webhook')
+    if (!settled) {
+      return NextResponse.json({ success: true, alreadyPaid: true })
+    }
 
     await captureServerEvent(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, distinctId, {
       ...funnel,

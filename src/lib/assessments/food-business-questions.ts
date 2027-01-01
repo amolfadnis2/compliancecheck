@@ -113,7 +113,7 @@ const FSSAI_QUESTIONS: Question[] = [
     category: 'FSSAI',
     weight: 10,
     complianceAnswer: 'yes',
-    helpText: 'FSSAI licence is mandatory for all food businesses. Basic registration for <Rs.12L turnover, State licence for Rs.12L-Rs.20Cr, Central licence for >Rs.20Cr.',
+    helpText: 'Every food business needs one. Since 1 April 2026: registration for turnover up to Rs.1.5 crore, State licence up to Rs.50 crore, Central licence above that. Caterers need at least a State licence.',
     applicabilityCode: 'FSSAI',
   },
   {
@@ -128,12 +128,12 @@ const FSSAI_QUESTIONS: Question[] = [
   },
   {
     id: 'fssai_validity_check',
-    text: 'Is your FSSAI licence valid for at least 6 more months?',
+    text: 'Is your FSSAI annual fee paid, and any annual return you must file up to date?',
     type: 'yes_no',
     category: 'FSSAI',
     weight: 7,
     complianceAnswer: 'yes',
-    helpText: 'Renewal application must be filed 30 days before expiry. Late renewal attracts Rs.100/day penalty.',
+    helpText: 'FSSAI licences no longer expire, but a missed annual fee or return now suspends them. Only licensed manufacturers and importers file the annual return (by 31 May).',
     applicabilityCode: 'FSSAI',
   },
   {
@@ -143,7 +143,7 @@ const FSSAI_QUESTIONS: Question[] = [
     category: 'FSSAI',
     weight: 7,
     complianceAnswer: 'yes',
-    helpText: 'At least one trained food safety supervisor (FOSTAC certified) is mandatory for licensed premises.',
+    helpText: 'Food handlers must be trained in food hygiene. FSSAI recommends one FOSTAC-certified supervisor for every 25 food handlers.',
     applicabilityCode: 'FSSAI',
   },
   {
@@ -163,7 +163,7 @@ const FSSAI_QUESTIONS: Question[] = [
     category: 'FSSAI',
     weight: 5,
     complianceAnswer: 'yes',
-    helpText: 'Sourcing from unlicensed suppliers can result in penalties and licence cancellation.',
+    helpText: 'You must keep a record of where your raw materials come from. Manufacturers, importers and distributors may buy only from licensed or registered vendors.',
     applicabilityCode: 'FSSAI',
   },
   {
@@ -189,7 +189,7 @@ const FSSAI_QUESTIONS: Question[] = [
       'Not yet initiated',
     ],
     complianceAnswer: 'Yes, currently rated (displayed)',
-    helpText: 'Voluntary hygiene rating (1-5 stars) enhances customer trust. Increasingly required by aggregators.',
+    helpText: 'The hygiene rating (1-5 stars) is voluntary. It shows customers that your kitchen was audited.',
     applicabilityCode: 'FSSAI',
   },
 ];
@@ -477,7 +477,7 @@ const LABOR_QUESTIONS: Question[] = [
     category: 'LABOR',
     weight: 8,
     complianceAnswer: 'yes',
-    helpText: 'Late payment attracts interest (12%) and damages (up to 100%).',
+    helpText: 'Late payment attracts interest (12% a year) and damages (0.25% to 1% of the arrears a month).',
     applicabilityCode: 'LABOR',
   },
   {

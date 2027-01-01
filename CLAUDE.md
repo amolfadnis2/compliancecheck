@@ -280,7 +280,10 @@ Step 0 (business + screening) → questions → <ContactDetailsStep> → <Assess
 - Events `contact_step_viewed` / `_submitted` / `_abandoned` fire from `<ContactDetailsStep>` (props `assessment_type`, `is_partner`, `questions_answered`; no PII).
 - Calculators (incl. Gratuity) never gate results behind contact details.
 
-**Partner mode (all 8 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` (tick box + firm block). When ticked, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name". Leaving Step 0 runs `validatePartnerFirm()` (firm block + attestation; the message goes to `<PreparedForClientSection error>`), and `validatePartnerStep` (firm + the partner's contact) runs at the contact step's submit. Field order is unchanged.
+**Partner mode (all 8 paid assessments, §19):** Step 0 renders `<PreparedForClientSection>` ("Who is this assessment for?" My own company / A client, default own; + firm block). When "A client" is chosen, `<BusinessDetailsFields>` labels read "Client …", and the contact step relabels to "Your name", "Your email", "Your WhatsApp number" (the partner's own — the report is owned by and delivered to them) and "Client company name". Leaving Step 0 runs `validatePartnerFirm()` (firm block + attestation; the message goes to `<PreparedForClientSection error>`), and `validatePartnerStep` (firm + the partner's contact) runs at the contact step's submit. Field order is unchanged.
+
+### Light Theme Only
+The site defaults to dark, but `/assessment/*` and `/results/*` are designed in light colours only, so `forcedThemeFor` (`@/lib/theme/forced-theme`) forces light there and `<ThemeToggle>` hides itself. Don't add `dark:` variants to those pages; a new assessment-type route outside those paths must be added to `forcedThemeFor`.
 
 ### Yes/No Buttons
 ```typescript
@@ -315,7 +318,7 @@ Always `h-3`. Always `aria-label`. Always `[&>div]:bg-green-600`. Both applicabi
 - `<ContactDetailsStep>`, `<ConsentFields>`, `<BusinessDetailsFields>`, `<YesNoButtons>`, `<AssessmentProgress>`, `useAssessmentSubmit`, `useAssessmentDraft` (see Step 0 above)
 - `<EmailGate>` from `@/components/identity/EmailGate` — only on the free OTP path, which runs for a type whose payment `live` flag is off (`<GatedResults>` on `/results/[id]`, POSH's in-page gate); no live paid assessment shows an OTP gate
 - `<FeedbackForm>` on all 8 paid report views (`<DownloadWithFeedback>` on `/results/[id]`; POSH and Auto Dealer open it from a "Share quick feedback" link)
-- `<AssessmentSummary>` from `@/components/results/assessment-summary` — the one pre-payment summary page for all 8 types (score, critical gaps, top 3 action headlines, category scores vs peers, legal references, checkout). Feed it `UnifiedSummaryData` via `buildSummaryData` / `toSummary` (POSH) / `toAutoDealerSummary`, overlaid with `withPeerAverages`. Never put remediation steps, section-level citations or penalties in the summary.
+- `<AssessmentSummary>` from `@/components/results/assessment-summary` — the one pre-payment summary page for all 8 types (score, critical gaps, top 3 action headlines, category scores vs peers, legal references, checkout). Feed it `UnifiedSummaryData` via `buildSummaryData` / `toSummary` (POSH) / `toAutoDealerSummary`, overlaid with `withPeerAverages`. Never put the user's own remediation steps, section-level citations or penalties in the summary, and never a fine estimate worked out from the score. `<ReportOffer>` (price, button to checkout, one worked fix) sits near the top; its example comes from the public sample report via `@/lib/payment/sample-fixes`, and `tests/unit/sample-fixes.test.ts` fails if a rule changes without it.
 - `<WhatsAppShareButton>` from `@/components/results/whatsapp-share-button` on every paid report view (built into `<DownloadWithFeedback>`)
 
 ### PDF Generation
@@ -329,10 +332,13 @@ All assessments use `generateUnifiedReportBlob` from `src/lib/pdf/unified-report
 ### Payments (all 8 assessments are paid and live: the original 7 since 2026-10-27, GST Compliance since 2026-12-13)
 - Price + live switch: `ASSESSMENT_PRICES` in `@/lib/constants/assessment-types`. Copy (home cards, landing pricing cards, how-it-works, schema.org Offers) derives from it — never hardcode a price.
 - Flow: free `<AssessmentSummary>` teaser → `<PaymentGate>` (email + Razorpay or promo) → `/api/payment/create-order` → `/verify` (+ `/webhook` backstop) → `assessment_entitlements` row `paid`/`waived` → full report + gated PDF.
+- Promo codes are checked and counted only by `redeem_promo_code()` (one locked transaction: count + `promo_redemptions` row; `release_promo_code()` gives the use back if the entitlement write fails). Never read-then-update `used_count` in code. Migration `20261218000000_atomic_promo_redemption.sql` **must be applied before deploying** the route that calls it, or every promo redemption returns 500. A waiver's `payment_succeeded` has `amount_inr: 0` and `list_price_inr`.
 - `assessment_entitlements` has **no** anon / authenticated grants or policies on purpose (`20261027000000`, `20261130000100`): it is the paywall, and only service-role API routes may read or write it.
 - `<PaymentGate>` asks for email (required) and a WhatsApp number (optional, stored normalised as `91XXXXXXXXXX` in `assessment_entitlements.phone`), both prefilled from the contact step (`defaultEmail` / `defaultPhone`; `/results/[id]` reads them from the row with `checkoutPrefillFromRow`, `@/lib/payment/checkout-prefill`). It shows `<ConsentFields>` only when there is no `defaultEmail` (rows saved before the contact step existed) or the buyer changes the email to a different address; `/create-order` and `/redeem-waiver` then record that consent.
 - Delivery: email via `/api/email/send-report` (server-rendered PDF + share link); WhatsApp via `wa.me` with a signed link from `/api/report/share-link` → `/api/report/share/<token>` (30 days, entitlement re-checked on each open). No WhatsApp Business API.
 - When payment is live, POSH and Auto Dealer show `<AssessmentSummary>` → `<PaymentGate>` with no OTP step, like the `/results/[id]` types.
+- Settle a Razorpay payment only through `findOrderEntitlement` + `settleOrder` (`@/lib/payment/settle-order`): the entitlement row holds just the latest order id, and only the call that flips the row to `paid` may capture `payment_succeeded`.
+- `/api/email/send-report` sends only the server-rendered report of a saved assessment. Never let it take a file, company name or score from the request.
 - Funnel events (`paywall_viewed`, `checkout_started`, `payment_succeeded`, `payment_failed`, `checkout_abandoned`, `promo_redeemed`, `paid_report_viewed`) go through `analytics.*`; revenue events are also captured server-side via `@/lib/analytics/server`.
 
 ### Database Persistence
@@ -377,6 +383,8 @@ Historical list (confirmed gone):
 - `src/app/api/assessment/auto-dealer/pay/route.ts` (zero callers; superseded by `/api/payment/create-order` — deleted 2026-10-27)
 - `src/lib/pdf/labour-code-compliance-rules.ts` (zero importers; the live Labour Code rules are `src/lib/assessments/labour-code-rules.ts`, whose keys had drifted from the question ids — the 6 missing rules were ported from this file before it was deleted 2026-11-22)
 - `src/components/assessment/company-details-form.tsx` (zero importers once all 7 assessments moved contact details to `<ContactDetailsStep>` after the questions — deleted 2026-12-07)
+- `src/app/calculators/compliance-penalty-calculator/components/{HeroNumber,TopRisksList,ExposureBreakdown}.tsx` (showed the invented "typical risk" figures; replaced by `PenaltyList` + `NextAssessment` — deleted 2026-12-26)
+- `src/app/api/auth/otp/{request,verify}/route.ts` (zero callers since Auto Dealer dropped its email-code check; only `/contact` may write `user_email` — deleted 2026-12-27)
 
 ---
 
@@ -421,7 +429,9 @@ Like POSH, `auto_dealer_assessments` carries the shared identity / version / acq
 
 ## 15. Penalty Exposure Calculator
 
-The email box takes `<ConsentFields>`; `/api/calculators/penalty-report` returns 400 `consent_required` without it and records consent (`source` `penalty_calculator`). Events go through typed `analytics.penalty*` helpers. Emails the report via Resend, then best-effort saves a row to `assessments` with `assessment_type = 'penalty_exposure'` (valid from `20261130000800`), contact/company in `responses.userDetails`. The save never fails the request; errors go to `captureServerException`.
+Shows only amounts the law sets: `PENALTY_RULES` (`src/lib/calculators/penalty-exposure/rules.ts`), each with a section, official link and fix. **Never add up fines, weight them by likelihood, or quote compliance statistics** (the old "typical risk" used invented gap rates). `fine: null` = amount not yet read in an official copy of the Act (Gazette / ministry PDF): the page names the section instead; never fill it from a Bill or a legal site. Bump `PENALTIES_CHECKED_ON` only after re-checking every rule. Rules with `startsOn` (DPDP, 13 May 2027) are listed apart as not yet in force: move them when the date passes. PF / ESIC late payment interest and damages are in `late-payment.ts`. `recommendAssessment()` picks the one main button; names and prices come from `describeAssessment`. Buttons link straight to `/assessment/...`, without `?src=blog` (sales reports drop that as bots).
+
+The email box takes `<ConsentFields>`; `/api/calculators/penalty-report` builds the PDF itself from the form's answers (each checked against the form's own options; never accept a file or free text), allows 5 sends an hour per IP and 3 per address, and returns 400 `consent_required` without it and records consent (`source` `penalty_calculator`). Events go through typed `analytics.penalty*` helpers. Emails the report via Resend, then best-effort saves a row to `assessments` with `assessment_type = 'penalty_exposure'` (valid from `20261130000800`), contact/company in `responses.userDetails`. The save never fails the request; errors go to `captureServerException`.
 
 ---
 
@@ -487,9 +497,9 @@ Plan: `docs/superpowers/plans/2026-11-01-partner-white-label.md`. Migration: `20
 - **Server side:** every submit route calls `resolvePartnerSubmission(supabase, body)` and spreads `partner.columns` into its insert. For a self-submission `columns` is `{}`, so normal assessments never depend on the migration. An invalid `preparedBy` silently means "self" — never a failed assessment.
 - **Data:** `report_preparers` (service-role only, keyed by email, latest details) + `submission_mode` / `preparer_id` / `prepared_by` (snapshot) on `assessments`, `posh_assessments`, `auto_dealer_assessments`, and `submission_mode` / `preparer_id` on `assessment_entitlements`. Logos live in the public `report-logos` bucket, uploaded only via `POST /api/partner/logo`; `isAllowedLogoUrl` restricts fetches to that bucket.
 - **Delivery:** summary + paid views show `<PartnerBrandBar>`; `/api/email/send-report` uses `partnerEmailHtml` with `"<Firm> via ComplianceCheck"` as sender name and reply-to the partner; WhatsApp text names the firm.
-- **Analytics:** `analytics.registerPartnerContext` (super properties `submission_mode`, `is_partner`, `preparer_designation`, `preparer_id`), `analytics.setPartnerGroup` (PostHog group `preparer`), events `partner_*` / `branded_report_*`; server revenue events carry the same fields via `partnerEventProps`. Never send the client's company name or contacts to PostHog.
+- **Analytics:** `analytics.registerPartnerContext` (super properties `submission_mode`, `is_partner`, `preparer_designation`, `preparer_id`), `analytics.setPartnerGroup` (PostHog group `preparer`), events `partner_*` (branded downloads / emails are `report_downloaded` / `report_emailed` carrying those super properties); server revenue events carry the same fields via `partnerEventProps`. Never send the client's company name or contacts to PostHog.
 - **Admin:** `/admin/partners`.
-- **Acquisition:** `/for-professionals` is the landing page for ads/outreach. Its buttons open assessments with `?partner=1`, which `<PreparedForClientSection>` reads to pre-tick partner mode. Paid purchases are reported to Google Ads via `trackGoogleAdsPurchase` (`@/lib/analytics/google-ads`) from `<PaymentGate>`, because Google Ads cannot import PostHog conversions.
+- **Acquisition:** `/for-professionals` is the landing page for ads/outreach. Its buttons open assessments with `?partner=1`, which `<PreparedForClientSection>` reads to pre-select "A client". Paid purchases are reported to Google Ads via `trackGoogleAdsPurchase` (`@/lib/analytics/google-ads`) from `<PaymentGate>`, because Google Ads cannot import PostHog conversions.
 - Phase 2 (client fills in via a partner link, verified partner profile, partner dashboard) is planned, not built.
 
 ---

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { CheckCircle, Circle, FileText } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { ApplicabilityProfile } from '@/types/auto-dealer'
+import { operatesInPTState } from '@/lib/assessments/auto-dealer/rules-engine'
 
 interface ChecklistItem {
   id: string
@@ -24,7 +25,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
   { id: 'trade_cert_16a', category: 'Statutory Registrations', title: 'Form 16A OEM Authorisation', description: 'OEM dealer authorisation letter (VAHAN upload)', required: () => true },
   { id: 'epf_reg', category: 'Statutory Registrations', title: 'EPF Registration + Form 5A', description: 'EPFO Establishment Code and Return of Ownership', required: p => { const e: Record<string,number>={lt_10:5,'10_19':14,'20_49':34}; return (e[p.employeeCount]??99)>=20 } },
   { id: 'esi_reg', category: 'Statutory Registrations', title: 'ESIC Employer Code', description: 'ESIC 17-digit employer code', required: p => { const e: Record<string,number>={lt_10:5,'10_19':14,'20_49':34}; return (e[p.employeeCount]??99)>=10 } },
-  { id: 'ptrc', category: 'Statutory Registrations', title: 'PTRC + PTEC (per PT state)', description: 'Professional Tax Registration + Enrolment certificates', required: p => p.statesOfOperation.some(s => ['MH','KA','WB','TN','AP','TS','GJ','OD','AS'].includes(s)) },
+  { id: 'ptrc', category: 'Statutory Registrations', title: 'PTRC + PTEC (per PT state)', description: 'Professional Tax Registration + Enrolment certificates', required: operatesInPTState },
   { id: 'factory_licence', category: 'Statutory Registrations', title: 'Factory Licence Form 4', description: 'Factory licence from state Chief Inspector of Factories', required: p => p.hasWorkshop },
   { id: 'cte', category: 'Statutory Registrations', title: 'SPCB CTE (Consent to Establish)', description: 'Consent before workshop construction', required: p => p.hasWorkshop },
   { id: 'cto', category: 'Statutory Registrations', title: 'SPCB CTO (Consent to Operate)', description: 'Consent to Operate (Air + Water Acts)', required: p => p.hasWorkshop },

@@ -3,7 +3,7 @@ import { DEFAULT_OPEN_GRAPH } from '@/lib/seo/site'
 
 export const metadata: Metadata = {
   title: 'How It Works | Compliance Assessment Process | ComplianceCheck',
-  description: 'Learn how ComplianceCheck works. Complete your compliance assessment in 4 simple steps: enter company details, answer questions, get instant results, and download your PDF report.',
+  description: 'Tell us about your business, answer yes/no questions, say where to send your report, see a free summary, then pay only for the full report and PDF.',
   keywords: [
     'compliance assessment process',
     'how compliance check works',
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     ...DEFAULT_OPEN_GRAPH,
-    title: 'How ComplianceCheck Works | Simple 4-Step Compliance Assessment',
-    description: 'From answering simple questions to downloading your detailed compliance report — complete your assessment in under 10 minutes.',
+    title: 'How ComplianceCheck Works | Step by Step',
+    description: 'Business details, yes/no questions, where to send your report, a free summary, then the full report and PDF if you want it. Most take 5 to 15 minutes.',
     type: 'website',
     url: 'https://compliancecheck.co.in/how-it-works',
     siteName: 'ComplianceCheck',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'How ComplianceCheck Works',
-    description: 'Complete your compliance assessment in 4 simple steps. Get instant results and professional PDF report.',
+    description: 'Answer yes/no questions, see a free summary, then pay only for the full report and PDF.',
     images: ['/og-image.png'],
   },
   alternates: {

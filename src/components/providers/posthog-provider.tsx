@@ -2,11 +2,11 @@
 
 import posthog from 'posthog-js'
 import { PostHogProvider as PHProvider } from 'posthog-js/react'
-import { useEffect, Suspense } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { identifyUser, resetUser } from '@/lib/analytics/tracking'
-import { pfBeforeSend } from '@/lib/analytics/pf-url-sanitizer'
+import { pfBeforeSend, stripPfFromRecording } from '@/lib/analytics/pf-url-sanitizer'
 import { recordVisit } from '@/lib/analytics/entry-source'
 import { applyConsentToPostHog, getConsent, useConsent } from '@/lib/consent'
 import { maskPersonalText } from '@/lib/analytics/replay-mask'
@@ -32,7 +32,10 @@ if (typeof window !== 'undefined') {
     // (results pages, "Report sent to …", partner bars). Inputs are already
     // masked by the project's maskAllInputs setting.
     session_recording: {
+      // maskTextFn only runs on text matched by maskTextSelector, so match all.
+      maskTextSelector: '*',
       maskTextFn: maskPersonalText,
+      maskCapturedNetworkRequestFn: stripPfFromRecording,
     },
     // Strip PF calculator state (exact salary/balance) from URLs on every event.
     before_send: pfBeforeSend,
@@ -76,37 +79,20 @@ function DeferredFeatures() {
   return null
 }
 
-// Page view tracker component - uses useSearchParams which requires Suspense
-function PostHogPageViewInner() {
+// One $pageview per page opened. Query-string changes don't count: the PF
+// calculator rewrites its URL on every input, which logged one visitor as 51 views.
+function PostHogPageView() {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
 
   useEffect(() => {
+    if (!pathname) return
     // Remember the previous in-site path for entry attribution: client-side
     // navigation never updates document.referrer.
-    if (pathname) recordVisit(pathname)
+    recordVisit(pathname)
+    posthog.capture('$pageview', { '$current_url': window.origin + pathname + window.location.search })
   }, [pathname])
 
-  useEffect(() => {
-    if (pathname) {
-      let url = window.origin + pathname
-      if (searchParams && searchParams.toString()) {
-        url = url + `?${searchParams.toString()}`
-      }
-      posthog.capture('$pageview', { '$current_url': url })
-    }
-  }, [pathname, searchParams])
-
   return null
-}
-
-// Wrap in Suspense boundary (required for useSearchParams in Next.js 14)
-function PostHogPageView() {
-  return (
-    <Suspense fallback={null}>
-      <PostHogPageViewInner />
-    </Suspense>
-  )
 }
 
 function AuthIdentifier() {

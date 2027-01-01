@@ -116,10 +116,10 @@ export default function AboutPage() {
                 <div className="flex items-start gap-3">
                   <ScrollText className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" aria-hidden="true" />
                   <p className="text-gray-600 dark:text-gray-400">
-                    Every question maps to a specific legal requirement, and every gap in a paid
-                    report cites the act, section or rule it comes from &mdash; the DPDP Act 2023 and
+                    Every question maps to a specific legal requirement, and every legal gap in a
+                    paid report names the law it comes from &mdash; the DPDP Act 2023 and
                     its Rules, the four Labour Codes in force since November 2025, the POSH Act 2013,
-                    the EPF and ESI Acts, FSSAI regulations and state-level requirements, depending
+                    the PF and ESI rules, FSSAI regulations and state-level requirements, depending
                     on the assessment.
                   </p>
                 </div>

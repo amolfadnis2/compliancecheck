@@ -7,6 +7,8 @@ import { GoogleAdsTag } from "@/components/providers/google-ads-tag";
 import { CookieBanner } from "@/components/site/cookie-banner";
 import { JsonLd } from "@/lib/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
+import { formatPrice } from "@/lib/constants/india";
+import { lowestReportPriceINR } from "@/lib/content/why-us";
 import { DEFAULT_OPEN_GRAPH } from "@/lib/seo/site";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -14,7 +16,7 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL('https://compliancecheck.co.in'),
   title: "ComplianceCheck - Pay-as-you-go Compliance Assessments for Indian SMEs",
-  description: "Instant compliance reports for Indian SMEs — Labour Codes, DPDP Act, POSH, food business & more. Free summary; full reports from ₹499.",
+  description: `Instant compliance reports for Indian SMEs — Labour Codes, DPDP Act, POSH, food business & more. Free summary; full reports from ${formatPrice(lowestReportPriceINR())}.`,
   openGraph: DEFAULT_OPEN_GRAPH,
   twitter: {
     card: 'summary_large_image',

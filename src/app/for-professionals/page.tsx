@@ -135,7 +135,7 @@ export default function ForProfessionalsPage() {
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">How it works</h2>
           <ol className="space-y-4">
             {[
-              'Pick the assessment your client needs below. The "filling this in for a client" box is already ticked for you.',
+              'Pick the assessment your client needs below. "A client" is already selected for you.',
               'Add your firm name, designation and logo once. They are remembered on this browser for your next client.',
               'Answer the questions with your client’s information. Only their company name, state, headcount and industry are asked for, not their contact details.',
               'Review the branded summary, pay at checkout and download, email or WhatsApp the full report.',

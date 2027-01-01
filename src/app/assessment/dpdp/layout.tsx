@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     ...DEFAULT_OPEN_GRAPH,
     title: 'DPDP Gap Assessment | ComplianceCheck',
-    description: "India's first data protection law. Assess your readiness with our 45-question gap analysis.",
+    description: "India's first data protection law. Assess your readiness with our 38-question gap analysis.",
     type: 'website',
     url: 'https://compliancecheck.co.in/assessment/dpdp',
     siteName: 'ComplianceCheck',

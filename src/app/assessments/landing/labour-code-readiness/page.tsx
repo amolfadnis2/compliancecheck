@@ -7,10 +7,13 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 export const metadata: Metadata = {
   title: 'Labour Code Compliance Check: 4 Codes Readiness Test',
-  description: "India's 4 Labour Codes have applied since 21 Nov 2025. Check your readiness, get cost estimates and an action plan. Free summary; full report ₹999.",
+  description: landingDescription(ASSESSMENT_TYPES.LABOUR_CODE),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/labour-code-readiness',
   },
@@ -108,7 +111,7 @@ export default function LabourCodeReadinessPage() {
           <div className={styles.sectionHeader}><h2>What&apos;s Covered in This Assessment</h2><p>Comprehensive readiness check across all 4 new Labour Codes</p></div>
           <div className={styles.coverageGrid} style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
             {[
-              { title: 'Code on Wages, 2019', desc: 'New wage definitions, minimum wage applicability, payment timelines (7 days for daily/weekly, 10 days for monthly), deduction limits (50%), and equal remuneration requirements.' },
+              { title: 'Code on Wages, 2019', desc: 'New wage definitions, minimum wage applicability, payment deadlines (monthly wages by the 7th of the next month, daily wages at the end of the shift), deduction limits (50%), and equal remuneration requirements.' },
               { title: 'Social Security Code, 2020', desc: 'Revised EPF/ESI thresholds, gratuity changes (eligibility after 1 year for fixed-term), new gig worker provisions, and unified registration under single portal.' },
               { title: 'OSH Code, 2020', desc: 'Working hours (max 8 hours/day), overtime limits (125 hours/quarter), annual leave (1 day per 20 days worked), and safety committee requirements.' },
               { title: 'Industrial Relations Code, 2020', desc: 'Standing orders applicability (300+ employees), strike/lockout notice (60 days), retrenchment thresholds, and fixed-term employment provisions.' }
@@ -175,6 +178,8 @@ export default function LabourCodeReadinessPage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.LABOUR_CODE} containerClassName={styles.container} />
+
       {/* Pricing */}
       <section className={styles.pricing} style={{ background: '#FFFBEB' }}>
         <div className={styles.container}>
@@ -187,6 +192,8 @@ export default function LabourCodeReadinessPage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.LABOUR_CODE} containerClassName={styles.container} />
 
       {/* Final CTA */}
       <section className={styles.finalCta}>

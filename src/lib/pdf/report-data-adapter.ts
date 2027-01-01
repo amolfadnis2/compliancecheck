@@ -129,6 +129,7 @@ interface QuestionMeta {
   category: string
   options?: Array<string | { value: string; label: string }>
   complianceAnswer?: string
+  compliantOptions?: string[]
   helpText?: string
 }
 
@@ -157,12 +158,12 @@ function classifyStatutoryHealth(q: QuestionMeta | undefined, answer: string): A
   return classifyYesNo(q, answer)
 }
 
-// calculateLabourCodeScore — MC: first option compliant, last option is
-// "Not applicable", anything between is a gap.
+// calculateLabourCodeScore — MC: first option (and any compliantOptions)
+// compliant, last option is "Not applicable", anything between is a gap.
 function classifyLabourCode(q: QuestionMeta | undefined, answer: string): AnswerStatus {
   if (q?.type !== 'multiple_choice') return classifyYesNo(q, answer)
   const opts = optionValues(q)
-  if (answer === opts[0]) return 'compliant'
+  if (answer === opts[0] || q.compliantOptions?.includes(answer)) return 'compliant'
   if (answer === opts[opts.length - 1] || NOT_APPLICABLE_PATTERN.test(answer)) return 'skip'
   return 'gap'
 }

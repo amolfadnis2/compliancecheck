@@ -7,6 +7,8 @@
  */
 
 import type { ComplianceRule } from '@/types/compliance';
+import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY, WAGES_UNDERPAID_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
   // PF Rules
@@ -14,10 +16,10 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'pf_1',
     category: 'Provident Fund',
     requirement: 'EPFO Registration',
-    governmentRef: 'Employees Provident Funds and Miscellaneous Provisions Act, 1952 - Section 1(3)',
+    governmentRef: 'Code on Social Security, 2020 - Section 3 and First Schedule (20 or more employees) | EPF Scheme, 2026 - Para 1(3)',
     officialLink: 'https://www.epfindia.gov.in',
     deadline: 'Within 1 month of crossing 20 employees threshold',
-    penalty: 'Up to Rs.25,000 fine and 1 year imprisonment for non-registration',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register immediately on EPFO Unified Portal (unifiedportal-emp.epfindia.gov.in)',
       'Obtain Establishment Code Number',
@@ -31,18 +33,19 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'pf_2',
     category: 'Provident Fund',
     requirement: 'Monthly PF Contribution Deposit',
-    governmentRef: 'EPF Scheme 1952 - Para 38 | EPS 1995 - Para 6',
+    governmentRef: 'Code on Social Security, 2020 - Section 16 | EPF Scheme, 2026 - Para 20 (due date) and Para 23 (damages)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: '15th of following month',
-    penalty: '12% p.a. interest on delayed deposits + damages up to 100% of arrears',
+    penalty: PF_LATE_PENALTY,
     actionIfNonCompliant: [
       'Calculate arrears with 12% interest immediately',
+      PF_OLD_DUES_STEP,
       'File ECR (Electronic Challan cum Return) on Unified Portal',
       'Pay via online challan (EPFO accepts only online payments)',
       'Submit IW-1 form if wage arrears are being paid',
       'Set up auto-reminders for 10th of each month to ensure timely deposit'
     ],
-    actionIfCompliant: 'Excellent! Timely PF deposits demonstrate good governance. Continue maintaining deposit records for 6 years as per EPF Scheme para 36A.'
+    actionIfCompliant: 'Excellent! Timely PF deposits demonstrate good governance. Continue maintaining deposit records for 6 years.'
   },
 
   // ESI Rules
@@ -50,10 +53,10 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'esi_1',
     category: 'Employee State Insurance',
     requirement: 'ESIC Registration',
-    governmentRef: 'ESI Act, 1948 - Section 2A | ESI (Central) Rules 1950 - Rule 10',
+    governmentRef: 'Code on Social Security, 2020 - Section 3 and First Schedule (10 or more employees) | Social Security (Central) Rules, 2026 - Rule 5',
     officialLink: 'https://www.esic.gov.in',
     deadline: 'Within 15 days of becoming applicable (10+ employees)',
-    penalty: 'Twice the contribution amount + interest at 12% p.a.',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on ESIC Portal (esic.gov.in/employerlogin)',
       'Obtain 17-digit Employer Code',
@@ -68,12 +71,13 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'esi_2',
     category: 'Employee State Insurance',
     requirement: 'Monthly ESI Contribution Deposit',
-    governmentRef: 'ESI Act, 1948 - Section 39(5) | ESI Rules - Rule 31',
+    governmentRef: 'Code on Social Security, 2020 - Section 29 | ESI (General) Regulations, 2026 - Reg. 19, 21, 22',
     officialLink: 'https://www.esic.gov.in/contribution',
     deadline: '15th of following month',
-    penalty: 'Simple interest at 12% p.a. on delayed payment + damages up to 25%',
+    penalty: ESI_LATE_PENALTY,
     actionIfNonCompliant: [
       'Calculate arrears: Employee share (0.75%) + Employer share (3.25%) = 4% of gross wages',
+      ESI_OLD_DUES_STEP,
       'Log into ESIC Portal and generate challan',
       'Pay via online banking only (cash/cheque not accepted)',
       'Update monthly contribution details on portal',
@@ -85,7 +89,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'esi_3',
     category: 'Employee State Insurance',
     requirement: 'Wage Ceiling Compliance',
-    governmentRef: 'ESI Act, 1948 - Section 2(9) | Notification dated 06.10.2016',
+    governmentRef: 'Code on Social Security, 2020 - Section 2(26) and 2(89) | S.O. 6339(E), 20 Nov 2026 (Rs.21,000 wage ceiling)',
     officialLink: 'https://www.esic.gov.in',
     deadline: 'Ongoing monitoring',
     penalty: 'Non-coverage leads to denial of benefits and retrospective liability',
@@ -119,7 +123,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'pt_2',
     category: 'Professional Tax',
     requirement: 'PTRC Registration',
-    governmentRef: 'Maharashtra: MVAT Act 2002 | Karnataka: KPT Act 1976 | State-specific Acts',
+    governmentRef: 'Maharashtra State Tax on Professions, Trades, Callings and Employments Act, 1975 - Section 5 | Karnataka Tax on Professions, Trades, Callings and Employments Act, 1976 | Other state PT Acts',
     officialLink: 'State GST/Commercial Tax portal',
     deadline: 'Within 30 days of becoming liable',
     penalty: 'Maharashtra: Rs.5/day delay | Karnataka: Rs.100/month | Other states vary',
@@ -155,10 +159,10 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'gratuity_1',
     category: 'Gratuity',
     requirement: 'Gratuity Liability Tracking',
-    governmentRef: 'Payment of Gratuity Act, 1972 - Section 4',
-    officialLink: 'https://labour.gov.in/sites/default/files/ThePaymentofGratuityAct1972.pdf',
+    governmentRef: 'Code on Social Security, 2020 - Section 53 (replaced the Payment of Gratuity Act, 1972 from 21 Nov 2025)',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous tracking; payment within 30 days of becoming due',
-    penalty: 'Simple interest at 10% p.a. from due date + up to 6 months imprisonment for default',
+    penalty: 'Simple interest from the due date (Code on Social Security s.56(4)). Not paying: imprisonment up to 1 year and/or fine up to Rs.50,000 (s.133(g))',
     actionIfNonCompliant: [
       'Calculate gratuity liability: (15 x Last drawn salary x Years of service) / 26',
       'Create gratuity register with all employees having 4+ years service',
@@ -173,10 +177,10 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'gratuity_2',
     category: 'Gratuity',
     requirement: 'Gratuity Funding/Insurance',
-    governmentRef: 'Payment of Gratuity Act, 1972 - Section 4A | Income Tax Act Section 36(1)(v)',
+    governmentRef: 'Code on Social Security, 2020 - Section 53 (duty to pay) and Section 57 (insurance, from the date notified) | Income-tax Act, 2025 - Section 29(1)(c) (gratuity fund deduction)',
     officialLink: 'https://licindia.in/Products/Group-Insurance/Group-Gratuity',
     deadline: 'Recommended to provision annually',
-    penalty: 'Non-payment of gratuity: imprisonment up to 2 years + fine up to Rs.20,000',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Option 1: LIC Group Gratuity Scheme - Most popular, tax-deductible contributions',
       'Option 2: Private insurer gratuity plans (ICICI, HDFC, SBI Life)',
@@ -192,10 +196,10 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'bonus_1',
     category: 'Statutory Bonus',
     requirement: 'Minimum Bonus Payment',
-    governmentRef: 'Payment of Bonus Act, 1965 - Section 10 | Bonus ceiling notification 2016',
-    officialLink: 'https://labour.gov.in/sites/default/files/payment_of_bonus_act_1702.pdf',
+    governmentRef: 'Code on Wages, 2019 - Section 26 (replaced the Payment of Bonus Act, 1965 from 21 Nov 2025)',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Within 8 months of closing the accounting year',
-    penalty: 'Imprisonment up to 6 months and/or fine up to Rs.1,000',
+    penalty: WAGES_UNDERPAID_PENALTY,
     actionIfNonCompliant: [
       'Identify eligible employees: Worked 30+ days, earning up to Rs.21,000/month (basic + DA)',
       'Calculate minimum bonus: 8.33% of salary or Rs.100, whichever is higher',
@@ -210,7 +214,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     questionId: 'bonus_2',
     category: 'Statutory Bonus',
     requirement: 'Bonus Registers and Timely Payment',
-    governmentRef: 'Payment of Bonus Rules, 1975 - Rule 4 | Form A, B, C, D registers',
+    governmentRef: 'Code on Wages, 2019 - Section 39 (time limit) and Section 50 (registers) | Code on Wages (Central) Rules, 2026 - Rule 51',
     officialLink: 'https://labour.gov.in',
     deadline: 'Payment: 30th Nov (March YE) | Registers: Maintain for 8 years',
     penalty: 'Failure to maintain registers: Fine up to Rs.1,000 per instance',

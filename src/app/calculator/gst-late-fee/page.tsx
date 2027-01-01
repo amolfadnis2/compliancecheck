@@ -15,7 +15,6 @@ import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import {
   INTEREST_RATE_PERCENT,
   RETURN_TYPES,
-  TIME_BAR_YEARS,
   summariseExposure,
   type ExposureSummary,
   type LateReturnInput,
@@ -33,6 +32,7 @@ interface ReturnRow {
   cashTax: string
 }
 
+const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const todayIso = () => new Date().toISOString().slice(0, 10)
 const newRow = (key: number): ReturnRow => ({ key, returnType: 'GSTR-3B', dueDate: '', filingDate: todayIso(), nilReturn: false, cashTax: '' })
 
@@ -77,7 +77,7 @@ export default function GstLateFeeCalculatorPage() {
   }
 
   const waiverSaving = summary
-    ? summary.returns.reduce((sum, r) => sum + (r.proposedWaiverWouldApply ? r.lateFee : 0), 0)
+    ? summary.returns.reduce((sum, r) => sum + (r.lateFeeReliefApplies ? r.lateFee : 0), 0)
     : 0
 
   return (
@@ -86,7 +86,7 @@ export default function GstLateFeeCalculatorPage() {
       <div className="mx-auto max-w-2xl px-4 py-8">
         <h1 className="mb-3 text-3xl font-bold text-gray-900 dark:text-white">GST Late Fee &amp; Interest Calculator</h1>
         <p className="mb-6 text-gray-600 dark:text-gray-300">
-          Work out the late fee (Section 47) and {INTEREST_RATE_PERCENT}% interest (Section 50) on one or more late GST returns, and check whether any return is past the {TIME_BAR_YEARS}-year filing limit.
+          Work out the late fee (Section 47) and {INTEREST_RATE_PERCENT}% interest (Section 50) on one or more late GST returns, and see the last day each return can still be filed.
         </p>
 
         <form onSubmit={onSubmit} noValidate>
@@ -143,7 +143,7 @@ export default function GstLateFeeCalculatorPage() {
 
               <label className="flex items-start gap-2 text-sm text-foreground">
                 <input type="checkbox" className="mt-1" checked={showWaiver} onChange={(e) => setShowWaiver(e.target.checked)} />
-                <span>Also show the effect of the <strong>proposed</strong> GSTR-3B late-fee waiver (57th GST Council, not notified — not law)</span>
+                <span>Also show the GSTR-3B late-fee relief for returns due <strong>from 1 April 2027</strong> (CGST (Amendment) Act, 2026)</span>
               </label>
 
               {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
@@ -165,7 +165,7 @@ export default function GstLateFeeCalculatorPage() {
                 <tbody>
                   {summary.returns.map((r, i) => (
                     <tr key={rows[i]?.key ?? i} className="border-b last:border-0">
-                      <td className="py-2">{rows[i]?.returnType}</td>
+                      <td className="py-2">{rows[i]?.returnType}<span className="block text-xs text-muted-foreground">file by {formatDate(r.lastFilingDate)}</span></td>
                       <td>{r.daysLate}</td>
                       <td>{formatPrice(r.lateFee)}<span className="block text-xs text-muted-foreground">cap {formatPrice(r.cap)}</span></td>
                       <td>{formatPrice(r.interest)}</td>
@@ -176,15 +176,16 @@ export default function GstLateFeeCalculatorPage() {
               {summary.timeBarredCount > 0 && (
                 <div className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                   <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden />
-                  <p>{summary.timeBarredCount} return(s) are more than {TIME_BAR_YEARS} years past their due date and can no longer be filed on the portal. Speak to your CA about the tax position.</p>
+                  <p>{summary.timeBarredCount} return(s) are past the last filing date and can no longer be filed on the portal. Speak to your CA about the tax position.</p>
                 </div>
               )}
               {showWaiver && (
                 <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                  If the proposed waiver were notified as recommended, {formatPrice(waiverSaving)} of late fee would not be payable
-                  (GSTR-3B only, previous-year turnover up to ₹5 crore, filed within the due month). Until it is notified, the full late fee applies.
+                  {formatPrice(waiverSaving)} of the late fee above is covered by the relief: half under the CGST Act, and the SGST half once your State makes the same change.
+                  It applies to GSTR-3B only, for returns due from 1 April 2027, with previous-year turnover up to ₹5 crore, filed by the last day of the due month.
                 </p>
               )}
+              <p className="text-xs text-muted-foreground">File-by dates: three years from the due date, or for GSTR-1, GSTR-3B and GSTR-4 the shorter limit that starts on 1 April 2027 (CGST (Amendment) Act, 2026). They close earlier if you have filed that year&apos;s annual return. The 31 March 2027 date for older periods is our reading of the Act.</p>
               <p className="text-xs text-muted-foreground">Late fee per Notifications 19/2021, 20/2021, 21/2021 and 07/2023-Central Tax. Interest is simple interest on tax paid in cash. Estimates only; confirm with your CA.</p>
             </CardContent>
           </Card>

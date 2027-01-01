@@ -7,17 +7,20 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 export const metadata: Metadata = {
   title: 'DPDP Gap Assessment: DPDP Act 2023 Compliance Check',
-  description: 'Comprehensive DPDP Act 2023 compliance assessment. 6-phase evaluation with maturity scoring, gap analysis, and remediation roadmap. Full report ₹2,499.',
+  description: landingDescription(ASSESSMENT_TYPES.DPDP),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/dpdp-gap-assessment',
   },
   openGraph: {
     ...DEFAULT_OPEN_GRAPH,
     title: 'DPDP Gap Assessment | ComplianceCheck',
-    description: "India's first data protection law. Assess your readiness with our 45-question gap analysis.",
+    description: "India's first data protection law. Assess your readiness with our 38-question gap analysis.",
     type: 'website',
     url: 'https://compliancecheck.co.in/assessments/landing/dpdp-gap-assessment',
     siteName: 'ComplianceCheck',
@@ -89,7 +92,7 @@ export default function DPDPGapAssessmentPage() {
       <section className={styles.statsBar}>
         <div className={styles.container}>
           <div className={styles.statsGrid}>
-            <div className={styles.statItem}><h3>45</h3><p>Questions</p></div>
+            <div className={styles.statItem}><h3>38</h3><p>Questions</p></div>
             <div className={styles.statItem}><h3>6</h3><p>Assessment Phases</p></div>
             <div className={styles.statItem}><h3>₹250Cr</h3><p>Max Penalty</p></div>
             <div className={styles.statItem}><h3>₹2,499</h3><p>Full Report</p></div>
@@ -141,7 +144,7 @@ export default function DPDPGapAssessmentPage() {
           <div className={styles.sectionHeader}><h2>How It Works</h2><p>Get your DPDP compliance status in 4 simple steps</p></div>
           <div className={styles.stepsGrid}>
             {[
-              { title: 'Answer Questions', desc: '45 questions across 6 phases of data protection compliance' },
+              { title: 'Answer Questions', desc: 'Up to 38 questions across 6 phases of data protection compliance' },
               { title: 'Get Maturity Score', desc: 'Receive your maturity level (1-5) with phase-wise breakdown' },
               { title: 'Review Gap Analysis', desc: 'Identify specific gaps against DPDP Act requirements' },
               { title: 'Download Roadmap', desc: 'Get prioritized remediation steps with legal references' }
@@ -192,6 +195,8 @@ export default function DPDPGapAssessmentPage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.DPDP} containerClassName={styles.container} />
+
       <section className={styles.pricing} style={{ background: 'white' }}>
         <div className={styles.container}>
           <div className={styles.sectionHeader}><h2>Simple, Transparent Pricing</h2><p>No subscriptions. Pay only when you need an assessment.</p></div>
@@ -199,10 +204,12 @@ export default function DPDPGapAssessmentPage() {
             type={ASSESSMENT_TYPES.DPDP}
             accentColor={accentColor}
             ctaHref="/assessment/dpdp"
-            features={['Complete 45-question assessment', '6-phase evaluation', '5-level maturity scoring', 'DPDP Act section mapping', 'Penalty risk assessment', 'Remediation roadmap', 'Professional PDF report']}
+            features={['Complete 38-question assessment', '6-phase evaluation', '5-level maturity scoring', 'DPDP Act section mapping', 'Penalty risk assessment', 'Remediation roadmap', 'Professional PDF report']}
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.DPDP} containerClassName={styles.container} />
 
       <section className={styles.finalCta}>
         <div className={styles.container}>

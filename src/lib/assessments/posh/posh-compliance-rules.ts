@@ -70,7 +70,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_ICC_003',
     requirement: 'Appoint Qualified External Member to ICC',
-    governmentRef: 'POSH Act 2013, Section 4(2)(c); POSH Rules 2013, Rule 4',
+    governmentRef: 'POSH Act 2013, Section 4(2)(c)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of ICC constitution (immediate for 10+ employees)',
     penalty: 'ICC may be invalidated entirely (Ruchika Singh v. Air France precedent); Rs. 50,000+ penalty',
@@ -80,7 +80,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
       'Third option: Person familiar with labor/civil/criminal law AND connection to women\'s causes',
       'Verify qualification: NGO membership certificate OR experience letters OR legal credentials plus women\'s cause connection',
       'Issue formal nomination order with term dates (max 3 years)',
-      'Arrange payment: Rs. 200/day sitting fee + travel (3-tier AC equivalent) per Rule 6',
+      'Arrange payment: Rs. 200/day sitting fee + travel (3-tier AC equivalent) per Rule 3',
       'Document external member\'s qualification in ICC records',
     ],
     actionIfCompliant: 'Verify external member qualification is documented. Track tenure for reconstitution. Review engagement and payment records annually.',
@@ -122,7 +122,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_ICC_006',
     requirement: 'Issue Written Nomination Orders for All ICC Members',
-    governmentRef: 'POSH Act 2013, Section 4; POSH Rules 2013, Rule 4',
+    governmentRef: 'POSH Act 2013, Section 4(1)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At time of ICC constitution',
     penalty: 'Informal appointments may not constitute valid ICC; Section 26 penalties if ICC deemed invalid',
@@ -139,12 +139,12 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_ICC_007',
     requirement: 'Pay External Member Fees and Travel Reimbursement',
-    governmentRef: 'POSH Rules 2013, Rule 6',
+    governmentRef: 'POSH Act 2013, Section 4(4); POSH Rules 2013, Rule 3',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing (as services rendered)',
     penalty: 'External member may disengage; potential Section 26 penalty if ICC becomes non-functional',
     actionIfNonCompliant: [
-      'Review Rule 6 requirements: Rs. 200/day sitting fee + travel reimbursement',
+      'Review Rule 3 requirements: Rs. 200/day sitting fee + travel reimbursement',
       'Travel reimbursement is 3-tier AC train fare or equivalent',
       'Establish payment process with finance/accounts team',
       'Create attendance and payment register for external member',
@@ -174,7 +174,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_ICC_009',
     requirement: 'Document ICC Member Qualifications and Selection Criteria',
-    governmentRef: 'POSH Act 2013, Section 4(2); POSH Rules 2013, Rule 4',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 4(2))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At time of ICC constitution',
     penalty: 'ICC may be challenged in legal proceedings; Ruchika Singh precedent shows qualification scrutiny',
@@ -190,7 +190,7 @@ const ICC_CONSTITUTION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_ICC_010',
     requirement: 'Establish ICC Member Replacement and Succession Process',
-    governmentRef: 'POSH Act 2013, Section 4',
+    governmentRef: 'POSH Act 2013, Section 4(5)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before any vacancy arises',
     penalty: 'ICC may become non-functional during vacancy; complaints may be delayed or mishandled',
@@ -214,12 +214,12 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_POL_001',
     requirement: 'Maintain Comprehensive Written POSH Policy',
-    governmentRef: 'POSH Act 2013, Section 19(a)',
+    governmentRef: 'POSH Act 2013, Section 19; POSH Rules 2013, Rule 13(a)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Before commencing operations (immediate if not existing)',
     penalty: 'Rs. 50,000+ for Section 19 violation; employer liability in harassment incidents',
     actionIfNonCompliant: [
-      'Draft comprehensive POSH policy covering all Section 3 harassment types',
+      'Draft comprehensive POSH policy covering all harassment types in Section 2(n)',
       'Include ICC composition, contact details, and complaint procedure',
       'Specify inquiry process, timelines (90-day completion, 60-day implementation)',
       'Add interim relief provisions, confidentiality clause, and anti-retaliation measures',
@@ -231,13 +231,13 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   },
   {
     questionId: 'POSH_POL_002',
-    requirement: 'Define All Five Types of Sexual Harassment per Section 3',
-    governmentRef: 'POSH Act 2013, Section 3(2)',
+    requirement: 'Define All Five Types of Sexual Harassment per Section 2(n)',
+    governmentRef: 'POSH Act 2013, Section 2(n)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of policy creation',
     penalty: 'Incomplete policy may not meet Section 19 requirements; Rs. 50,000+ penalty',
     actionIfNonCompliant: [
-      'Review current policy against Section 3(2) requirements',
+      'Review current policy against Section 2(n) requirements',
       'Include Type 1: Physical contact and advances',
       'Include Type 2: Demand or request for sexual favors',
       'Include Type 3: Making sexually colored remarks',
@@ -250,7 +250,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_POL_003',
     requirement: 'Communicate POSH Policy to All Employees with Acknowledgment',
-    governmentRef: 'POSH Act 2013, Section 19(c)',
+    governmentRef: 'POSH Rules 2013, Rule 13(a)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Upon joining (new employees) and annually (all employees)',
     penalty: 'Rs. 50,000+ for Section 19 violation; employees may claim ignorance',
@@ -267,7 +267,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_POL_004',
     requirement: 'Ensure POSH Policy is Easily Accessible to All Employees',
-    governmentRef: 'POSH Act 2013, Section 19',
+    governmentRef: 'POSH Rules 2013, Rule 13(a)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing',
     penalty: 'Section 19 violation; employees may claim difficulty in accessing complaint mechanism',
@@ -283,7 +283,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_POL_005',
     requirement: 'Review and Update POSH Policy Periodically',
-    governmentRef: 'Best Practice; POSH Act 2013, Section 19',
+    governmentRef: 'Good practice (supports POSH Rules 2013, Rule 13(a))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At least every 2 years',
     penalty: 'Outdated policy may not cover modern scenarios; potential liability',
@@ -300,7 +300,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_POL_006',
     requirement: 'Include Sexual Harassment as Misconduct in Service Rules',
-    governmentRef: 'POSH Act 2013, Section 19(j)',
+    governmentRef: 'POSH Act 2013, Section 19(i)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Mandatory requirement under Section 19(j)',
     penalty: 'Disciplinary action may not be enforceable without this; Section 19 violation',
@@ -334,7 +334,7 @@ const POLICY_DOCUMENTATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_POL_008',
     requirement: 'Address Virtual/Remote Workplace Harassment in Policy',
-    governmentRef: 'Sanjeev Mishra v. Bank of Baroda (Rajasthan HC, 2021)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 2(o))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate (especially for remote/hybrid workplaces)',
     penalty: 'May not cover modern harassment scenarios; employer liability',
@@ -359,7 +359,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_001',
     requirement: 'Conduct Annual POSH Awareness Training for All Employees',
-    governmentRef: 'POSH Act 2013, Section 19(c)',
+    governmentRef: 'POSH Act 2013, Section 19(c); POSH Rules 2013, Rule 13(c)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Annual (ongoing requirement)',
     penalty: 'Rs. 50,000+ for Section 19(c) violation; Training without records = no compliance evidence',
@@ -376,7 +376,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_002',
     requirement: 'Provide Specialized Training for ICC Members',
-    governmentRef: 'POSH Act 2013, Section 19(c)',
+    governmentRef: 'POSH Act 2013, Section 19(c); POSH Rules 2013, Rule 13(b) and 13(d)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Upon ICC constitution and periodically thereafter',
     penalty: 'Improperly conducted inquiries may be set aside on appeal; Section 19(c) violation',
@@ -393,7 +393,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_003',
     requirement: 'Include POSH Awareness in New Joiner Induction',
-    governmentRef: 'POSH Act 2013, Section 19(c)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(c))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'During onboarding (within first week)',
     penalty: 'New employees may be unaware of policy and complaint mechanism',
@@ -410,7 +410,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_004',
     requirement: 'Maintain Training Attendance Records and Documentation',
-    governmentRef: 'Best Practice; Section 19(c) compliance evidence',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(c))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'At each training session',
     penalty: 'Training without records = no compliance evidence in legal proceedings',
@@ -427,7 +427,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_005',
     requirement: 'Include Virtual/Remote Harassment Scenarios in Training',
-    governmentRef: 'Sanjeev Mishra v. Bank of Baroda (Rajasthan HC, 2021)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(c))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Immediate for organizations with remote workers',
     penalty: 'Employees may not recognize virtual harassment as covered; incidents may go unreported',
@@ -445,7 +445,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_006',
     requirement: 'Include Contract Workers, Interns, and Trainees in Training',
-    governmentRef: 'POSH Act 2013, Section 2(f)',
+    governmentRef: 'POSH Act 2013, Sections 2(f) and 19(c)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'During their onboarding',
     penalty: 'These workers are covered under POSH; excluding them violates Section 19(c)',
@@ -463,7 +463,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_007',
     requirement: 'Cover Complaint Process and Timelines in Training',
-    governmentRef: 'POSH Act 2013, Sections 9-18',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(c))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of regular training',
     penalty: 'Employees may miss filing deadlines or not understand their rights',
@@ -480,7 +480,7 @@ const TRAINING_AWARENESS_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_TRN_008',
     requirement: 'Provide Industry-Specific Training for Third-Party Harassment',
-    governmentRef: 'POSH Act 2013, Section 19(a)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(a) and 19(c))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of training for customer-facing roles',
     penalty: 'Employees may not recognize third-party harassment as covered; incidents unreported',
@@ -539,7 +539,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_DSP_003',
     requirement: 'Display Information in Languages Understood by Employees',
-    governmentRef: 'POSH Act 2013, Section 19(b)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(b))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of display implementation',
     penalty: 'Section 19(b) non-compliance if employees cannot understand displays',
@@ -555,7 +555,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_DSP_004',
     requirement: 'Make ICC Details Available on Company Intranet/Website',
-    governmentRef: 'POSH Act 2013, Section 19',
+    governmentRef: 'POSH Rules 2013, Rule 13(e)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing',
     penalty: 'Remote workers may not have access to physical displays',
@@ -573,7 +573,7 @@ const DISPLAY_COMMUNICATION_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_DSP_005',
     requirement: 'Provide Multiple Complaint Filing Channels',
-    governmentRef: 'POSH Act 2013, Section 9',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 9)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of complaint mechanism setup',
     penalty: 'Single channel may be inaccessible; complaints may be deterred',
@@ -597,7 +597,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_RPT_001',
     requirement: 'Submit Annual Report to District Officer',
-    governmentRef: 'POSH Act 2013, Section 21',
+    governmentRef: 'POSH Act 2013, Section 21; POSH Rules 2013, Rule 14',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'January 31 each year (for previous calendar year)',
     penalty: 'Rs. 50,000+ for non-filing; NIL reports also mandatory',
@@ -614,7 +614,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_RPT_002',
     requirement: 'Include All Required Information in Annual Report',
-    governmentRef: 'POSH Act 2013, Section 21',
+    governmentRef: 'POSH Act 2013, Section 21; POSH Rules 2013, Rule 14',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'With annual report submission',
     penalty: 'Incomplete report may not satisfy Section 21 requirements',
@@ -649,7 +649,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_RPT_004',
     requirement: 'Submit Periodic ICC Reports to Management/Employer',
-    governmentRef: 'POSH Act 2013, Section 21; Best Practice',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(j))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Quarterly or annual (as per organization practice)',
     penalty: 'Management may be unaware of compliance status and risks',
@@ -665,7 +665,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_RPT_005',
     requirement: 'Establish Board-Level or Senior Management Monitoring',
-    governmentRef: 'Aureliano Fernandes v. State of Goa (SC, 2023)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(j))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Ongoing',
     penalty: 'Supreme Court emphasized organizational accountability; significant liability without oversight',
@@ -682,7 +682,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_RPT_006',
     requirement: 'Register ICC with State Portal (Where Required)',
-    governmentRef: 'State-specific mandates (Maharashtra 2017, Telangana 2019, Delhi 2025)',
+    governmentRef: 'State government directions on registering the Internal Committee, where issued (supports POSH Act 2013, Section 23)',
     officialLink: 'https://shebox.wcd.gov.in',
     deadline: 'As per state notification (typically 30-60 days)',
     penalty: 'State-specific penalties; may affect license renewals',
@@ -701,7 +701,7 @@ const REPORTING_MONITORING_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_RPT_007',
     requirement: 'Retain ICC Records and Inquiry Documents',
-    governmentRef: 'Best Practice; Limitation Act considerations',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 21)',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Minimum 7 years retention',
     penalty: 'Inability to defend employer actions in subsequent legal proceedings',
@@ -812,7 +812,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
   {
     questionId: 'POSH_CMP_006',
     requirement: 'Establish Anti-Retaliation Protection',
-    governmentRef: 'POSH Act 2013, Section 19(f)',
+    governmentRef: 'Good practice (supports POSH Act 2013, Section 19(a))',
     officialLink: 'https://wcd.gov.in/documents/uploaded/1710219823.pdf',
     deadline: 'Part of comprehensive POSH framework',
     penalty: 'Complaints may be deterred; employer liability for victimization',
@@ -835,7 +835,7 @@ const COMPLAINT_HANDLING_RULES: POSHComplianceRule[] = [
     penalty: 'Section 19 violation; woman\'s access to criminal justice impeded',
     actionIfNonCompliant: [
       'Document process for assisting with police complaints',
-      'Identify relevant IPC sections (354A, 509, etc.)',
+      'Identify the relevant sections of the Bharatiya Nyaya Sanhita 2023 (75, 78, 79)',
       'Prepare guidance document for complainants',
       'Designate person to accompany complainant if needed',
       'Coordinate with local police station contacts',
@@ -948,7 +948,7 @@ export const POSH_LEGISLATION = [
   
   // Related Legislation
   { name: 'Companies (Accounts) Rules, 2014 (POSH Disclosure)', category: 'Corporate' },
-  { name: 'Indian Penal Code, Sections 354A, 354D, 509', category: 'Criminal' },
+  { name: 'Bharatiya Nyaya Sanhita, 2023, Sections 75, 78 and 79', category: 'Criminal' },
   { name: 'Information Technology Act, 2000 (Cyber Harassment)', category: 'Digital' },
   
   // Landmark Judgments

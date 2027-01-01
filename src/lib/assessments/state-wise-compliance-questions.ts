@@ -718,7 +718,7 @@ export const PHASE2_QUESTIONS: Question[] = [
       { value: 'na', label: 'N/A - Turnover below Rs.5 crore' },
     ],
     complianceAnswer: 'yes',
-    helpText: 'E-invoicing mandatory for turnover above Rs.5 crore.',
+    helpText: 'E-invoicing mandatory for turnover above Rs.5 crore. From 1 January 2027 it also covers self-invoices for reverse-charge purchases from unregistered suppliers and import of services.',
   },
   // MSME PAYMENT QUESTIONS (2 questions)
   {
@@ -852,7 +852,7 @@ export const PHASE2_QUESTIONS: Question[] = [
     phase: 2,
     applicabilityCodes: ['FSSAI'],
     industries: ['food_beverage'],
-    helpText: 'Basic (<Rs.12L), State (Rs.12L-20Cr), Central (>Rs.20Cr or multi-state).',
+    helpText: 'Registration up to Rs.1.5 crore turnover, State licence up to Rs.50 crore, Central above that (and for the head office if you operate in 2 or more states).',
   },
   {
     id: 'FSSAI_02',
@@ -1049,7 +1049,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
       : `Not applicable - You have ${employeeRange} employees (need 20+)`,
     threshold: '20 employees',
     keyRequirements: ['Register on EPFO Unified Portal', 'Deduct 12% from employee salary', 'File ECR by 15th'],
-    penaltyRange: '1% monthly damage + 12% annual interest',
+    penaltyRange: '12% annual interest + 0.25% to 1% damages a month',
     priority: employeeCount >= 20 ? 'critical' : 'low',
   });
 
@@ -1066,7 +1066,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
         : `Not applicable - All employees earn above Rs.21,000/month`,
     threshold: '10 employees earning up to Rs.21,000/month',
     keyRequirements: ['Register on ESIC portal', 'Deduct 0.75% from employee', 'Contribute 3.25% employer'],
-    penaltyRange: '12% annual interest + 5-25% damages',
+    penaltyRange: '12% annual interest + 1% damages a month',
     priority: employeeCount >= 10 && hasESIEligibleEmployees ? 'critical' : 'low',
   });
 
@@ -1079,7 +1079,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: employeeCount >= 10 ? `Applicable - You have ${employeeRange} employees (threshold: 10)` : `Not applicable - Need 10+ employees`,
     threshold: '10 employees',
     keyRequirements: ['Provision 4.81% annually', 'Pay on exit after 5 years', 'Maximum Rs.20 lakh'],
-    penaltyRange: 'Up to Rs.20,000 fine or 6 months imprisonment',
+    penaltyRange: 'Interest + up to 1 year imprisonment and/or fine up to Rs.50,000',
     priority: employeeCount >= 10 ? 'high' : 'low',
   });
 
@@ -1092,7 +1092,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: hasWomenEmployees && employeeCount >= 10 ? 'Applicable - You employ women and have 10+ employees' : !hasWomenEmployees ? 'Not applicable - No women employees' : 'Not applicable - Need 10+ employees',
     threshold: '10 employees + women employed',
     keyRequirements: ['26 weeks paid leave', '12 weeks for adoptive mothers', 'Creche if 50+'],
-    penaltyRange: 'Up to Rs.50,000 fine or 3 months imprisonment',
+    penaltyRange: 'Up to 6 months imprisonment and/or fine up to Rs.50,000',
     priority: hasWomenEmployees && employeeCount >= 10 ? 'high' : 'low',
   });
 
@@ -1105,7 +1105,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: employeeCount >= 50 ? `Applicable - You have ${employeeRange} employees (threshold: 50)` : `Not applicable - Need 50+ employees`,
     threshold: '50 employees',
     keyRequirements: ['Provide creche facility', 'Allow visits during work'],
-    penaltyRange: 'Fine under OSH Code',
+    penaltyRange: 'Fine up to Rs.50,000',
     priority: employeeCount >= 50 ? 'high' : 'low',
   });
 
@@ -1282,7 +1282,7 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     reason: isFoodIndustry ? 'Applicable - Food & Beverage business' : 'Not applicable - Not a food business',
     threshold: 'Any food business',
     keyRequirements: ['Basic/State/Central license per turnover', 'Display license number'],
-    penaltyRange: 'Up to Rs.5 lakh + 6 months imprisonment',
+    penaltyRange: 'Penalty up to Rs.10 lakh',
     priority: isFoodIndustry ? 'critical' : 'low',
   });
 

@@ -21,6 +21,7 @@ import {
   computePriceTier,
   AREA_OFFICIAL_LINKS,
 } from '@/lib/assessments/auto-dealer/rules-engine'
+import { cleanSource } from '@/lib/assessments/auto-dealer/source-label'
 import type {
   Responses, PhaseScore, OverallScore, GapItem,
   ApplicabilityCheckResult, ApplicabilityProfile,
@@ -614,7 +615,7 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
         const titleLines = doc.splitTextToSize(ascii(`${n}. ${gap.title}`), CW - 4)
         doc.setFontSize(7)
         const metaLines = doc.splitTextToSize(
-          ascii(`${gap.severity.toUpperCase()}  |  ${gap.source}`), CW - 8
+          ascii(`${gap.severity.toUpperCase()}  |  ${cleanSource(gap.source)}`), CW - 8
         )
         const needed = titleLines.length * 4.5 + metaLines.length * 3.2 + 8
         if (y + needed > PAGE_H - MB) newPage()
@@ -663,7 +664,10 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
 
     let n = 1
     for (const gap of sortedGaps) {
-      const needed = 45
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'bold')
+      const penaltyHeight = doc.splitTextToSize(`Penalty: ${ascii(gap.penaltyExposure)}`, CW / 2 - 4).length * 3.5
+      const needed = 55 + penaltyHeight
       if (y + needed > PAGE_H - MB) {
         doc.addPage()
         pageNum++
@@ -724,22 +728,24 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
       doc.setTextColor(...C.muted)
       doc.text(`Timeline: ${ascii(gap.timeline.replace(/_/g, ' '))}`, ML + 2, y)
 
+      let penaltyLineCount = 1
       if (gap.penaltyExposure) {
         doc.setFont('helvetica', 'bold')
         doc.setTextColor(...C.danger)
         const penText = `Penalty: ${ascii(gap.penaltyExposure)}`
         const penLines = doc.splitTextToSize(penText, CW / 2 - 4)
         doc.text(penLines, ML + 90, y)
+        penaltyLineCount = penLines.length
         doc.setFont('helvetica', 'normal')
         doc.setTextColor(...C.muted)
       }
-      y += 5
+      y += 5 + (penaltyLineCount - 1) * 3.5
 
       // Source
       doc.setFontSize(7)
       doc.setFont('helvetica', 'normal')
       doc.setTextColor(...C.muted)
-      const srcLines = doc.splitTextToSize(`Source: ${ascii(gap.source)}`, CW - 4)
+      const srcLines = doc.splitTextToSize(`Source: ${ascii(cleanSource(gap.source))}`, CW - 4)
       doc.text(srcLines, ML + 2, y)
       y += srcLines.length * 3.5
       linkLine(doc, AREA_OFFICIAL_LINKS[gap.complianceArea], ML + 2, y)
@@ -889,7 +895,7 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
     for (const gap of sortedGaps) {
       const name = PHASE_METADATA.find(m => m.phase === gap.phase)?.name ?? gap.phaseName
       if (!byPhase.has(name)) byPhase.set(name, new Set())
-      byPhase.get(name)!.add(gap.source)
+      byPhase.get(name)!.add(cleanSource(gap.source))
     }
     for (const [phaseName, sources] of Array.from(byPhase.entries())) {
       if (y + 12 > PAGE_H - MB) {

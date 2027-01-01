@@ -7,6 +7,8 @@ import posthog from 'posthog-js'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { AssessmentCTA } from '@/components/site/AssessmentCTA'
+import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { project, inputRuleErrors, ENGINE_VERSION, type EpfFieldError, type ProjectionResult } from '@/lib/calculators/epf'
 import type { LoadedEpfParams } from '@/lib/calculators/epf/params'
 import { encodeState, toProjectInput, type PfState } from '@/lib/calculators/epf/url-state'
@@ -658,6 +660,13 @@ export function PfCalculator({ initialState, start, loaded, hasSharedState, isLo
             </>
           )}
         </Card>
+
+        <AssessmentCTA
+          assessment={ASSESSMENT_TYPES.STATUTORY_HEALTH}
+          variant="top"
+          postSlug="calculator-pf"
+          hook={{ question: 'Run a business? Check your PF, ESI, gratuity and bonus compliance.', action: 'Start free check' }}
+        />
 
         {calloutList.length > 0 && (
           <div className="flex flex-col gap-2.5" aria-live="polite">

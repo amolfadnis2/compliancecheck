@@ -22,6 +22,7 @@ import { AssessmentProgress } from '@/components/assessment/assessment-progress'
 import { YesNoButtons } from '@/components/assessment/yes-no-buttons';
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section';
 import { validatePartnerFirm } from '@/lib/partner/partner-store';
+import { focusFirstError } from '@/lib/assessments/focus-first-error';
 import {
   BusinessDetailsFields,
   type BusinessDetailsValue,
@@ -204,14 +205,14 @@ export default function GstComplianceAssessmentPage() {
     });
   };
 
-  const onStep0Submit = (e: React.FormEvent) => {
+  const onStep0Submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const { errors, screeningError: sErr } = validateStep0(business, screening);
     setBusinessErrors(errors);
     setScreeningError(sErr);
     const partnerErr = validatePartnerFirm();
     setPartnerError(partnerErr);
-    if (Object.keys(errors).length > 0 || sErr || partnerErr) return;
+    if (Object.keys(errors).length > 0 || sErr || partnerErr) return focusFirstError(e.currentTarget);
     if (questions.length === 0) {
       toast.error('No applicable questions for your profile');
       return;

@@ -83,7 +83,12 @@ describe('calculatePayrollStatutory — Professional Tax', () => {
   })
 
   it('uses the West Bengal and Tamil Nadu slabs', () => {
-    expect(calculatePayrollStatutory({ ...base, state: 'West Bengal', monthlyGross: 20000 }).pt.monthly).toBe(130)
+    // Schedule substituted by Notification No. 1607-F.T. (16 Sep 2026), from 1 Oct 2026
+    const wb = (monthlyGross: number) =>
+      calculatePayrollStatutory({ ...base, state: 'West Bengal', monthlyGross }).pt.monthly
+    expect([20000, 20001, 30000, 30001, 50000, 50001, 100000, 100001].map(wb)).toEqual([
+      0, 100, 100, 140, 140, 170, 170, 208,
+    ])
     expect(calculatePayrollStatutory({ ...base, state: 'Tamil Nadu', monthlyGross: 25000 }).pt.monthly).toBe(135)
   })
 

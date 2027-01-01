@@ -281,14 +281,16 @@ export function PaymentGate({
           <p className="text-sm text-blue-700 mt-1">One-time assessment report</p>
         </div>
 
-        <ul className="text-sm text-gray-600 space-y-1.5">
-          {features.map((f) => (
-            <li key={f} className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" aria-hidden="true" />
-              {f}
-            </li>
-          ))}
-        </ul>
+        {features.length > 0 && (
+          <ul className="text-sm text-gray-600 space-y-1.5">
+            {features.map((f) => (
+              <li key={f} className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" aria-hidden="true" />
+                {f}
+              </li>
+            ))}
+          </ul>
+        )}
 
         {samplePath && (
           <a

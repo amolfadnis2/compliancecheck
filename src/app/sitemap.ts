@@ -1,8 +1,8 @@
 import { MetadataRoute } from 'next'
 import { ASSESSMENT_META, describeAssessment } from '@/lib/seo/assessment-meta'
-import { getAllPosts } from '@/lib/blog/posts'
+import { getAllPosts, postLastModified } from '@/lib/blog/posts'
 import { getAllStateSlugs, getStateBySlug, getStateCompliance } from '@/lib/content/state-compliance'
-import { ASSESSMENT_LAST_REVIEWED } from '@/lib/constants/assessment-types'
+import { ASSESSMENT_LAST_REVIEWED, ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { SITE_URL } from '@/lib/seo/site'
 import { PAYROLL_RULES_LAST_REVIEWED } from '@/lib/calculators/payroll-statutory-calculator'
 import { GRATUITY_RULES_LAST_REVIEWED } from '@/lib/calculators/gratuity-calculator'
@@ -36,9 +36,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // calculator rules review date). Never use the build time.
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1.0 },
-    { url: `${SITE_URL}/how-it-works`, changeFrequency: 'monthly', priority: 0.9 },
+    // Shows the GST walkthrough + sample report, so it changes when GST content is reviewed.
+    { url: `${SITE_URL}/how-it-works`, lastModified: ASSESSMENT_LAST_REVIEWED[ASSESSMENT_TYPES.GST_COMPLIANCE], changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/for-professionals`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/blog`, lastModified: latest(posts.map((p) => p.lastReviewed ?? p.date)), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/blog`, lastModified: latest(posts.map(postLastModified)), changeFrequency: 'weekly', priority: 0.9 },
     // Calculators - high-traffic free tools
     { url: `${SITE_URL}/calculator/ctc`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/calculator/gratuity`, lastModified: GRATUITY_RULES_LAST_REVIEWED, changeFrequency: 'monthly', priority: 0.9 },
@@ -72,7 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Blog posts.
   const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: post.lastReviewed ?? post.date,
+    lastModified: postLastModified(post),
     changeFrequency: 'monthly',
     priority: 0.7,
   }))
@@ -89,10 +90,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
-  // Topic hubs: lastModified = the most recently reviewed post in the topic.
+  // Topic hubs: lastModified = the most recently changed post in the topic.
   const hubPages: MetadataRoute.Sitemap = CLUSTER_HUBS.map((hub) => ({
     url: `${SITE_URL}${hubPath(hub.key)}`,
-    lastModified: latest(getClusterPosts(hub.key).map((p) => p.lastReviewed ?? p.date)),
+    lastModified: latest(getClusterPosts(hub.key).map(postLastModified)),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }))

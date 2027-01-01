@@ -9,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { PaymentGate } from '@/components/results/payment-gate'
+import { CHECKOUT_ID, ReportOffer } from '@/components/results/report-offer'
 import { PartnerBrandBar } from '@/components/results/partner-brand-bar'
 import type { UnifiedSummaryData } from '@/lib/payment/summary-data'
 import { getLastReviewedLabel } from '@/lib/constants/assessment-types'
@@ -23,9 +24,10 @@ const PRIORITY_STYLES: Record<string, string> = {
 /**
  * Shared summary page for every paid assessment, shown before payment. Same
  * sections, same order, for all eight assessments:
- *   1. Overall score            4. Category scores vs other companies
- *   2. Critical gaps            5. Relevant legal references (Acts)
- *   3. Top three actions        6. Pay for the detailed report
+ *   1. Overall score            5. Category scores vs other companies
+ *   2. Critical gaps            6. Relevant legal references (Acts)
+ *   3. The offer + sample fix   7. Pay for the detailed report
+ *   4. Top three actions
  * Driven entirely by `UnifiedSummaryData`, which never carries remediation
  * steps, section-level citations or per-issue penalties — those stay in the
  * paid report. On a successful pay/waiver `onPaid` runs (default:
@@ -60,7 +62,6 @@ export function AssessmentSummary({
     categoryScores,
     gapsCount,
     highPriorityCount,
-    penaltyRange,
     topActions,
     legalReferences,
     peers,
@@ -158,13 +159,22 @@ export function AssessmentSummary({
                     gap{gapsCount !== 1 ? 's' : ''} in total
                   </p>
                 </div>
-                <p className="text-sm text-gray-700 mt-1">{penaltyRange}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* 3. Top three actions */}
+        {/* 3. What the paid report adds, and its price */}
+        {!unlocking && (
+          <ReportOffer
+            assessmentType={assessmentType}
+            priceINR={priceINR}
+            gapsCount={gapsCount}
+            isPartner={!!preparedBy}
+          />
+        )}
+
+        {/* 4. Top three actions */}
         {topActions.length > 0 && (
           <Card className="mb-6">
             <CardHeader>
@@ -201,7 +211,7 @@ export function AssessmentSummary({
           </Card>
         )}
 
-        {/* 4. Category scores vs others */}
+        {/* 5. Category scores vs others */}
         {categoryScores.length > 0 && (
           <Card className="mb-6">
             <CardHeader>
@@ -261,7 +271,7 @@ export function AssessmentSummary({
           </Card>
         )}
 
-        {/* 5. Relevant legal references */}
+        {/* 6. Relevant legal references */}
         {legalReferences.length > 0 && (
           <Card className="mb-6">
             <CardHeader>
@@ -270,7 +280,7 @@ export function AssessmentSummary({
                 Relevant Legal References
               </CardTitle>
               <CardDescription>
-                The laws this assessment checks you against. The detailed report cites the exact section behind each gap.
+                The laws this assessment checks you against. The detailed report names the law behind each legal gap.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -289,14 +299,14 @@ export function AssessmentSummary({
           Content last reviewed: {getLastReviewedLabel(assessmentType)}
         </p>
 
-        {/* 6. Pay for the detailed report */}
-        <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+        {/* 7. Pay for the detailed report */}
+        <div hidden={gapsCount === 0} className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
           <p className="text-sm font-semibold text-blue-900 mb-2">Your detailed report includes:</p>
           <ul className="text-sm text-blue-800 space-y-1">
             {[
               `Step-by-step fixes for all ${gapsCount} gap${gapsCount !== 1 ? 's' : ''}`,
               '30 / 60 / 90-day action plan you can hand to your team',
-              'Exact legal sections, penalties and deadlines for every gap',
+              'The law behind each legal gap, with penalties and deadlines',
               'Links to the government portal for each action',
               'PDF report, sent to your email and WhatsApp',
             ].map((item) => (
@@ -315,15 +325,18 @@ export function AssessmentSummary({
             </CardContent>
           </Card>
         ) : (
-          <PaymentGate
-            title="Get your detailed report"
-            assessmentId={assessmentId}
-            assessmentType={assessmentType}
-            priceINR={priceINR}
-            defaultEmail={defaultEmail ?? preparedBy?.email}
-            defaultPhone={defaultPhone}
-            onPaid={handleUnlocked}
-          />
+          <div id={CHECKOUT_ID} tabIndex={-1} className="scroll-mt-4 outline-none">
+            <PaymentGate
+              title="Get your detailed report"
+              assessmentId={assessmentId}
+              assessmentType={assessmentType}
+              priceINR={priceINR}
+              defaultEmail={defaultEmail ?? preparedBy?.email}
+              defaultPhone={defaultPhone}
+              features={[]}
+              onPaid={handleUnlocked}
+            />
+          </div>
         )}
 
         <p className="text-xs text-gray-400 text-center mt-4">

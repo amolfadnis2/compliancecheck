@@ -3,7 +3,7 @@
  * Type-safe wrappers for all analytics events
  */
 
-import posthog from 'posthog-js';
+import posthog, { type CaptureOptions } from 'posthog-js';
 import {
   ANALYTICS_EVENTS,
   AssessmentStartedProps,
@@ -22,6 +22,7 @@ import {
   PricingPageViewedProps,
   CheckoutStartedProps,
   PaywallViewedProps,
+  ReportOfferClickedProps,
   CheckoutAbandonedProps,
   PaymentSucceededProps,
   PaymentFailedProps,
@@ -36,12 +37,12 @@ import {
   UserInvitedProps,
   FeedbackSubmittedProps,
   ContactStepProps,
+  ContactStepAbandonedProps,
+  ContactStepBlockedProps,
   PartnerModeToggledProps,
   PartnerDetailsPrefilledProps,
   PartnerLogoUploadedProps,
   PartnerDetailsSubmittedProps,
-  BrandedReportGeneratedProps,
-  BrandedReportEmailedProps,
   PartnerSubmissionMode,
   UserTier,
   OrganizationSize,
@@ -57,9 +58,10 @@ const isPostHogReady = (): boolean => {
 };
 
 // Use generic type to accept our typed props while satisfying posthog.capture
-const safeCapture = <T extends object>(event: string, properties?: T) => {
+const safeCapture = <T extends object>(event: string, properties?: T, options?: CaptureOptions) => {
   if (isPostHogReady()) {
-    posthog.capture(event, properties as Record<string, unknown>);
+    if (options) posthog.capture(event, properties as Record<string, unknown>, options);
+    else posthog.capture(event, properties as Record<string, unknown>);
   } else if (process.env.NODE_ENV === 'development') {
     console.log(`[Analytics] ${event}`, properties);
   }
@@ -200,6 +202,10 @@ export const trackPaywallViewed = (props: PaywallViewedProps) => {
   safeCapture(ANALYTICS_EVENTS.PAYWALL_VIEWED, props);
 };
 
+export const trackReportOfferClicked = (props: ReportOfferClickedProps) => {
+  safeCapture(ANALYTICS_EVENTS.REPORT_OFFER_CLICKED, props);
+};
+
 export const trackCheckoutAbandoned = (props: CheckoutAbandonedProps) => {
   safeCapture(ANALYTICS_EVENTS.CHECKOUT_ABANDONED, props);
 };
@@ -325,14 +331,6 @@ export const trackPartnerDetailsSubmitted = (props: PartnerDetailsSubmittedProps
   safeCapture(ANALYTICS_EVENTS.PARTNER_DETAILS_SUBMITTED, props);
 };
 
-export const trackBrandedReportGenerated = (props: BrandedReportGeneratedProps) => {
-  safeCapture(ANALYTICS_EVENTS.BRANDED_REPORT_GENERATED, props);
-};
-
-export const trackBrandedReportEmailed = (props: BrandedReportEmailedProps) => {
-  safeCapture(ANALYTICS_EVENTS.BRANDED_REPORT_EMAILED, props);
-};
-
 export const trackContactStepViewed = (props: ContactStepProps) => {
   safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_VIEWED, props);
 };
@@ -341,8 +339,15 @@ export const trackContactStepSubmitted = (props: ContactStepProps) => {
   safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_SUBMITTED, props);
 };
 
-export const trackContactStepAbandoned = (props: ContactStepProps) => {
-  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props);
+// Can fire from a `pagehide` listener. posthog-js flushes its queue on that same
+// event before our listener runs, so a normal (queued) capture never leaves the
+// page. Send it straight away by sendBeacon instead.
+export const trackContactStepAbandoned = (props: ContactStepAbandonedProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_ABANDONED, props, { transport: 'sendBeacon', send_instantly: true });
+};
+
+export const trackContactStepBlocked = (props: ContactStepBlockedProps) => {
+  safeCapture(ANALYTICS_EVENTS.CONTACT_STEP_BLOCKED, props);
 };
 
 // Compliance Penalty calculator (no PII in props)
@@ -355,10 +360,9 @@ export const trackPenaltyCalculatorCompleted = (props: {
   industry: string;
   turnover_band: string;
   processes_personal_data: boolean;
-  has_women_employees: boolean;
-  typical_risk: number;
-  max_exposure: number;
-  laws_applicable: number;
+  highest_fine: number | null;
+  penalties_applicable: number;
+  main_assessment: string;
 }) => {
   safeCapture(ANALYTICS_EVENTS.PENALTY_CALCULATOR_COMPLETED, props);
 };
@@ -369,8 +373,8 @@ export const trackPenaltyPdfRequested = () => {
 
 export const trackPenaltyAssessmentCtaClicked = (props: {
   assessment_type: string;
-  law: string;
-  typical_risk: number;
+  placement: 'result' | 'late_payment';
+  position: 'main' | 'other';
 }) => {
   safeCapture(ANALYTICS_EVENTS.PENALTY_ASSESSMENT_CTA_CLICKED, props);
 };
@@ -414,6 +418,7 @@ export const analytics = {
   pricingPageViewed: trackPricingPageViewed,
   checkoutStarted: trackCheckoutStarted,
   paywallViewed: trackPaywallViewed,
+  reportOfferClicked: trackReportOfferClicked,
   checkoutAbandoned: trackCheckoutAbandoned,
   paymentSucceeded: trackPaymentSucceeded,
   paymentFailed: trackPaymentFailed,
@@ -438,13 +443,12 @@ export const analytics = {
   partnerDetailsPrefilled: trackPartnerDetailsPrefilled,
   partnerLogoUploaded: trackPartnerLogoUploaded,
   partnerDetailsSubmitted: trackPartnerDetailsSubmitted,
-  brandedReportGenerated: trackBrandedReportGenerated,
-  brandedReportEmailed: trackBrandedReportEmailed,
 
   // Contact step
   contactStepViewed: trackContactStepViewed,
   contactStepSubmitted: trackContactStepSubmitted,
   contactStepAbandoned: trackContactStepAbandoned,
+  contactStepBlocked: trackContactStepBlocked,
 
   // Penalty calculator
   penaltyCalculatorViewed: trackPenaltyCalculatorViewed,

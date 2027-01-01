@@ -39,8 +39,8 @@ export function employeeGte(profile: ApplicabilityProfile, n: number): boolean {
   return minEmployees(profile) >= n
 }
 
-// States that levy Professional Tax
-const PT_STATES = new Set(['MH', 'KA', 'WB', 'TN', 'AP', 'TS', 'GJ', 'OD', 'AS', 'MG', 'SK', 'JH', 'BR', 'KL'])
+// States that levy Professional Tax (codes as in AD_APP_006)
+const PT_STATES = new Set(['MH', 'KA', 'WB', 'TN', 'AP', 'TS', 'GJ', 'OD', 'AS', 'JH', 'BR', 'KL', 'MP', 'PB', 'MN', 'ML', 'SK', 'TR'])
 
 export function operatesInPTState(profile: ApplicabilityProfile): boolean {
   // 'other' = unspecified state; conservatively assume PT may apply
@@ -132,6 +132,7 @@ export function computePhaseScores(
 
       // "not_applicable" answers are excluded from both numerator and denominator (Fix #5)
       if (answer === 'not_applicable') continue
+      if (!answer && q.addedLater) continue
 
       maxPoints += q.weight
 

@@ -31,6 +31,7 @@ import { ComplianceCalendar } from '@/components/auto-dealer/ComplianceCalendar'
 import { DocumentationChecklist } from '@/components/auto-dealer/DocumentationChecklist'
 import { StateAnnexure } from '@/components/auto-dealer/StateAnnexure'
 
+import { cleanSource } from '@/lib/assessments/auto-dealer/source-label'
 import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicability-questions'
 import { PHASE2_STATUTORY_QUESTIONS as PHASE_2_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-2-statutory'
 import { PHASE3_WORKSHOP_EHS_QUESTIONS as PHASE_3_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-3-workshop-ehs'
@@ -53,8 +54,7 @@ import type {
   ApplicabilityProfile,
   ApplicabilityCheckResult,
   ComplianceCalendarEntry,
-  PTSlab,
-  StateAndE,
+  PTReference,
   GSTRate,
 } from '@/types/auto-dealer'
 import { PHASE_METADATA, PRICE_TIERS } from '@/types/auto-dealer'
@@ -178,7 +178,7 @@ function GapCard({ gap }: GapCardProps) {
               <p className="text-gray-600">{gap.penaltyExposure}</p>
             </div>
           </div>
-          <p className="text-xs text-gray-400">Source: {gap.source}</p>
+          <p className="text-xs text-gray-400">Source: {cleanSource(gap.source)}</p>
         </div>
       )}
     </div>
@@ -273,8 +273,7 @@ interface ResultsData {
   applicabilityChecks: ApplicabilityCheckResult[]
   calendarEntries: ComplianceCalendarEntry[]
   profile: ApplicabilityProfile
-  ptSlabs: PTSlab[]
-  sandE: StateAndE[]
+  ptStates: PTReference[]
   gstRates: GSTRate[]
   paymentStatus: string
   priceTier: 'basic' | 'standard' | 'premium'
@@ -347,8 +346,8 @@ export default function ResultsPage() {
           labourRegime: string; responses: Responses; phaseScores: PhaseScore[];
           overallScore: OverallScore; gapAnalysis: GapItem[];
           applicabilityChecks: ApplicabilityCheckResult[];
-          profile: ApplicabilityProfile; ptSlabs: PTSlab[];
-          sandE: StateAndE[]; gstRates: GSTRate[];
+          profile: ApplicabilityProfile; ptStates: PTReference[];
+          gstRates: GSTRate[];
           paymentStatus: string;
           priceTier: 'basic' | 'standard' | 'premium'; totalQuestions: number;
         }
@@ -412,8 +411,7 @@ export default function ResultsPage() {
         applicabilityChecks,
         calendarEntries,
         profile,
-        ptSlabs: [],
-        sandE: [],
+        ptStates: [],
         gstRates: [],
         paymentStatus: 'pending',
         priceTier: tier,
@@ -503,8 +501,6 @@ export default function ResultsPage() {
         body: JSON.stringify({
           email: data.email,
           assessmentId,
-          companyName: data.companyName,
-          score: data.overallScore.score,
           assessmentType: ASSESSMENT_TYPES.AUTO_DEALER,
         }),
       })
@@ -582,7 +578,7 @@ export default function ResultsPage() {
 
   if (!data) return null
 
-  const { overallScore, phaseScores, gapAnalysis, applicabilityChecks, calendarEntries, profile, ptSlabs, sandE, gstRates } = data
+  const { overallScore, phaseScores, gapAnalysis, applicabilityChecks, calendarEntries, profile, ptStates, gstRates } = data
 
   const criticalCount = gapAnalysis.filter(g => g.severity === 'critical').length
   const highCount = gapAnalysis.filter(g => g.severity === 'high').length
@@ -883,7 +879,7 @@ export default function ResultsPage() {
         </div>
 
         {/* State annexure */}
-        {(ptSlabs.length > 0 || sandE.length > 0 || gstRates.length > 0) && (
+        {(ptStates.length > 0 || gstRates.length > 0) && (
           <div>
             <button
               className="w-full text-left mb-2"
@@ -898,9 +894,7 @@ export default function ResultsPage() {
             </button>
             {expandedSection === 'annexure' && (
               <StateAnnexure
-                statesOfOperation={profile.statesOfOperation}
-                ptSlabs={ptSlabs}
-                sandE={sandE}
+                ptStates={ptStates}
                 gstRates={gstRates}
               />
             )}

@@ -5,6 +5,8 @@
 // tests/unit/report-adapters.test.ts checks the pairing.
 
 import { ComplianceRule } from '@/types/compliance';
+import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
+import { ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, MATERNITY_PENALTY, OSH_BREACH_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY, WAGES_OTHER_BREACH_PENALTY, WAGES_UNDERPAID_PENALTY } from '@/lib/constants/statutory-penalties';
 
 /**
  * LABOUR CODE COMPLIANCE RULES
@@ -27,10 +29,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   wages_1: {
     questionId: 'wages_1',
     requirement: 'Pay minimum wages as per Central/State notification',
-    governmentRef: 'Code on Wages 2019, Section 9',
-    officialLink: 'https://labour.gov.in/minimum-wages',
-    deadline: 'Continuous compliance - wages due on 7th/10th of following month',
-    penalty: 'Rs. 50,000 first offence; Rs. 1,00,000 repeat offence; up to 3 months imprisonment for subsequent violations',
+    governmentRef: 'Code on Wages 2019, Section 5 and 6',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
+    deadline: 'Every wage period - monthly wages are due by the 7th of the next month',
+    penalty: WAGES_UNDERPAID_PENALTY,
     actionIfNonCompliant: [
       'Download latest minimum wage notification from labour.gov.in',
       'Audit current wages against applicable Central/State rates',
@@ -47,11 +49,11 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
 
   wages_2: {
     questionId: 'wages_2',
-    requirement: 'Disburse wages within 7 days of wage period end',
+    requirement: 'Pay wages on time: monthly wages by the 7th of the next month',
     governmentRef: 'Code on Wages 2019, Section 17',
     officialLink: 'https://shramsuvidha.gov.in',
-    deadline: '7th of following month (for monthly wage period)',
-    penalty: 'Rs. 50,000 fine; interest payable to employee for delayed wages',
+    deadline: 'Daily wages: end of the shift. Weekly: last working day of the week. Fortnightly: within 2 days after the fortnight ends. Monthly: by the 7th of the next month',
+    penalty: WAGES_OTHER_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Review current payroll processing timeline',
       'Identify bottlenecks causing delay (attendance closure, approvals, bank processing)',
@@ -62,16 +64,16 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
       'Maintain proof of payment dates (bank statements, UTR numbers)'
     ],
     actionIfCompliant: 'Maintain bank transfer records. Issue wage slips on or before payday (mandatory in Maharashtra under the Maharashtra Wage Rules, 2026).',
-    applicabilityNote: 'Applies to all employees; penalty increased from previous law'
+    applicabilityNote: 'Applies to all employees'
   },
 
   wages_3: {
     questionId: 'wages_3',
     requirement: 'Settle full and final dues within 2 working days of separation',
     governmentRef: 'Code on Wages 2019, Section 17(2)',
-    officialLink: 'https://labour.gov.in/sites/default/files/THE%20CODE%20ON%20WAGES%2C%202019.pdf',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: '2 working days from date of termination/resignation',
-    penalty: 'Compensation payable to employee for delay; fine up to Rs. 50,000',
+    penalty: WAGES_UNDERPAID_PENALTY,
     actionIfNonCompliant: [
       'Revise separation policy to enable 2-day settlement',
       'Pre-compute leave encashment, gratuity, bonus during notice period',
@@ -88,7 +90,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'wages_4',
     requirement: 'Basic wages must constitute at least 50% of total remuneration',
     governmentRef: 'Code on Wages 2019, Section 2(y) - Definition of Wages',
-    officialLink: 'https://labour.gov.in/code-wages-2019',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Immediately - the Labour Codes have applied since 21 November 2025',
     penalty: 'Non-compliance may result in reclassification of allowances as wages, leading to increased PF/Gratuity liability with retrospective effect',
     actionIfNonCompliant: [
@@ -111,9 +113,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'wages_5',
     requirement: 'Pay overtime at 2x normal wage rate',
     governmentRef: 'Code on Wages 2019, Section 14',
-    officialLink: 'https://labour.gov.in/code-wages-2019',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Immediate - payable with regular wages',
-    penalty: 'Rs. 50,000 fine; repeat offences up to Rs. 1,00,000 with imprisonment up to 3 months',
+    penalty: WAGES_UNDERPAID_PENALTY,
     actionIfNonCompliant: [
       'Review current overtime policy and actual payment rates',
       'Calculate correct overtime rate: (Basic + DA) / 26 / 8 x 2',
@@ -134,9 +136,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'wages_6',
     requirement: 'Ensure equal remuneration for equal work regardless of gender',
     governmentRef: 'Code on Wages 2019, Section 3',
-    officialLink: 'https://labour.gov.in/equal-remuneration',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Continuous compliance',
-    penalty: 'Rs. 50,000 first offence; Rs. 1,00,000 repeat; up to 3 months imprisonment',
+    penalty: WAGES_UNDERPAID_PENALTY,
     actionIfNonCompliant: [
       'Conduct pay equity audit across all roles',
       'Compare compensation by gender for same job function',
@@ -155,9 +157,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'wages_7',
     requirement: 'Pay annual bonus of 8.33% to 20% of wages',
     governmentRef: 'Code on Wages 2019, Section 26-32',
-    officialLink: 'https://labour.gov.in/bonus',
+    officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Within 8 months of accounting year close',
-    penalty: 'Rs. 50,000 fine; up to 1 month imprisonment for repeat offence',
+    penalty: WAGES_UNDERPAID_PENALTY,
     actionIfNonCompliant: [
       'Identify all eligible employees (worked 30+ days, wages up to Rs. 21,000/month)',
       'Calculate allocable surplus from annual accounts',
@@ -178,10 +180,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_1: {
     questionId: 'ss_1',
     requirement: 'Register with EPFO and remit contributions by 15th of following month',
-    governmentRef: 'Code on Social Security 2020, Section 6; EPF Act 1952',
+    governmentRef: 'Code on Social Security 2020, Section 3 and First Schedule; EPF Scheme 2026, Para 20',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: 'Registration within 1 month of reaching 20 employees; contributions by 15th monthly',
-    penalty: 'Rs. 5,000 - Rs. 25,000 fine; 1% interest per month on delayed contributions; up to 1 year imprisonment',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on EPFO Unified Portal (unifiedportal-emp.epfindia.gov.in)',
       'Obtain establishment code by submitting Form 5A',
@@ -200,12 +202,13 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_2: {
     questionId: 'ss_2',
     requirement: 'Remit EPF contributions by the 15th of the following month',
-    governmentRef: 'Code on Social Security 2020, Section 16; EPF Scheme Para 38',
+    governmentRef: 'Code on Social Security 2020, Section 16; EPF Scheme 2026, Para 20 and Para 23 (damages)',
     officialLink: 'https://unifiedportal-emp.epfindia.gov.in',
     deadline: '15th of month following wage month',
-    penalty: '1% damage per month + 12% p.a. interest; prosecution for persistent default',
+    penalty: PF_LATE_PENALTY,
     actionIfNonCompliant: [
       'Generate ECR (Electronic Challan cum Return) on EPFO portal',
+      PF_OLD_DUES_STEP,
       'Total contribution: 24% (12% employee + 12% employer)',
       'Breakup: EPF 3.67%, EPS 8.33%, Admin 0.5%, EDLI 0.5%',
       'Pay through EPFO-approved banks before 15th',
@@ -219,10 +222,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_3: {
     questionId: 'ss_3',
     requirement: 'Register with ESIC and remit contributions by 15th of following month',
-    governmentRef: 'Code on Social Security 2020, Section 28; ESI Act 1948',
+    governmentRef: 'Code on Social Security 2020, Section 28; ESI (General) Regulations 2026, Reg. 19, 21, 22',
     officialLink: 'https://esic.gov.in',
     deadline: 'Registration within 15 days of applicability; contributions by 15th monthly',
-    penalty: 'Rs. 5,000 - Rs. 25,000 fine; 12% interest per annum on delayed contributions; imprisonment up to 2 years',
+    penalty: SOCIAL_SECURITY_UNREGISTERED_PENALTY,
     actionIfNonCompliant: [
       'Register on ESIC portal (esic.gov.in)',
       'Obtain employer code number',
@@ -230,6 +233,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
       'Generate Insurance Number (IP Number) for each employee',
       'Calculate contributions: Employer 3.25% + Employee 0.75% of gross wages',
       'File contribution through ESIC portal by 15th',
+      ESI_OLD_DUES_STEP,
       'Submit half-yearly returns (RC-11)',
       'Display ESIC certificate at workplace',
       'Inform employees about nearest ESI dispensary/hospital'
@@ -241,10 +245,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_4: {
     questionId: 'ss_4',
     requirement: 'Maintain gratuity provision/insurance for eligible employees',
-    governmentRef: 'Code on Social Security 2020, Section 53; Payment of Gratuity Act 1972',
-    officialLink: 'https://labour.gov.in/gratuity',
+    governmentRef: 'Code on Social Security 2020, Section 53 and Section 57 (insurance, from the date notified)',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Provision from 10+ employees; payment within 30 days of becoming due',
-    penalty: 'Rs. 10,000 - Rs. 1,00,000 fine; 6 months to 2 years imprisonment; interest on delayed payment',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Calculate gratuity liability for all employees with 5+ years service',
       'Formula: (15 x last drawn wages x years of service) / 26',
@@ -263,10 +267,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_5: {
     questionId: 'ss_5',
     requirement: 'Pay pro-rata gratuity to fixed-term employees after 1 year',
-    governmentRef: 'Code on Social Security 2020, Section 53(2)(b)',
-    officialLink: 'https://labour.gov.in/sites/default/files/SS_Code_Gazette.pdf',
+    governmentRef: 'Code on Social Security 2020, Section 53(1)(d) and 53(2)',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Upon completion of 1 year service by fixed-term employee',
-    penalty: 'Non-payment treated as gratuity denial; penalties under Gratuity Act',
+    penalty: GRATUITY_UNPAID_PENALTY,
     actionIfNonCompliant: [
       'Fixed-term employees are eligible after 1 year (vs 5 years for regular)',
       'Calculate pro-rata gratuity: 15 days wages per year of service',
@@ -282,16 +286,16 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_6: {
     questionId: 'ss_6',
     requirement: 'Provide maternity benefits as per statutory entitlements',
-    governmentRef: 'Code on Social Security 2020, Section 60-67; Maternity Benefit Act 1961',
-    officialLink: 'https://labour.gov.in/maternity-benefit',
+    governmentRef: 'Code on Social Security 2020, Section 60-67',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous compliance; payments due on regular pay dates',
-    penalty: 'Rs. 50,000 - Rs. 5,00,000 fine; 3 months to 1 year imprisonment',
+    penalty: MATERNITY_PENALTY,
     actionIfNonCompliant: [
       'Update maternity policy to reflect new entitlements',
       '26 weeks paid leave for first two children',
       '12 weeks for third child onwards',
       '12 weeks for adoptive/commissioning mothers (child < 3 months)',
-      'Work from home option for 6 months post return (nature of work permitting)',
+      'Work from home after maternity leave may be allowed for a mutually agreed period where the work permits (s.60(5)); it is not mandatory',
       'No termination during maternity period',
       'Calculate average daily wage for maternity payment',
       'Inform employees of entitlements in writing',
@@ -304,10 +308,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ss_7: {
     questionId: 'ss_7',
     requirement: 'Register gig/platform workers on social security portal',
-    governmentRef: 'Code on Social Security 2020, Section 114',
-    officialLink: 'https://labour.gov.in/code-social-security-2020',
+    governmentRef: 'Code on Social Security 2020, Section 113 and 114',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'The Code on Social Security has applied since 21 November 2025; follow the scheme notifications for contribution dates',
-    penalty: 'Rs. 1,00,000 - Rs. 5,00,000 fine for non-registration',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Identify all gig workers and platform workers engaged',
       'Gig worker: Works outside traditional employer-employee relationship',
@@ -327,9 +331,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ss_8',
     requirement: 'Provide creche facility for establishments with 50+ employees',
     governmentRef: 'Code on Social Security 2020, Section 67',
-    officialLink: 'https://labour.gov.in/code-social-security-2020',
+    officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Within 6 months of reaching 50 employees',
-    penalty: 'Rs. 50,000 - Rs. 2,00,000 fine',
+    penalty: SOCIAL_SECURITY_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Assess number of children requiring creche (age 0-6 years)',
       'Option 1: Establish on-site creche within 500 meters',
@@ -353,7 +357,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'OSH Code 2020, Section 3',
     officialLink: 'https://shramsuvidha.gov.in',
     deadline: 'Within 60 days of commencement; deemed approved if not rejected in 7 days',
-    penalty: 'Rs. 50,000 first offence; Rs. 2,00,000 repeat; up to 3 months imprisonment',
+    penalty: OSH_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Visit shramsuvidha.gov.in',
       'Click "Register" and select establishment type',
@@ -373,9 +377,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'osh_2',
     requirement: 'Maintain working hours within statutory limits (8 hours/day, 48 hours/week)',
     governmentRef: 'OSH Code 2020, Section 25-26',
-    officialLink: 'https://labour.gov.in/osh-code-2020',
+    officialLink: LABOUR_CODE_TEXT.OSH,
     deadline: 'Continuous compliance',
-    penalty: 'Rs. 2,00,000 fine; repeat violations up to Rs. 5,00,000 with 3 months imprisonment',
+    penalty: OSH_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Audit current working hours using attendance records',
       'Maximum: 8 hours/day, 48 hours/week (including overtime)',
@@ -396,9 +400,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'osh_3',
     requirement: 'Obtain written consent for overtime work',
     governmentRef: 'OSH Code 2020, Section 27',
-    officialLink: 'https://labour.gov.in/osh-code-2020',
+    officialLink: LABOUR_CODE_TEXT.OSH,
     deadline: 'Before assigning overtime',
-    penalty: 'Rs. 1,00,000 fine for forced overtime',
+    penalty: OSH_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Create overtime consent form template',
       'Include: date, expected hours, reason, employee signature',
@@ -417,9 +421,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'osh_4',
     requirement: 'Provide safety measures for women working night shifts',
     governmentRef: 'OSH Code 2020, Section 43',
-    officialLink: 'https://labour.gov.in/osh-code-2020',
+    officialLink: LABOUR_CODE_TEXT.OSH,
     deadline: 'Before allowing women to work night shifts (7 PM - 6 AM)',
-    penalty: 'Rs. 2,00,000 fine; criminal liability for any incident',
+    penalty: `${OSH_BREACH_PENALTY}. Higher penalties apply if a breach causes an accident with death or serious injury (s.103)`,
     actionIfNonCompliant: [
       'Obtain written consent from women employees for night work',
       'Provide safe transportation from residence to workplace and back',
@@ -441,7 +445,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     governmentRef: 'OSH Code 2020, Section 45-54',
     officialLink: 'https://shramsuvidha.gov.in',
     deadline: 'Before engaging 50+ contract workers',
-    penalty: 'Rs. 1,00,000 - Rs. 5,00,000 fine; imprisonment up to 3 months',
+    penalty: OSH_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Count all contract workers engaged through contractors',
       'If 50+, register as principal employer on Shram Suvidha',
@@ -461,7 +465,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'osh_6',
     requirement: 'Deploy contract labour only in non-core activities',
     governmentRef: 'OSH Code 2020, Section 57',
-    officialLink: 'https://labour.gov.in/sites/default/files/OSHCODE2020.pdf',
+    officialLink: LABOUR_CODE_TEXT.OSH,
     deadline: 'Continuous compliance',
     penalty: 'Contract workers may claim permanent employment; back-wages liability',
     actionIfNonCompliant: [
@@ -479,10 +483,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   osh_7: {
     questionId: 'osh_7',
     requirement: 'Provide canteen facility for 100+ workers',
-    governmentRef: 'OSH Code 2020, Second Schedule',
-    officialLink: 'https://labour.gov.in/osh-code-2020',
+    governmentRef: 'OSH Code 2020, Section 24(1)(v)',
+    officialLink: LABOUR_CODE_TEXT.OSH,
     deadline: 'Within 6 months of reaching 100 workers',
-    penalty: 'Rs. 50,000 - Rs. 2,00,000 fine',
+    penalty: OSH_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Assess canteen requirement based on worker count',
       'Option 1: Establish on-site canteen meeting standards',
@@ -501,10 +505,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   osh_8: {
     questionId: 'osh_8',
     requirement: 'Comply with inter-state migrant worker provisions',
-    governmentRef: 'Code on Social Security 2020, Section 68-74',
-    officialLink: 'https://labour.gov.in/code-social-security-2020',
+    governmentRef: 'OSH Code 2020, Section 59-62',
+    officialLink: LABOUR_CODE_TEXT.OSH,
     deadline: 'Continuous compliance for establishments engaging migrants',
-    penalty: 'Rs. 50,000 - Rs. 2,00,000 fine',
+    penalty: OSH_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Identify inter-state migrant workers (from other state for Rs. 18,000/month or less)',
       'Register migrant workers on Shram Suvidha Portal',
@@ -527,9 +531,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ir_1',
     requirement: 'Constitute Grievance Redressal Committee (GRC) for 20+ workers',
     governmentRef: 'Industrial Relations Code 2020, Section 4',
-    officialLink: 'https://labour.gov.in/industrial-relations-code-2020',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Within 3 months of reaching 20 workers',
-    penalty: 'Rs. 50,000 - Rs. 2,00,000 fine',
+    penalty: IR_OTHER_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Form GRC with equal employer and worker representation',
       'Maximum 10 members total',
@@ -550,9 +554,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ir_2',
     requirement: 'Certify Standing Orders for 300+ workers',
     governmentRef: 'Industrial Relations Code 2020, Section 30',
-    officialLink: 'https://labour.gov.in/industrial-relations-code-2020',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Within 6 months of reaching 300 workers',
-    penalty: 'Rs. 50,000 fine; Model Standing Orders deemed applicable',
+    penalty: 'Fine of Rs.50,000 to Rs.2 lakh for not submitting draft standing orders, plus Rs.2,000 a day while it continues (Industrial Relations Code s.86(10))',
     actionIfNonCompliant: [
       'Download Model Standing Orders from labour department',
       'Customize based on establishment needs (optional)',
@@ -572,9 +576,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ir_3',
     requirement: 'Constitute Works Committee for 100+ workers',
     governmentRef: 'Industrial Relations Code 2020, Section 3',
-    officialLink: 'https://labour.gov.in/industrial-relations-code-2020',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Within 3 months of reaching 100 workers',
-    penalty: 'Rs. 50,000 fine',
+    penalty: IR_OTHER_BREACH_PENALTY,
     actionIfNonCompliant: [
       'Form Works Committee with equal employer-worker representation',
       'Worker representatives elected by workers (not nominated)',
@@ -594,7 +598,7 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ir_4',
     requirement: 'Treat concerted casual leave by 50%+ workers as a strike in policy',
     governmentRef: 'Industrial Relations Code 2020, Section 2(zk)',
-    officialLink: 'https://labour.gov.in/sites/default/files/IR_Code_Gazette.pdf',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Immediate awareness and policy update',
     penalty: 'Employer can take disciplinary action for illegal strike',
     actionIfNonCompliant: [
@@ -613,9 +617,9 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
     questionId: 'ir_5',
     requirement: 'Serve 14-day strike notice and inform government',
     governmentRef: 'Industrial Relations Code 2020, Section 62',
-    officialLink: 'https://labour.gov.in/industrial-relations-code-2020',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: '14 days before any proposed work stoppage',
-    penalty: 'Strike without notice: fine up to Rs. 50,000 and imprisonment up to 1 month for workers; illegal lockout: Rs. 5,00,000 fine for employer',
+    penalty: 'Illegal strike: each worker Rs.1,000 to Rs.10,000 and/or up to 1 month imprisonment (s.86(13)). Illegal lock-out: employer Rs.50,000 to Rs.1 lakh and/or up to 1 month imprisonment (s.86(14))',
     actionIfNonCompliant: [
       'Understand new requirement: 14-day notice applies to ALL establishments (not just public utilities)',
       'Strike definition expanded: includes concerted casual leave by 50%+ workers',
@@ -634,10 +638,10 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
   ir_6: {
     questionId: 'ir_6',
     requirement: 'Ensure equal treatment for fixed-term employees',
-    governmentRef: 'Industrial Relations Code 2020, Section 2(p)',
-    officialLink: 'https://labour.gov.in/industrial-relations-code-2020',
+    governmentRef: 'Industrial Relations Code 2020, Section 2(o)',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Continuous compliance',
-    penalty: 'Rs. 50,000 fine; employee claims for differential treatment',
+    penalty: `${IR_OTHER_BREACH_PENALTY}; employee claims for differential treatment`,
     actionIfNonCompliant: [
       'Review all fixed-term contracts',
       'Compare terms with permanent employees in same category',
@@ -655,20 +659,20 @@ export const LABOUR_CODE_RULES: Record<string, ComplianceRule> = {
 
   ir_7: {
     questionId: 'ir_7',
-    requirement: 'Follow LIFO (Last-In-First-Out) for retrenchment',
-    governmentRef: 'Industrial Relations Code 2020, Section 70',
-    officialLink: 'https://labour.gov.in/sites/default/files/IR_Code_Gazette.pdf',
+    requirement: 'Follow LIFO (Last-In-First-Out) for retrenchment, or record the agreement or reasons for departing from it',
+    governmentRef: 'Industrial Relations Code 2020, Sections 70-71 and 83 (Chapter X, ss.77-79, for factories, mines and plantations with 300+ workers)',
+    officialLink: LABOUR_CODE_TEXT.INDUSTRIAL_RELATIONS,
     deadline: 'Before any retrenchment exercise',
-    penalty: 'Retrenchment can be challenged; reinstatement with back wages',
+    penalty: 'Retrenchment can be challenged, with reinstatement and back wages. Breach of the notice and compensation rules in s.70: fine of Rs.50,000 to Rs.2 lakh (s.86(3))',
     actionIfNonCompliant: [
-      'Last-In-First-Out (LIFO) principle mandatory within worker categories',
-      'Retrench junior workers first in each category',
-      'Compensation: 15 days wages per year of service',
-      'Contribute 15 days wages to Reskilling Fund within 45 days',
-      '60 days notice for closure to workers and government',
-      '300+ workers: Prior government permission required for retrenchment/closure'
+      'Default rule (s.71): within a category, retrench the worker employed last first, unless an agreement says otherwise or you record reasons for choosing someone else',
+      'Write down the selection criteria and the reasons for any departure from last-in-first-out before you act',
+      'Workers with 1+ year of service (s.70): one month\'s written notice with reasons (or pay in lieu), plus compensation of 15 days\' average pay per completed year of service, plus notice to the government',
+      'Worker Re-skilling Fund (s.83): pay 15 days\' last-drawn wages per retrenched worker; the worker is credited within 45 days of retrenchment',
+      'Closure (s.74): 60 days\' notice to the government if 50 or more workers were employed on any day in the last 12 months',
+      'Factories, mines and plantations with 300+ workers (Chapter X, s.77; a state may notify a higher number): three months\' notice and prior government permission before retrenchment (s.79), lay-off or closure'
     ],
-    actionIfCompliant: 'LIFO documented in policy. Retrenchment procedure formalized. HR trained.',
+    actionIfCompliant: 'Keep the selection rule documented, with the agreement or written reasons for any departure from LIFO on file. Retrenchment procedure formalized. HR trained.',
     applicabilityNote: 'Applies to any retrenchment of workers'
   }
 };

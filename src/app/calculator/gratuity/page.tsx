@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { ArrowLeft, Calculator, Loader2, CheckCircle, AlertTriangle, Info, Calendar } from 'lucide-react'
 import { AssessmentHeader } from '@/components/assessment/assessment-header'
@@ -27,6 +26,12 @@ import {
 import { getAcquisition } from '@/lib/analytics/entry-source'
 import { AssessmentCTA } from '@/components/site/AssessmentCTA'
 import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
+import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links'
+
+const EMPLOYER_HOOK = {
+  question: 'Paying this as an employer? Check your PF, ESI, gratuity and bonus compliance.',
+  action: 'Start free check',
+}
 
 // Local storage key
 const STORAGE_KEY = 'gratuity_calculator_progress'
@@ -42,7 +47,7 @@ export default function GratuityCalculatorPage() {
   const [hasRestoredProgress, setHasRestoredProgress] = useState(false)
 
   // Calculator input states
-  const [employmentType, setEmploymentType] = useState<EmploymentType | null>(null)
+  const [employmentType, setEmploymentType] = useState<EmploymentType | null>('regular')
   const [basicDA, setBasicDA] = useState<string>('')
   const [totalPay, setTotalPay] = useState<string>('')
   const [dateOfJoining, setDateOfJoining] = useState<string>('')
@@ -72,12 +77,6 @@ export default function GratuityCalculatorPage() {
   // Clear saved progress
   const clearProgress = () => {
     localStorage.removeItem(STORAGE_KEY)
-  }
-
-  // Calculate progress percentage
-  const getProgress = () => {
-    if (step === 1) return 50
-    return 100
   }
 
   // Auto-save to database (anonymous — no contact info required)
@@ -171,16 +170,6 @@ export default function GratuityCalculatorPage() {
       <div className="max-w-2xl mx-auto py-8 px-4">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Gratuity Calculator as per New Labour Code 2025 (India)</h1>
         <p className="-mt-3 mb-6 text-gray-600 dark:text-gray-300">Enter your date of joining, exit date and last drawn Basic + DA. Works for permanent, fixed-term (1-year rule) and contract employees. Formula: 15/26 × last wages × years of service, capped at {formatCurrency(GRATUITY_CONSTANTS.MAX_CEILING)}.</p>
-        <AssessmentCTA assessment={ASSESSMENT_TYPES.LABOUR_CODE} variant="top" postSlug="calculator-gratuity" />
-
-        {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex justify-between text-sm text-gray-600 mb-2">
-            <span>Progress</span>
-            <span>{Math.round(getProgress())}%</span>
-          </div>
-          <Progress value={getProgress()} className="h-2" aria-label="Calculator progress" />
-        </div>
 
         {/* Restored Progress Notice */}
         {hasRestoredProgress && step === 1 && (
@@ -191,7 +180,7 @@ export default function GratuityCalculatorPage() {
                 clearProgress()
                 setHasRestoredProgress(false)
                 setStep(1)
-                setEmploymentType(null)
+                setEmploymentType('regular')
                 setBasicDA('')
                 setTotalPay('')
                 setDateOfJoining('')
@@ -208,56 +197,35 @@ export default function GratuityCalculatorPage() {
         {/* Step 1: Calculator Inputs */}
         {step === 1 && (
           <div className="space-y-6">
-            {/* Info Card */}
-            <Card className="border-blue-200 bg-blue-50">
-              <CardContent className="pt-4">
-                <div className="flex items-start gap-3">
-                  <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                  <div className="text-sm text-blue-800">
-                    <p className="font-medium mb-1">New Labour Code Update (2025)</p>
-                    <p>Fixed-term employees are now eligible for gratuity after just 1 year of service (previously 5 years). The calculation formula remains the same.</p>
-                    <p className="mt-2">Wages for gratuity are Basic + DA. If other allowances are more than 50% of total pay, the excess is added back to wages. Enter your total monthly pay below to apply this.</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
             <Card>
               <CardHeader>
                 <CardTitle>Employment Details</CardTitle>
-                <CardDescription>Enter your employment details to calculate gratuity</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Employment Type */}
                 <div className="space-y-3">
                   <Label className="text-base font-medium">What is your employment type?</Label>
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {EMPLOYMENT_TYPES.map((type) => (
                       <button
                         key={type.value}
                         type="button"
+                        aria-pressed={employmentType === type.value}
                         onClick={() => setEmploymentType(type.value)}
-                        className={`w-full p-4 text-left rounded-lg border-2 transition-all ${
+                        className={`w-full p-3 text-left rounded-lg border-2 transition-all ${
                           employmentType === type.value
-                            ? 'border-blue-600 bg-blue-50'
+                            ? 'border-blue-600 bg-blue-50 text-gray-900'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <span className="font-medium">{type.label}</span>
-                            {type.value === 'fixed_term' && (
-                              <Badge className="ml-2 bg-green-100 text-green-700 text-xs">NEW</Badge>
-                            )}
-                          </div>
-                          <span className="text-sm text-gray-500">Min {type.minYears} year(s)</span>
-                        </div>
-                        <p className="text-sm text-gray-500 mt-1">{type.description}</p>
+                        <span className="font-medium">{type.label}</span>
+                        <p className="hidden text-sm text-gray-500 mt-1 sm:block">{type.description}</p>
                       </button>
                     ))}
                   </div>
                 </div>
 
+                <div className="grid gap-6 sm:grid-cols-2">
                 {/* Date of Joining */}
                 <div className="space-y-3">
                   <Label htmlFor="dateOfJoining" className="text-base font-medium flex items-center gap-2">
@@ -294,6 +262,8 @@ export default function GratuityCalculatorPage() {
                     min={dateOfJoining || undefined}
                     className="w-full"
                   />
+                </div>
+
                 </div>
 
                 {/* Basic + DA */}
@@ -372,6 +342,22 @@ export default function GratuityCalculatorPage() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Info Card */}
+            <Card className="border-blue-200 bg-blue-50">
+              <CardContent className="pt-4">
+                <div className="flex items-start gap-3">
+                  <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <div className="text-sm text-blue-800">
+                    <p className="font-medium mb-1">New Labour Code Update (2025)</p>
+                    <p>Fixed-term employees are now eligible for gratuity after just 1 year of service (previously 5 years). The calculation formula remains the same.</p>
+                    <p className="mt-2">Wages for gratuity are Basic + DA. If other allowances are more than 50% of total pay, the excess is added back to wages. Enter your total monthly pay above to apply this.</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <AssessmentCTA assessment={ASSESSMENT_TYPES.STATUTORY_HEALTH} variant="top" postSlug="calculator-gratuity" hook={EMPLOYER_HOOK} />
           </div>
         )}
 
@@ -387,11 +373,11 @@ export default function GratuityCalculatorPage() {
                   ) : (
                     <AlertTriangle className="w-6 h-6 text-amber-600" />
                   )}
-                  <CardTitle>
+                  <CardTitle className="text-gray-900">
                     {result.isEligible ? 'You are eligible for gratuity!' : 'Not yet eligible'}
                   </CardTitle>
                 </div>
-                <CardDescription>{result.eligibilityReason}</CardDescription>
+                <CardDescription className="text-gray-600">{result.eligibilityReason}</CardDescription>
               </CardHeader>
               <CardContent className="pt-6">
                 {/* Gratuity Amount */}
@@ -429,14 +415,13 @@ export default function GratuityCalculatorPage() {
                   </div>
                   <p className="text-sm text-gray-600 mt-3 text-center">
                     Calculated as {result.serviceDetails.totalYearsForCalculation} year(s) for gratuity
-                    {result.serviceDetails.months >= 6 && result.serviceDetails.months < 12 && 
-                      ' (rounded up as service includes 6+ months)'}
+                    {result.serviceDetails.isRoundedUp && ' (rounded up: the final part-year is more than 6 months)'}
                   </p>
                 </div>
 
                 {/* Calculation Breakdown */}
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-900">Calculation Breakdown</h3>
+                  <h3 className="font-semibold text-gray-900 dark:text-gray-100">Calculation Breakdown</h3>
 
                   {result.breakdown.addBack > 0 && (
                     <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-900" data-testid="gratuity-add-back">
@@ -453,21 +438,21 @@ export default function GratuityCalculatorPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div className="p-3 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 text-gray-900 rounded-lg">
                       <div className="text-gray-500">Daily Wage</div>
                       <div className="font-semibold">{formatCurrency(result.breakdown.dailyWage)}</div>
                       <div className="text-xs text-gray-400">Wages / 26 days</div>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 text-gray-900 rounded-lg">
                       <div className="text-gray-500">Total Days</div>
                       <div className="font-semibold">{result.breakdown.totalDays} days</div>
                       <div className="text-xs text-gray-400">15 days x years</div>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 text-gray-900 rounded-lg">
                       <div className="text-gray-500">Gross Amount</div>
                       <div className="font-semibold">{formatCurrency(result.breakdown.grossAmount)}</div>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 text-gray-900 rounded-lg">
                       <div className="text-gray-500">After Ceiling</div>
                       <div className="font-semibold text-green-600">{formatCurrency(result.cappedAmount)}</div>
                     </div>
@@ -476,12 +461,14 @@ export default function GratuityCalculatorPage() {
               </CardContent>
             </Card>
 
+            <AssessmentCTA assessment={ASSESSMENT_TYPES.STATUTORY_HEALTH} variant="inline" postSlug="calculator-gratuity" hook={EMPLOYER_HOOK} />
+
             {/* Payment Due Date - NEW FEATURE */}
             <Card className="border-green-200 bg-green-50">
               <CardHeader>
                 <div className="flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-green-600" />
-                  <CardTitle className="text-lg">Payment Due Date</CardTitle>
+                  <CardTitle className="text-lg text-gray-900">Payment Due Date</CardTitle>
                 </div>
               </CardHeader>
               <CardContent>
@@ -506,7 +493,7 @@ export default function GratuityCalculatorPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-3">
-                  <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-start gap-3 p-3 bg-gray-50 text-gray-900 rounded-lg">
                     <span className="text-xl">{GRATUITY_COMPLIANCE_INFO.payment.icon}</span>
                     <div>
                       <div className="font-medium">{GRATUITY_COMPLIANCE_INFO.payment.title}</div>
@@ -515,7 +502,7 @@ export default function GratuityCalculatorPage() {
                     </div>
                   </div>
                   
-                  <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-start gap-3 p-3 bg-gray-50 text-gray-900 rounded-lg">
                     <span className="text-xl">{GRATUITY_COMPLIANCE_INFO.insurance.icon}</span>
                     <div>
                       <div className="font-medium">{GRATUITY_COMPLIANCE_INFO.insurance.title}</div>
@@ -523,7 +510,7 @@ export default function GratuityCalculatorPage() {
                     </div>
                   </div>
                   
-                  <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-start gap-3 p-3 bg-gray-50 text-gray-900 rounded-lg">
                     <span className="text-xl">{GRATUITY_COMPLIANCE_INFO.exemption.icon}</span>
                     <div>
                       <div className="font-medium">{GRATUITY_COMPLIANCE_INFO.exemption.title}</div>
@@ -549,8 +536,6 @@ export default function GratuityCalculatorPage() {
               </CardContent>
             </Card>
 
-            <AssessmentCTA assessment={ASSESSMENT_TYPES.LABOUR_CODE} variant="inline" postSlug="calculator-gratuity" />
-
             {/* Actions - No Save Button */}
             <div className="space-y-3">
               <Button variant="outline" onClick={() => setStep(1)} className="w-full">
@@ -566,8 +551,11 @@ export default function GratuityCalculatorPage() {
 
             {/* Disclaimer */}
             <p className="text-xs text-gray-500 text-center">
-              This calculator provides an estimate based on the Payment of Gratuity Act, 1972 
-              and new Labour Codes. Actual gratuity may vary based on company policies and 
+              This calculator provides an estimate based on Section 53 of the{' '}
+              <a href={LABOUR_CODE_TEXT.SOCIAL_SECURITY} target="_blank" rel="noopener noreferrer" className="underline">
+                Code on Social Security, 2020
+              </a>
+              . Actual gratuity may vary based on company policies and 
               specific circumstances. Consult a qualified professional for accurate advice.
               {' '}Rules last reviewed {GRATUITY_RULES_LAST_REVIEWED}.
             </p>

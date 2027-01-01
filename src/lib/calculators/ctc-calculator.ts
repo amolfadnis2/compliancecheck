@@ -134,12 +134,13 @@ export const PROFESSIONAL_TAX: Record<string, (monthly: number, gender?: 'male' 
     if (monthly <= 24999) return 0
     return 200
   },
+  // Notification No. 1607-F.T. dated 16 Sep 2026, from 1 Oct 2026
   'West Bengal': (monthly) => {
-    if (monthly <= 10000) return 0
-    if (monthly <= 15000) return 110
-    if (monthly <= 25000) return 130
-    if (monthly <= 40000) return 150
-    return 200
+    if (monthly <= 20000) return 0
+    if (monthly <= 30000) return 100
+    if (monthly <= 50000) return 140
+    if (monthly <= 100000) return 170
+    return 208
   },
   'Andhra Pradesh': (monthly) => {
     if (monthly <= 15000) return 0

@@ -3,6 +3,7 @@
  * Type-safe event definitions for all analytics tracking
  */
 
+import type { ContactStepExit } from './contact-step-exit';
 import { ASSESSMENT_TYPES, type AssessmentType as BaseAssessmentType } from '@/lib/constants/assessment-types';
 import type { EntrySource } from './entry-source';
 
@@ -182,12 +183,21 @@ export interface PaymentFunnelProps {
 
 export type PaywallViewedProps = PaymentFunnelProps;
 
+/** A click in the offer near the top of the pre-payment summary. */
+export interface ReportOfferClickedProps {
+  assessment_type: AssessmentType;
+  amount_inr: number;
+  target: 'checkout' | 'sample_report';
+}
+
 export type CheckoutStartedProps = PaymentFunnelProps;
 
 export type CheckoutAbandonedProps = PaymentFunnelProps;
 
 export interface PaymentSucceededProps extends PaymentFunnelProps {
   payment_method: 'razorpay' | 'waiver';
+  /** Waivers only: the normal price of the report given away (amount_inr is 0). */
+  list_price_inr?: number;
   /** 'client' = browser after verify; 'server' = verify/webhook backstop. */
   source?: 'client' | 'server' | 'webhook';
 }
@@ -292,6 +302,20 @@ export interface ContactStepProps {
   questions_answered: number;
 }
 
+// Abandoned also says how far the visitor got with the form: a count of the
+// four fields with something typed (never the values) and the required box.
+export interface ContactStepAbandonedProps extends ContactStepProps {
+  fields_filled: number;
+  consent_ticked: boolean;
+  exit: ContactStepExit;
+}
+
+// "See my results" was pressed but the form did not pass. Field names only,
+// never the values.
+export interface ContactStepBlockedProps extends ContactStepProps {
+  invalid_fields: string[];
+}
+
 export interface PartnerModeToggledProps {
   on: boolean;
   assessment_type: AssessmentType;
@@ -312,15 +336,6 @@ export interface PartnerDetailsSubmittedProps {
   has_logo: boolean;
   has_brand_color: boolean;
   has_website: boolean;
-}
-
-export interface BrandedReportGeneratedProps {
-  assessment_type: AssessmentType;
-  channel: 'client' | 'server';
-}
-
-export interface BrandedReportEmailedProps {
-  assessment_type: AssessmentType;
 }
 
 // =============================================================================
@@ -349,6 +364,7 @@ export const ANALYTICS_EVENTS = {
   PRICING_PAGE_VIEWED: 'pricing_page_viewed',
   CHECKOUT_STARTED: 'checkout_started',
   PAYWALL_VIEWED: 'paywall_viewed',
+  REPORT_OFFER_CLICKED: 'report_offer_clicked',
   CHECKOUT_ABANDONED: 'checkout_abandoned',
   PAYMENT_SUCCEEDED: 'payment_succeeded',
   PAYMENT_FAILED: 'payment_failed',
@@ -375,13 +391,12 @@ export const ANALYTICS_EVENTS = {
   PARTNER_DETAILS_PREFILLED: 'partner_details_prefilled',
   PARTNER_LOGO_UPLOADED: 'partner_logo_uploaded',
   PARTNER_DETAILS_SUBMITTED: 'partner_details_submitted',
-  BRANDED_REPORT_GENERATED: 'branded_report_generated',
-  BRANDED_REPORT_EMAILED: 'branded_report_emailed',
 
   // Contact step (end of the 8 paid assessments)
   CONTACT_STEP_VIEWED: 'contact_step_viewed',
   CONTACT_STEP_SUBMITTED: 'contact_step_submitted',
   CONTACT_STEP_ABANDONED: 'contact_step_abandoned',
+  CONTACT_STEP_BLOCKED: 'contact_step_blocked',
 
   // Compliance Penalty calculator
   PENALTY_CALCULATOR_VIEWED: 'penalty_calculator_viewed',

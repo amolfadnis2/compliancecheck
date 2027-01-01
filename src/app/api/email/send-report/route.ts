@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
-import { isPaymentLive, isValidAssessmentType } from '@/lib/constants/assessment-types'
-import { getEntitlement } from '@/lib/payment/entitlement'
+import { isValidAssessmentType } from '@/lib/constants/assessment-types'
 import { getAssessmentPartner } from '@/lib/partner/server'
-import { partnerEmailHtml, partnerFromAddress } from '@/lib/partner/email'
+import { escapeHtml, partnerEmailHtml, partnerFromAddress } from '@/lib/partner/email'
+import { captureServerException } from '@/lib/analytics/server'
 
 // Lazy initialization - only create client when needed
 let resend: Resend | null = null
@@ -19,11 +19,14 @@ function getResendClient(): Resend {
 function generateEmailHtml(
   assessmentType: string,
   reportLabel: string,
-  companyName: string | undefined,
+  rawCompanyName: string | undefined,
   score: number,
   status: string,
   statusColour: string
 ): string {
+  // Typed in by whoever filled the form: never let it become markup.
+  const companyName = escapeHtml(rawCompanyName)
+
   // POSH Assessment specific template (pink theme)
   if (assessmentType === 'posh') {
     return `
@@ -411,19 +414,15 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const {
-      email,
-      assessmentId,
-      pdfBase64,
-      companyName,
-      score,
-      assessmentType
-    } = body
+    const { email, assessmentId, assessmentType } = body
 
-    // Require assessmentId and verify email matches stored assessment
-    if (!assessmentId) {
+    // Only the server-rendered report of a saved assessment is ever sent.
+    // Never accept a file, company name or score from the request: this sends
+    // from our own domain, so anyone could use it to email anything.
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(assessmentId))
+    if (!email || !isUuid || !isValidAssessmentType(assessmentType)) {
       return NextResponse.json(
-        { success: false, error: 'assessmentId is required' },
+        { success: false, error: 'Only a saved report can be emailed. Please download it instead.' },
         { status: 400 }
       )
     }
@@ -435,99 +434,23 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Entitlement gate for the client-supplied PDF path (POSH / local-storage
-    // assessments send a client-built pdfBase64 and never hit the server
-    // generator, which is gated separately). For any live paid assessment we
-    // refuse to email the full report unless it has been paid or waived. Skipped
-    // when live:false, so today nothing changes.
-    if (pdfBase64 && isValidAssessmentType(assessmentType) && isPaymentLive(assessmentType)) {
-      const entitlement = await getEntitlement(assessmentId, assessmentType)
-      if (entitlement === 'none') {
-        return NextResponse.json(
-          { success: false, error: 'payment_required' },
-          { status: 402 }
-        )
-      }
+    // Checks that `email` owns the assessment and that it is paid or waived.
+    const { generatePaidReportPdf } = await import('@/lib/report/paid-report')
+    const report = await generatePaidReportPdf(assessmentType, assessmentId, email)
+    if ('error' in report) {
+      const statusCode = report.error === 'not_found' ? 404 : report.error === 'payment_required' ? 402 : 403
+      return NextResponse.json({ success: false, error: report.error }, { status: statusCode })
     }
 
-    // Verify the requested email matches the stored assessment email
-    try {
-      const { createAdminClient } = await import('@/lib/supabase/admin')
-      const adminClient = createAdminClient()
-      // Try assessments table first, then posh_assessments
-      let storedEmail: string | null = null
-      const { data: asmData } = await adminClient.from('assessments').select('responses, user_details').eq('id', assessmentId).single()
-      if (asmData) {
-        storedEmail = asmData.responses?.userDetails?.email || asmData.user_details?.email || null
-      } else {
-        const { data: poshData } = await adminClient.from('posh_assessments').select('email').eq('id', assessmentId).single()
-        if (poshData) storedEmail = poshData.email
-      }
-      if (storedEmail && storedEmail.toLowerCase() !== email.toLowerCase()) {
-        return NextResponse.json({ success: false, error: 'Email mismatch' }, { status: 403 })
-      }
-    } catch {
-      // If lookup fails (misconfigured env), allow through — don't block email delivery
-    }
-
-    // Resolve the PDF attachment. DB-backed assessments (UUID id) generate the
-    // PDF server-side in-process so the attachment matches the download exactly;
-    // POSH and local/temp assessments still send a client-built pdfBase64.
-    let attachmentBase64: string | undefined = pdfBase64
-    let resolvedAssessmentType: string = assessmentType
-    let resolvedCompanyName: string | undefined = companyName
-    let resolvedScore: number = score ?? 0
-    let generatedFilename: string | null = null
-
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessmentId)
+    // A link to open or forward the report (e.g. to a CA) without the
+    // attachment. Optional: skipped if no signing secret is configured.
     let shareUrl: string | undefined
-    if (!attachmentBase64 && isUuid) {
-      // Every saved assessment (all seven types) renders its PDF server-side
-      // through one entry point, so the attachment matches the download.
-      let gen
-      if (isValidAssessmentType(assessmentType)) {
-        const { generatePaidReportPdf } = await import('@/lib/report/paid-report')
-        gen = await generatePaidReportPdf(assessmentType, assessmentId, email)
-      } else {
-        const { generateAssessmentPdf } = await import('@/lib/pdf/server-report')
-        gen = await generateAssessmentPdf(assessmentId, email)
-      }
-      if ('error' in gen) {
-        const statusCode = gen.error === 'not_found' ? 404 : gen.error === 'payment_required' ? 402 : 403
-        return NextResponse.json({ success: false, error: gen.error }, { status: statusCode })
-      }
-      attachmentBase64 = Buffer.from(gen.bytes).toString('base64')
-      resolvedAssessmentType = resolvedAssessmentType || ('assessmentType' in gen ? String(gen.assessmentType) : '')
-      resolvedCompanyName = resolvedCompanyName || gen.companyName
-      resolvedScore = score ?? gen.score
-      generatedFilename = gen.filename
-
-      // A link to open or forward the report (e.g. to a CA) without the
-      // attachment. Optional: skipped if no signing secret is configured.
-      if (isValidAssessmentType(resolvedAssessmentType) && process.env.REPORT_SHARE_SECRET) {
-        const { signReportToken, reportShareUrl } = await import('@/lib/report/share-token')
-        shareUrl = reportShareUrl(signReportToken({ id: assessmentId, type: resolvedAssessmentType }), request.nextUrl.origin)
-      }
+    if (process.env.REPORT_SHARE_SECRET) {
+      const { signReportToken, reportShareUrl } = await import('@/lib/report/share-token')
+      shareUrl = reportShareUrl(signReportToken({ id: assessmentId, type: assessmentType }), request.nextUrl.origin)
     }
 
-    // Validate required fields
-    if (!email || !attachmentBase64) {
-      return NextResponse.json(
-        { success: false, error: 'Email and PDF data are required' },
-        { status: 400 }
-      )
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid email address' },
-        { status: 400 }
-      )
-    }
-
-    // Determine report type for email subject and filename
+    // Determine report type for email subject
     const reportTypeLabels: Record<string, string> = {
       'statutory_health': 'Statutory Compliance Health Check',
       'labour_code': 'Labour Code Readiness Assessment',
@@ -538,19 +461,7 @@ export async function POST(request: NextRequest) {
       'auto_dealer': 'Auto Dealership Compliance Assessment',
       'gst_compliance': 'GST Compliance Health Check',
     }
-    const reportLabel = reportTypeLabels[resolvedAssessmentType] || 'Compliance Assessment'
-
-    const filenamePrefixes: Record<string, string> = {
-      'statutory_health': 'Statutory-Health-Check',
-      'labour_code': 'Labour-Code-Readiness',
-      'dpdp': 'DPDP-Gap-Assessment',
-      'state_wise_compliance': 'State-Wise-Compliance',
-      'food_business': 'Food-Business-Compliance',
-      'posh': 'POSH-Compliance-Assessment',
-      'auto_dealer': 'Auto-Dealer-Compliance',
-      'gst_compliance': 'GST-Compliance-Health-Check',
-    }
-    const filenamePrefix = filenamePrefixes[resolvedAssessmentType] || 'ComplianceCheck-Report'
+    const reportLabel = reportTypeLabels[assessmentType] || 'Compliance Assessment'
 
     // Get status based on score
     const getStatus = (score: number): string => {
@@ -558,19 +469,12 @@ export async function POST(request: NextRequest) {
       if (score >= 70) return 'Needs Attention'
       return 'Non-Compliant'
     }
-    const status = getStatus(resolvedScore)
-    const statusColour = resolvedScore >= 90 ? '#059669' : resolvedScore >= 70 ? '#D97706' : '#DC2626'
-
-    // Generate date for filename
-    const dateStr = new Date().toISOString().split('T')[0]
-    const filename = generatedFilename || `${filenamePrefix}-${dateStr}.pdf`
+    const status = getStatus(report.score)
+    const statusColour = report.score >= 90 ? '#059669' : report.score >= 70 ? '#D97706' : '#DC2626'
 
     // Partner mode: a CA / CS / lawyer / consultant prepared this for a client —
     // send it under their name (reply-to them) so they can forward it as-is.
-    const partner = isUuid && isValidAssessmentType(resolvedAssessmentType)
-      ? await getAssessmentPartner(resolvedAssessmentType, assessmentId)
-      : null
-    const preparedBy = partner?.preparedBy ?? null
+    const { preparedBy } = await getAssessmentPartner(assessmentType, assessmentId)
     const defaultFrom = process.env.EMAIL_FROM || 'ComplianceCheck <noreply@compliancecheck.co.in>'
 
     // Send email with PDF attachment
@@ -579,24 +483,31 @@ export async function POST(request: NextRequest) {
       ...(preparedBy ? { replyTo: preparedBy.email } : {}),
       to: email,
       subject: preparedBy
-        ? `${reportLabel} Report - ${resolvedCompanyName || 'Your Company'} | ${preparedBy.firmName}`
-        : `Your ${reportLabel} Report - ${resolvedCompanyName || 'Assessment Complete'}`,
+        ? `${reportLabel} Report - ${report.companyName || 'Your Company'} | ${preparedBy.firmName}`
+        : `Your ${reportLabel} Report - ${report.companyName || 'Assessment Complete'}`,
       html: withShareLink(
         preparedBy
-          ? partnerEmailHtml({ preparedBy, reportLabel, companyName: resolvedCompanyName, score: resolvedScore, status, statusColour })
-          : generateEmailHtml(resolvedAssessmentType, reportLabel, resolvedCompanyName, resolvedScore, status, statusColour),
+          ? partnerEmailHtml({ preparedBy, reportLabel, companyName: report.companyName, score: report.score, status, statusColour })
+          : generateEmailHtml(assessmentType, reportLabel, report.companyName, report.score, status, statusColour),
         shareUrl
       ),
       attachments: [
         {
-          filename: filename,
-          content: attachmentBase64,
+          filename: report.filename,
+          content: Buffer.from(report.bytes).toString('base64'),
         },
       ],
     })
 
     if (error) {
-      console.error('Resend error:', error)
+      // Name + status only: Resend messages can quote the recipient address.
+      await captureServerException(new Error(`Resend: ${error.name}`), {
+        route: 'email/send-report',
+        stage: 'resend',
+        status_code: (error as { statusCode?: number }).statusCode ?? null,
+        assessment_type: assessmentType,
+        is_partner: !!preparedBy,
+      })
       return NextResponse.json(
         { success: false, error: error.message || 'Failed to send email' },
         { status: 500 }

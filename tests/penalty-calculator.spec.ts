@@ -6,7 +6,7 @@ test.describe('Compliance Penalty Calculator', () => {
 
   test('page renders with all 5 input areas visible', async ({ page }) => {
     await page.goto(URL)
-    await expect(page.getByRole('heading', { name: /calculate your indian compliance/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /compliance penalty calculator/i })).toBeVisible()
 
     // State select
     await expect(page.getByRole('combobox').first()).toBeVisible()
@@ -22,14 +22,11 @@ test.describe('Compliance Penalty Calculator', () => {
 
     // Personal data switch
     await expect(page.getByRole('switch').first()).toBeVisible()
-
-    // Women employees switch
-    await expect(page.getByRole('switch').nth(1)).toBeVisible()
   })
 
   test('Calculate button is disabled until all required fields are filled', async ({ page }) => {
     await page.goto(URL)
-    const btn = page.getByRole('button', { name: /calculate my exposure/i })
+    const btn = page.getByRole('button', { name: /show my penalties/i })
     await expect(btn).toBeDisabled()
   })
 
@@ -38,7 +35,7 @@ test.describe('Compliance Penalty Calculator', () => {
     await expect(page.getByText(/fill in your business details/i)).toBeVisible()
   })
 
-  test('fills form and shows results with hero numbers', async ({ page }) => {
+  test('fills form and shows the penalties that can apply', async ({ page }) => {
     await page.goto(URL)
 
     // Select state
@@ -46,7 +43,7 @@ test.describe('Compliance Penalty Calculator', () => {
     await page.getByRole('option', { name: 'Maharashtra' }).click()
 
     // Select 50 employees
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '50' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '50', exact: true }).click()
 
     // Select industry
     await page.getByRole('combobox').nth(1).click()
@@ -59,14 +56,14 @@ test.describe('Compliance Penalty Calculator', () => {
     await page.getByRole('switch').first().click()
 
     // Calculate
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
 
     // Wait for results
-    await expect(page.getByText(/typical annual risk/i)).toBeVisible({ timeout: 5000 })
-    await expect(page.getByText(/maximum statutory exposure/i)).toBeVisible()
+    await expect(page.getByRole('heading', { name: /penalties can apply/i })).toBeVisible({ timeout: 5000 })
+    await expect(page.getByText(/typical/i)).toHaveCount(0)
   })
 
-  test('increasing employee count from 5 to 100 increases exposure', async ({ page }) => {
+  test('increasing employee count from 5 to 100 lists more penalties', async ({ page }) => {
     await page.goto(URL)
 
     const selectState = async () => {
@@ -85,84 +82,83 @@ test.describe('Compliance Penalty Calculator', () => {
 
     // First calculation with 5 employees
     await selectState()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '5' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '5', exact: true }).click()
     await selectIndustry()
     await selectTurnover()
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    const heroText1 = await page.getByText(/typical annual risk/i).first().textContent()
+    const count1 = await page.getByTestId('penalty-row').count()
 
     // Reset and recalculate with 100 employees
-    await page.getByRole('button', { name: /recalculate/i }).click()
+    await page.getByRole('button', { name: /start again/i }).click()
     await selectState()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '100' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '100', exact: true }).click()
     await selectIndustry()
     await selectTurnover()
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    const heroText2 = await page.getByText(/typical annual risk/i).first().textContent()
+    const count2 = await page.getByTestId('penalty-row').count()
 
-    // Both should have results rendered
-    expect(heroText1).toBeTruthy()
-    expect(heroText2).toBeTruthy()
+    expect(count1).toBeGreaterThan(0)
+    expect(count2).toBeGreaterThan(count1)
   })
 
-  test('toggling personal data switch on adds DPDP risk row to breakdown', async ({ page }) => {
+  test('toggling personal data switch on lists DPDP as not started yet', async ({ page }) => {
     await page.goto(URL)
 
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'Delhi' }).click()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '20' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '20', exact: true }).click()
     await page.getByRole('combobox').nth(1).click()
     await page.getByRole('option', { name: /IT \/ ITeS/i }).click()
     await page.getByTestId('turnover-band-group').getByRole('button', { name: /40L – 2 Cr/i }).click()
 
     // Personal data OFF — calculate
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    const hasDPDPOff = await page.getByText('DPDP Act 2023').isVisible().catch(() => false)
+    const hasDPDPOff = await page.getByTestId('penalty-row').filter({ hasText: 'DPDP Act 2023' }).first().isVisible().catch(() => false)
 
     // Recalculate with personal data ON
-    await page.getByRole('button', { name: /recalculate/i }).click()
+    await page.getByRole('button', { name: /start again/i }).click()
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'Delhi' }).click()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '20' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '20', exact: true }).click()
     await page.getByRole('combobox').nth(1).click()
     await page.getByRole('option', { name: /IT \/ ITeS/i }).click()
     await page.getByTestId('turnover-band-group').getByRole('button', { name: /40L – 2 Cr/i }).click()
     await page.getByRole('switch').first().click() // enable personal data
 
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    const hasDPDPOn = await page.getByText('DPDP Act 2023').isVisible().catch(() => false)
+    const hasDPDPOn = await page.getByTestId('penalty-row').filter({ hasText: 'DPDP Act 2023' }).first().isVisible().catch(() => false)
 
     expect(hasDPDPOff).toBe(false)
     expect(hasDPDPOn).toBe(true)
+    await expect(page.getByText(/starts 13 may 2027/i)).toBeVisible()
   })
 
-  test('top 5 risks render with cross-sell assessment buttons', async ({ page }) => {
+  test('result ends with one main assessment button at its real price', async ({ page }) => {
     await page.goto(URL)
 
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'Maharashtra' }).click()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '100' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '100', exact: true }).click()
     await page.getByRole('combobox').nth(1).click()
     await page.getByRole('option', { name: /IT \/ ITeS/i }).click()
     await page.getByTestId('turnover-band-group').getByRole('button', { name: /2 – 10 Cr/i }).click()
     await page.getByRole('switch').first().click()    // personal data on
-    await page.getByRole('switch').nth(1).click()     // women employees on
 
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    await expect(page.getByText(/top .* risk areas/i)).toBeVisible()
-    // At least one assessment CTA button should be present
-    const assessmentButtons = page.getByRole('link', { name: /(health check|readiness|assessment|compliance|business)/i })
-    await expect(assessmentButtons.first()).toBeVisible()
+    const main = page.getByTestId('main-assessment')
+    await expect(main).toHaveCount(1)
+    await expect(main).toHaveAttribute('href', '/assessment/statutory-health')
+    await expect(page.getByText(/full report ₹499, one-time/i).first()).toBeVisible()
   })
 
   test('email gate form appears after results are shown', async ({ page }) => {
@@ -170,15 +166,15 @@ test.describe('Compliance Penalty Calculator', () => {
 
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'Tamil Nadu' }).click()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '50' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '50', exact: true }).click()
     await page.getByRole('combobox').nth(1).click()
     await page.getByRole('option', { name: /healthcare/i }).click()
     await page.getByTestId('turnover-band-group').getByRole('button', { name: /10 – 50 Cr/i }).click()
 
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    await expect(page.getByText(/get the full 6-page report/i)).toBeVisible()
+    await expect(page.getByText(/get this list as a pdf/i)).toBeVisible()
     await expect(page.getByPlaceholder(/you@company\.com/i)).toBeVisible()
     await expect(page.getByRole('button', { name: /email me the report/i })).toBeVisible()
 
@@ -194,21 +190,21 @@ test.describe('Compliance Penalty Calculator', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto(URL)
 
-    await expect(page.getByRole('heading', { name: /calculate your indian compliance/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /compliance penalty calculator/i })).toBeVisible()
     await expect(page.getByRole('combobox').first()).toBeVisible()
     await expect(page.getByTestId('employee-count-group')).toBeVisible()
 
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'Gujarat' }).click()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '50' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '50', exact: true }).click()
     await page.getByRole('combobox').nth(1).click()
     await page.getByRole('option', { name: /retail/i }).click()
     await page.getByTestId('turnover-band-group').getByRole('button', { name: /40L – 2 Cr/i }).click()
 
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(700)
 
-    await expect(page.getByText(/typical annual risk/i)).toBeVisible()
+    await expect(page.getByRole('heading', { name: /penalties can apply/i })).toBeVisible()
   })
 
   test('keyboard navigation through form inputs', async ({ page }) => {
@@ -236,16 +232,16 @@ test.describe('Compliance Penalty Calculator', () => {
 
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'Rajasthan' }).click()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '20' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '20', exact: true }).click()
     await page.getByRole('combobox').nth(1).click()
     await page.getByRole('option', { name: /manufacturing/i }).click()
     await page.getByTestId('turnover-band-group').getByRole('button', { name: /2 – 10 Cr/i }).click()
 
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    await expect(page.getByText(/estimates only/i)).toBeVisible()
-    await expect(page.getByText(/not legal advice/i)).toBeVisible()
+    await expect(page.getByText(/not a prediction/i)).toBeVisible()
+    await expect(page.getByText(/not legal advice/i).first()).toBeVisible()
   })
 
   test('methodology link is present and navigable', async ({ page }) => {
@@ -253,18 +249,30 @@ test.describe('Compliance Penalty Calculator', () => {
 
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'Karnataka' }).click()
-    await page.getByTestId('employee-count-group').getByRole('button', { name: '50' }).click()
+    await page.getByTestId('employee-count-group').getByRole('button', { name: '50', exact: true }).click()
     await page.getByRole('combobox').nth(1).click()
     await page.getByRole('option', { name: /IT \/ ITeS/i }).click()
     await page.getByTestId('turnover-band-group').getByRole('button', { name: /2 – 10 Cr/i }).click()
 
-    await page.getByRole('button', { name: /calculate my exposure/i }).click()
+    await page.getByRole('button', { name: /show my penalties/i }).click()
     await page.waitForTimeout(600)
 
-    const methodLink = page.getByRole('link', { name: /methodology/i })
+    const methodLink = page.getByRole('link', { name: /where each figure comes from/i })
     await expect(methodLink).toBeVisible()
     await methodLink.click()
     await expect(page).toHaveURL(/methodology/)
-    await expect(page.getByRole('heading', { name: /methodology/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /where each penalty figure comes from/i })).toBeVisible()
+  })
+
+  test('PF late payment calculator shows interest and damages', async ({ page }) => {
+    await page.goto(URL)
+    await page.getByLabel(/amount paid late/i).fill('100000')
+    await page.getByLabel(/date paid/i).fill('2026-09-15')
+    await page.getByLabel(/month the salary/i).selectOption('08')
+    await page.getByLabel('Year').selectOption('2025')
+    await page.getByRole('button', { name: /calculate interest and damages/i }).click()
+    const result = page.getByTestId('late-payment-result')
+    await expect(result).toContainText('365 days late')
+    await expect(result).toContainText('₹24,000')
   })
 })

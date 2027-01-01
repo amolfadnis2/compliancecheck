@@ -108,7 +108,7 @@ export const CLUSTER_HUBS: ClusterHub[] = [
       'Compliance guides for restaurants, QSRs, cloud kitchens and food brands: FSSAI licences, labelling, inspections, fire, liquor and labour rules.',
     intro: [
       'Food businesses sit under several regulators at once: FSSAI for food safety, local bodies for trade and health licences, fire departments, excise for liquor, and labour departments for staff.',
-      'These guides cover choosing and renewing an FSSAI licence, labelling, hygiene ratings, inspections, delivery-platform documents and the labour side of running a kitchen.',
+      'These guides cover choosing and keeping an FSSAI licence, labelling, hygiene ratings, inspections, delivery-platform documents and the labour side of running a kitchen.',
     ],
     assessment: ASSESSMENT_TYPES.FOOD_BUSINESS,
     calculators: ['penalty'],
@@ -127,6 +127,19 @@ export const CLUSTER_HUBS: ClusterHub[] = [
     calculators: ['penalty'],
   },
   {
+    key: 'gst',
+    name: 'GST',
+    title: 'GST Compliance Guides for Businesses',
+    description:
+      'Guides to GST for Indian businesses: registration, composition, e-invoicing, ITC and GSTR-2B, returns, late fees, annual returns and notices.',
+    intro: [
+      'GST touches every sale and purchase, so small process gaps repeat every month and surface later as interest, blocked input tax credit or a notice.',
+      'These guides cover when you must register, the composition scheme, e-invoicing and e-way bills, input tax credit reconciliation, return filing, late fees, the annual return and how to answer GST notices.',
+    ],
+    assessment: ASSESSMENT_TYPES.GST_COMPLIANCE,
+    calculators: ['gst-registration', 'gst-late-fee', 'gst'],
+  },
+  {
     key: 'business-compliance',
     name: 'Licences, safety & business compliance',
     title: 'Licences, Safety & Business Compliance',
@@ -142,16 +155,16 @@ export const CLUSTER_HUBS: ClusterHub[] = [
 ]
 
 /**
- * Top posts by visitors (PostHog, October 2026) — featured on /blog.
+ * Top posts by visitors (PostHog, last 60 days to 28 December 2026) — featured on /blog.
  * Update when the traffic mix changes.
  */
 export const FEATURED_POST_SLUGS = [
   'the-2027-master-compliance-calendar-all-laws-one-page',
   'leave-rules-under-the-labour-codes-el-cl-sl-and-encashment',
-  'posh-act-icc-requirements',
+  'the-external-member-who-qualifies-what-to-pay',
+  'canteen-creche-and-restroom-thresholds-explained',
+  '29-acts-into-4-codes-the-complete-mapping-table',
   'professional-tax-state-wise-guide',
-  'pf-esi-applicability-employer-guide',
-  'factory-licence-under-the-osh-code-thresholds-and-process',
 ]
 
 export function getClusterHub(key: string): ClusterHub | null {
