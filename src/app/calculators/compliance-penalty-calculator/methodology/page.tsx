@@ -66,8 +66,7 @@ export default function MethodologyPage() {
         <section className="mt-10">
           <h2 className={h2}>Penalties in force today</h2>
           <p className={`${para} mb-4`}>
-            We show an amount only after reading it in an official copy of the law. For PF, ESIC and gratuity we
-            have not done that yet, so we name the section instead.
+            We show an amount only after reading it in an official copy of the law.
           </p>
           <PenaltyList rules={inForce} />
         </section>

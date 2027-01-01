@@ -53,7 +53,7 @@ export interface PenaltyExposureResult {
   current: PenaltyRule[]
   /** Penalties for duties that have not started yet. */
   upcoming: PenaltyRule[]
-  /** Highest confirmed fixed fine that can apply today, leaving out "only if" penalties. */
+  /** Highest fixed fine that can apply today, leaving out "only if" penalties. */
   highest: PenaltyRule | null
   /** Best-matching assessment: the main button. */
   mainAssessment: AssessmentType

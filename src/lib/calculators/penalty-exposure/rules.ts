@@ -29,6 +29,11 @@ export function gstLateFeeCap(annualTurnoverCr: number): number {
   return 10_000
 }
 
+/** Code on Social Security 2020, Sections 133(a), 133(i) and 134: the same for PF and ESI contributions. */
+const CONTRIBUTION_FINE = '₹50,000, or ₹1 lakh if you deducted the employee’s share and did not pay it. A repeat offence: ₹3 lakh.'
+const CONTRIBUTION_JAIL =
+  '2 to 6 months, or 1 to 3 years if you deducted the employee’s share and did not pay it. The court can shorten these for recorded reasons. A repeat offence: 2 to 3 years.'
+
 const CHILDREN_DATA_SECTORS: BusinessInput['industry'][] = ['edtech', 'healthcare']
 
 /**
@@ -42,10 +47,11 @@ export const PENALTY_RULES: PenaltyRule[] = [
     law: 'PF (Code on Social Security)',
     violation: 'PF contributions not paid',
     appliesIf: (i) => i.employeeCount >= 20,
-    governmentRef: 'Code on Social Security 2020, Section 133',
+    governmentRef: 'Code on Social Security 2020, Sections 133 and 134',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
-    maxFine: null,
-    fine: null,
+    maxFine: 100_000,
+    fine: CONTRIBUTION_FINE,
+    jail: CONTRIBUTION_JAIL,
     fix: 'Pay PF by the 15th of the next month. If you have paid late, our late payment calculator works out the interest and damages.',
     assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
@@ -54,10 +60,11 @@ export const PENALTY_RULES: PenaltyRule[] = [
     law: 'ESIC (Code on Social Security)',
     violation: 'ESI contributions not paid',
     appliesIf: (i) => i.employeeCount >= 10,
-    governmentRef: 'Code on Social Security 2020, Section 133',
+    governmentRef: 'Code on Social Security 2020, Sections 133 and 134',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
-    maxFine: null,
-    fine: null,
+    maxFine: 100_000,
+    fine: CONTRIBUTION_FINE,
+    jail: CONTRIBUTION_JAIL,
     fix: 'Pay ESI by the 15th of the next month for every employee earning up to ₹21,000 a month.',
     assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
@@ -66,10 +73,11 @@ export const PENALTY_RULES: PenaltyRule[] = [
     law: 'Gratuity (Code on Social Security)',
     violation: 'Gratuity not paid to an eligible employee',
     appliesIf: (i) => i.employeeCount >= 10,
-    governmentRef: 'Code on Social Security 2020, Section 133',
+    governmentRef: 'Code on Social Security 2020, Sections 133 and 134',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
-    maxFine: null,
-    fine: null,
+    maxFine: 50_000,
+    fine: 'Up to ₹50,000. A repeat offence: ₹3 lakh.',
+    jail: 'Up to 1 year. A repeat offence: 2 to 3 years.',
     fix: 'Pay gratuity within 30 days of it becoming due.',
     assessment: ASSESSMENT_TYPES.STATUTORY_HEALTH,
   },
