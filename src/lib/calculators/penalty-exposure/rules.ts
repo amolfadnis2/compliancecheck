@@ -184,7 +184,8 @@ export const PENALTY_RULES: PenaltyRule[] = [
     officialLink: FSS_ACT,
     maxFine: 1_000_000,
     fine: 'Up to ₹10 lakh',
-    fix: 'Apply for or renew your FSSAI licence on the FoSCoS portal and display it at your premises.',
+    onlyIf: 'your food business needs a licence and not just registration (usually turnover above ₹1.5 crore, or catering)',
+    fix: 'Apply for your FSSAI licence on the FoSCoS portal and display it at your premises.',
     assessment: ASSESSMENT_TYPES.FOOD_BUSINESS,
   },
   {

@@ -94,7 +94,7 @@ export default function RestaurantFoodBusinessPage() {
           <div className={styles.sectionHeader}><h2>What&apos;s Covered in This Assessment</h2><p>Comprehensive compliance check for all food business requirements</p></div>
           <div className={styles.coverageGrid} style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
             {[
-              { title: 'FSSAI Compliance', desc: 'Registration vs License determination based on turnover, license categories (Central/State), hygiene ratings, renewal timelines, and display requirements under Food Safety Act 2006.' },
+              { title: 'FSSAI Compliance', desc: 'Registration vs License determination based on turnover, license categories (Central/State), hygiene ratings, annual fee, and display requirements under Food Safety Act 2006.' },
               { title: 'Fire Safety NOC', desc: 'Fire department clearance requirements, fire equipment specifications, emergency exit compliance, fire drill documentation, and annual inspection readiness.' },
               { title: 'Liquor License', desc: 'State-wise excise license requirements, license categories (restaurant bar, permit room), serving hours compliance, stock maintenance, and renewal procedures.' },
               { title: 'GST Compliance', desc: 'Registration requirements, applicable tax rates (5% without ITC vs 18% with ITC), invoice compliance, return filing, and composition scheme eligibility.' },

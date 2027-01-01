@@ -63,9 +63,6 @@ interface PaymentGateProps {
   // Contact details already captured (e.g. Step 0) — prefilled, still editable.
   defaultEmail?: string
   defaultPhone?: string
-  // Estimated penalty range from the summary, shown under the price so the
-  // buyer weighs the fee against the fines. Omit when exposure is low.
-  penaltyExposure?: string
 }
 
 export function PaymentGate({
@@ -83,7 +80,6 @@ export function PaymentGate({
   assessmentType,
   defaultEmail,
   defaultPhone,
-  penaltyExposure,
 }: PaymentGateProps) {
   const [email, setEmail] = useState(defaultEmail ?? '')
   // Optional: where the detailed report is sent on WhatsApp.
@@ -281,20 +277,16 @@ export function PaymentGate({
           <p className="text-sm text-blue-700 mt-1">One-time assessment report</p>
         </div>
 
-        {penaltyExposure && (
-          <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg px-3 py-2" data-testid="penalty-exposure">
-            <span className="font-semibold">Compare with the fines:</span> {penaltyExposure}
-          </p>
+        {features.length > 0 && (
+          <ul className="text-sm text-gray-600 space-y-1.5">
+            {features.map((f) => (
+              <li key={f} className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" aria-hidden="true" />
+                {f}
+              </li>
+            ))}
+          </ul>
         )}
-
-        <ul className="text-sm text-gray-600 space-y-1.5">
-          {features.map((f) => (
-            <li key={f} className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" aria-hidden="true" />
-              {f}
-            </li>
-          ))}
-        </ul>
 
         {samplePath && (
           <a

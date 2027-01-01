@@ -6,6 +6,8 @@ import { CookieSettingsButton } from '@/components/site/cookie-banner'
 // (`/#assessments` not `#assessments`) so they resolve correctly when this
 // component renders on a page other than `/`.
 export function Footer() {
+  // The homepage is built once and hydrated later: after New Year the two years
+  // differ, which React treats as an error, hence suppressHydrationWarning.
   const currentYear = new Date().getFullYear()
 
   return (
@@ -111,7 +113,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-gray-400 text-sm">
-            © {currentYear} ComplianceCheck. Made in India <span aria-label="Indian flag">🇮🇳</span>
+            © <span suppressHydrationWarning>{currentYear}</span> ComplianceCheck. Made in India <span aria-label="Indian flag">🇮🇳</span>
           </p>
           <p className="text-gray-500 text-sm">
             Contact: <a href={`mailto:${CONTACT_EMAIL}`} className="text-gray-400 hover:text-white transition-colors">{CONTACT_EMAIL}</a>

@@ -3,9 +3,10 @@
 /**
  * Partner mode block for Step 0 of the 8 paid assessments.
  *
- * A tick box — "I'm a CA / CS / lawyer / consultant filling this in for a
- * client" — that reveals the partner's details to show on the report (firm,
- * designation, logo, colour...). State lives in `@/lib/partner/partner-store`
+ * "Who is this assessment for?": My own company (default) / A client. Choosing
+ * "A client" reveals the partner's details to show on the report (firm,
+ * designation, logo, colour...). It was a tick box until Jan 2027; business
+ * owners read it as something to accept (8 ticked it, none used it). State lives in `@/lib/partner/partner-store`
  * so the host page only validates (`validatePartnerFirm` on Step 0, passing
  * the message back as `error`; `validatePartnerStep` on the contact step) and
  * submits (`partnerSubmitFields`). The host form's name / email / phone become the
@@ -13,7 +14,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { Briefcase, Upload, X } from 'lucide-react'
+import { Upload, X } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -52,8 +53,8 @@ export function PreparedForClientSection({
   const fileRef = useRef<HTMLInputElement>(null)
   const prefillTracked = useRef(false)
 
-  // Arriving from the /for-professionals page (`?partner=1`): tick the box
-  // for them so they don't have to find it. Read once on mount; window is
+  // Arriving from the /for-professionals page (`?partner=1`): choose
+  // "A client" for them. Read once on mount; window is
   // used instead of useSearchParams so host pages need no Suspense boundary.
   useEffect(() => {
     try {
@@ -112,27 +113,43 @@ export function PreparedForClientSection({
 
   return (
     <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-4">
-      <label className="flex items-start gap-3 cursor-pointer">
-        <Checkbox
-          checked={enabled}
-          onCheckedChange={(v) => toggle(v === true)}
-          className="mt-0.5"
-          aria-describedby="partner-mode-help"
-        />
-        <span>
-          <span className="flex items-center gap-2 font-medium text-foreground">
-            <Briefcase className="w-4 h-4 text-muted-foreground" />
-            I&apos;m a CA / CS / lawyer / consultant filling this in for a client
-          </span>
-          <span id="partner-mode-help" className="block text-sm text-muted-foreground mt-0.5">
-            The summary and report will carry your firm&apos;s name and logo. Same price; you bill your client.
-          </span>
-        </span>
-      </label>
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium text-foreground">Who is this assessment for?</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[
+            { client: false, label: 'My own company', hint: 'The one you run or work for' },
+            { client: true, label: 'A client', hint: 'For CAs, CSs, lawyers and consultants' },
+          ].map(({ client, label, hint }) => (
+            <label
+              key={label}
+              className={`flex cursor-pointer items-start gap-3 rounded-md border bg-background p-3 ${
+                enabled === client ? 'border-blue-700 ring-1 ring-blue-700' : 'border-border hover:bg-muted'
+              }`}
+            >
+              <input
+                type="radio"
+                name="assessment-for"
+                checked={enabled === client}
+                onChange={() => toggle(client)}
+                className="mt-1 h-4 w-4 accent-blue-700"
+              />
+              <span>
+                <span className="block text-sm font-medium text-foreground">{label}</span>
+                <span className="block text-xs text-muted-foreground">{hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {enabled && (
         <div className="space-y-4 border-t border-border pt-4">
-          <p className="text-sm font-semibold text-foreground">Your details (shown on the report)</p>
+          <div>
+            <p className="text-sm font-semibold text-foreground">Your details (shown on the report)</p>
+            <p className="text-sm text-muted-foreground">
+              The summary and report will carry your firm&apos;s name and logo. Same price; you bill your client.
+            </p>
+          </div>
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">

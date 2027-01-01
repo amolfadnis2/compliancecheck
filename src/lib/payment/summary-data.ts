@@ -51,7 +51,6 @@ export interface UnifiedSummaryData {
   gapsCount: number
   /** Critical + high priority gaps — shown as "critical gaps". */
   highPriorityCount: number
-  penaltyRange: string
   /** Top three actions as headlines only (no steps, penalties or sections). */
   topActions: SummaryTopAction[]
   /** Acts / regulations the assessment covers (names only). */
@@ -85,15 +84,6 @@ function bandLabel(score: number): string {
 
 function categoryStatus(percentage: number): SummaryCategoryScore['status'] {
   return percentage >= 70 ? 'compliant' : percentage >= 40 ? 'needs-attention' : 'non-compliant'
-}
-
-// Generic penalty-range sentence keyed off the overall score. Kept intentionally
-// vague (a range, not per-issue exposure) since exact figures are part of the
-// paid report.
-function penaltyRangeFor(score: number): string {
-  if (score >= 70) return "Low exposure — you're in reasonable shape"
-  if (score >= 40) return 'Estimated Rs.1L-5L in penalties across defaults'
-  return 'Significant exposure — up to Rs.25L+ across multiple defaults'
 }
 
 const PRIORITY_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 }
@@ -159,7 +149,6 @@ export function toSummary(
     categoryScores,
     gapsCount,
     highPriorityCount,
-    penaltyRange: penaltyRangeFor(overallScore),
     topActions,
     legalReferences: src.legislation ?? [],
     companyName,

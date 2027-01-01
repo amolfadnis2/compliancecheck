@@ -75,7 +75,7 @@ const USER_DETAILS = {
 // A realistic Food Business body (applicability + answers + client-computed score)
 const BODY = {
   userDetails: USER_DETAILS,
-  applicabilityResponses: { primary_state: 'Maharashtra', employee_count: '10_19', annual_turnover: '20_lakh_to_1_cr' },
+  applicabilityResponses: { primary_state: 'Maharashtra', employee_count: '10_19', annual_turnover: '20_lakh_to_1_5_cr' },
   applicabilityResults: [],
   responses: { fssai_license_obtained: 'yes', fssai_displayed: 'no' },
   score: 50,
