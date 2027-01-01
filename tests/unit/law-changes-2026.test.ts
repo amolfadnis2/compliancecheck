@@ -237,3 +237,24 @@ describe('final Central rules under the four Labour Codes (G.S.R. 342(E)-345(E),
     expect(post).not.toMatch(/not fixed in the Code itself|still being finalised/)
   })
 })
+
+describe('the Labour Codes apply now; only old rules, not old Acts, carry on (S.O. 5319-5322(E); repeal and savings sections)', () => {
+  const posts = readdirSync('content/blog')
+    .filter((f) => f.endsWith('.mdx'))
+    .map((f) => ({ f, text: readFileSync(`content/blog/${f}`, 'utf8') }))
+  const post = (slug: string) => posts.find((p) => p.f.startsWith(slug))!.text
+
+  it('no post says the Codes or their limits wait for a state to notify rules', () => {
+    const wrong =
+      /before (the Codes|the changes|they|they're|the Code's detailed provisions) (are|'re)? ?fully operational|Existing Acts, until your state notifies|(once|until) your (specific )?state(’s|'s)? (notifies|rules are notified)|depends on (your )?state('s)? (Code )?notification|continu\w+ (to )?(follow\w*|comply\w*)[^.|\n]{0,60}(pre-existing|Factories Act|BOCW Act)|older 100-worker threshold|(full|practical) enforcement (timelines? )?(depends on|depending on|varies|can vary)|practical applicability|(full|final) (operational effect|applicability) depends|most states have not (yet )?(fully )?(notified|done so)/i
+    expect(posts.filter((p) => wrong.test(p.text)).map((p) => `${p.f}: ${p.text.match(wrong)![0]}`)).toEqual([])
+  })
+
+  it('says 300 workers is the standing orders limit now, and that it covers fewer businesses', () => {
+    for (const slug of ['standing-orders-under', 'crossing-100', 'crossing-300', 'old-labour-acts']) {
+      expect(post(slug)).toMatch(/300/)
+    }
+    expect(post('old-labour-acts')).not.toMatch(/bringing more establishments into scope|Broader applicability/)
+    expect(post('standing-orders-under')).not.toMatch(/apply automatically|applies automatically/)
+  })
+})
