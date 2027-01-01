@@ -8,7 +8,7 @@
 
 import type { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
-import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, GRATUITY_UNPAID_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_UNREGISTERED_PENALTY, WAGES_UNDERPAID_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> = {
   // PF Rules
@@ -162,7 +162,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     governmentRef: 'Code on Social Security, 2020 - Section 53 (replaced the Payment of Gratuity Act, 1972 from 21 Nov 2025)',
     officialLink: LABOUR_CODE_TEXT.SOCIAL_SECURITY,
     deadline: 'Continuous tracking; payment within 30 days of becoming due',
-    penalty: 'Simple interest from the due date (Code on Social Security s.56(4)), plus penalties under s.133',
+    penalty: 'Simple interest from the due date (Code on Social Security s.56(4)). Not paying: imprisonment up to 1 year and/or fine up to Rs.50,000 (s.133(g))',
     actionIfNonCompliant: [
       'Calculate gratuity liability: (15 x Last drawn salary x Years of service) / 26',
       'Create gratuity register with all employees having 4+ years service',
@@ -199,7 +199,7 @@ export const STATUTORY_HEALTH_COMPLIANCE_RULES: Record<string, ComplianceRule> =
     governmentRef: 'Code on Wages, 2019 - Section 26 (replaced the Payment of Bonus Act, 1965 from 21 Nov 2025)',
     officialLink: LABOUR_CODE_TEXT.WAGES,
     deadline: 'Within 8 months of closing the accounting year',
-    penalty: 'Fine up to Rs.50,000 for paying less than is due (Code on Wages s.54(1)(a)); a repeat within 5 years: imprisonment up to 3 months and/or fine up to Rs.1 lakh',
+    penalty: WAGES_UNDERPAID_PENALTY,
     actionIfNonCompliant: [
       'Identify eligible employees: Worked 30+ days, earning up to Rs.21,000/month (basic + DA)',
       'Calculate minimum bonus: 8.33% of salary or Rs.100, whichever is higher',

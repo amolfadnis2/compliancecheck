@@ -69,7 +69,7 @@ describe('compliance rule coverage', () => {
       (id) => !LABOUR_CODE_QUESTIONS.some((q) => q.id === id)
     )
     expect(orphans).toEqual([])
-    expect(LABOUR_CODE_RULES.wages_2.requirement).toMatch(/7 days/)
+    expect(LABOUR_CODE_RULES.wages_2.requirement).toMatch(/by the 7th/)
     expect(LABOUR_CODE_RULES.wages_3.requirement).toMatch(/full and final/i)
     expect(LABOUR_CODE_RULES.wages_4.requirement).toMatch(/50%/)
     expect(LABOUR_CODE_RULES.wages_5.requirement).toMatch(/overtime/i)

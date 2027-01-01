@@ -78,7 +78,7 @@ export default function GstComplianceHealthCheckPage() {
                 <div className={styles.alertIcon} style={{ background: 'rgba(220, 38, 38, 0.1)' }}>⚠️</div>
                 <div className={styles.alertContent}>
                   <h4 style={{ color: '#DC2626' }}>Old gaps are now permanent</h4>
-                  <p>A GST return can no longer be filed more than three years after its due date, and GSTR-3B outward tax is locked to GSTR-1. Errors have to be caught at source.</p>
+                  <p>A GST return cannot be filed more than three years after its due date. From 1 April 2027 the limit for GSTR-1 and GSTR-3B shrinks to 30 November after the financial year. GSTR-3B outward tax is locked to GSTR-1. Errors have to be caught at source.</p>
                 </div>
               </div>
             </div>

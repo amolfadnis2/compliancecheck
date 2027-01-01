@@ -1172,6 +1172,14 @@ export const BLOG_CTA_MAP: Record<string, BlogCtaEntry> = {
       action: 'Run the free Auto Dealer check',
     },
   },
+  'used-vehicle-dealer-rules-2027-six-month-transfer-form-29c': {
+    assessment: AUTO,
+    cluster: 'auto-dealers',
+    hook: {
+      question: 'Do you take in used vehicles? Check your authorisation certificate, Form 29C and six-month transfers with your other dealer duties.',
+      action: 'Check your dealership',
+    },
+  },
   'motor-vehicles-act-changes-2026-for-dealers-and-fleets': {
     assessment: AUTO,
     cluster: 'auto-dealers',

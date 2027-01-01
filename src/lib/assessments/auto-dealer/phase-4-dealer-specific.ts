@@ -109,6 +109,31 @@ export const PHASE4_DEALER_SPECIFIC_QUESTIONS: AutoDealerQuestion[] = [
   },
 
   // --------------------------------------------------------------------------
+  // Used (registered) vehicles: CMVR rules 55A to 55H
+  // G.S.R. 901(E), 22 Dec 2022 (in force 1 Apr 2023), amended by G.S.R. 1059(E),
+  // 11 Dec 2026 (in force 1 Jan 2027): https://egazette.gov.in/WriteReadData/2026/278734.pdf
+  // --------------------------------------------------------------------------
+  {
+    id: 'AD_P4_021',
+    phase: 4,
+    text: 'If you take in or sell used vehicles: do you hold a Form 29B authorisation certificate, file Form 29C for every vehicle you take in, and complete the ownership transfer within six months?',
+    helpText: 'Choose "N/A" if you never take in or sell used vehicles. Dealers in registered vehicles have needed an authorisation certificate since 1 April 2023. From 1 January 2027, a vehicle not transferred to a buyer within six months of Form 29C moves into the name of the dealer holding it. You also cannot take in a vehicle with pending challans, tax or user fee, a loan or lease on it, or an invalid RC, insurance or PUC.',
+    type: 'yes_no',
+    weight: 8,
+    complianceArea: 'trade_certificate',
+    source: 'Central Motor Vehicles Rules 1989, Rules 55A to 55F, as amended by G.S.R. 1059(E) of 11 Dec 2026 (in force 1 Jan 2027)',
+    gapTemplate: {
+      finding: 'Used vehicles are handled without the authorisation certificate, the Form 29C intimation or a control on the six-month transfer limit.',
+      recommendation: 'Apply for the Form 29B certificate on the portal (Form 29A; fee Rs.50,000, renewal Rs.25,000). Check challans, tax, loan, RC, insurance and PUC before accepting a vehicle. File Form 29C on handover, wait ten days before selling, and file Form 29CA for each dealer-to-dealer move (at most two). Track a six-month date for every vehicle, and keep the Form 29E inventory and Form 29F trip register.',
+      timeline: '30_days',
+      penaltyExposure: 'No person may deal in registered vehicles without the certificate (Rule 55A). Breach of Rules 55-BA to 55E can lead to suspension or cancellation of the certificate (Rule 55F). After Form 29C the dealer is deemed owner and solely responsible for the vehicle (Rule 55C)',
+    },
+    compliantAnswers: ['yes', 'not_applicable'],
+    appliesWhen: (_p: ApplicabilityProfile) => true,
+    addedLater: true,
+  },
+
+  // --------------------------------------------------------------------------
   // HSRP
   // --------------------------------------------------------------------------
   {
