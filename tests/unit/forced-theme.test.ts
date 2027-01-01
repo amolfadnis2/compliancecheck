@@ -13,4 +13,8 @@ describe('forcedThemeFor', () => {
     'leaves the visitor’s theme alone on %s',
     (path) => expect(forcedThemeFor(path)).toBeUndefined()
   )
+
+  it('keeps How it works light: its example cards have no dark colours', () => {
+    expect(forcedThemeFor('/how-it-works')).toBe('light')
+  })
 })

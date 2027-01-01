@@ -7,10 +7,13 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 export const metadata: Metadata = {
   title: 'Statutory Compliance Check: PF, ESI, PT, Gratuity, Bonus',
-  description: '12 yes/no questions, about 5 minutes: PF, ESI, Professional Tax, Gratuity & Bonus compliance. Instant free score and action items. Full report ₹499.',
+  description: landingDescription(ASSESSMENT_TYPES.STATUTORY_HEALTH),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/statutory-health-check',
   },
@@ -217,6 +220,8 @@ export default function StatutoryHealthCheckPage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.STATUTORY_HEALTH} containerClassName={styles.container} />
+
       {/* Pricing */}
       <section className={styles.pricing}>
         <div className={styles.container}>
@@ -229,6 +234,8 @@ export default function StatutoryHealthCheckPage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.STATUTORY_HEALTH} containerClassName={styles.container} />
 
       {/* Final CTA */}
       <section className={styles.finalCta}>

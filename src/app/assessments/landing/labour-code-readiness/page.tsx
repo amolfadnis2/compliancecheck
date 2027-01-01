@@ -7,10 +7,13 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 export const metadata: Metadata = {
   title: 'Labour Code Compliance Check: 4 Codes Readiness Test',
-  description: "India's 4 Labour Codes have applied since 21 Nov 2025. Check your readiness, get cost estimates and an action plan. Free summary; full report ₹999.",
+  description: landingDescription(ASSESSMENT_TYPES.LABOUR_CODE),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/labour-code-readiness',
   },
@@ -175,6 +178,8 @@ export default function LabourCodeReadinessPage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.LABOUR_CODE} containerClassName={styles.container} />
+
       {/* Pricing */}
       <section className={styles.pricing} style={{ background: '#FFFBEB' }}>
         <div className={styles.container}>
@@ -187,6 +192,8 @@ export default function LabourCodeReadinessPage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.LABOUR_CODE} containerClassName={styles.container} />
 
       {/* Final CTA */}
       <section className={styles.finalCta}>

@@ -9,6 +9,7 @@
 
 import { ASSESSMENT_META, describeAssessment } from '@/lib/seo/assessment-meta'
 import { SITE_URL } from '@/lib/seo/site'
+import { whyUsItems } from '@/lib/content/why-us'
 import { getAllPosts } from '@/lib/blog/posts'
 import { formatPrice } from '@/lib/constants/india'
 
@@ -21,12 +22,17 @@ function buildLlmsTxt(): string {
   lines.push('# ComplianceCheck')
   lines.push('')
   lines.push(
-    '> ComplianceCheck provides pay-as-you-go compliance assessments and free calculators for Indian small and medium businesses (SMEs). Answer a guided set of questions and get a free compliance summary instantly, with an optional paid full report citing the exact law and a prioritised action plan. Covers Labour Codes, the DPDP Act 2023, the POSH Act 2013, GST compliance, food-business licensing, state-wise statutory requirements, and auto-dealer compliance.',
+    '> ComplianceCheck provides pay-as-you-go compliance assessments and free calculators for Indian small and medium businesses (SMEs). Answer a guided set of questions and get a free compliance summary instantly, with an optional paid full report with the law behind each legal gap and a prioritised action plan. Covers Labour Codes, the DPDP Act 2023, the POSH Act 2013, GST compliance, food-business licensing, state-wise statutory requirements, and auto-dealer compliance.',
   )
   lines.push('')
   lines.push(
     'All assessments are India-specific. Every assessment includes a free summary; the full report is a one-time payment per assessment (no subscription). Calculators are free.',
   )
+  lines.push('')
+
+  lines.push('## How it compares')
+  lines.push('')
+  for (const item of whyUsItems()) lines.push(`- ${item.title}: ${item.body}`)
   lines.push('')
 
   lines.push('## Assessments')

@@ -7,10 +7,13 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 export const metadata: Metadata = {
   title: 'POSH Compliance Audit: ICC, Policy & Annual Report Check',
-  description: 'POSH Act compliance audit: Internal Committee constitution, policy, complaint mechanism, training and annual report. Free summary, then a full gap report.',
+  description: landingDescription(ASSESSMENT_TYPES.POSH),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/posh-act-compliance',
   },
@@ -201,6 +204,8 @@ export default function POSHActCompliancePage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.POSH} containerClassName={styles.container} />
+
       <section className={styles.pricing} style={{ background: 'white' }}>
         <div className={styles.container}>
           <div className={styles.sectionHeader}><h2>Simple, Transparent Pricing</h2><p>No subscriptions. Pay only when you need an assessment.</p></div>
@@ -212,6 +217,8 @@ export default function POSHActCompliancePage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.POSH} containerClassName={styles.container} />
 
       <section className={styles.finalCta}>
         <div className={styles.container}>

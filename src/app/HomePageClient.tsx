@@ -4,7 +4,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { Footer } from '@/components/site/footer';
+import { WhyChooseUs } from '@/components/site/WhyChooseUs';
 import { HOME_FAQS } from '@/lib/content/home-faq';
+import { lowestReportPriceINR } from '@/lib/content/why-us';
+import { formatPrice } from '@/lib/constants/india';
 import { ASSESSMENT_TYPES, ASSESSMENT_PRICES, isPaymentLive, type AssessmentType } from '@/lib/constants/assessment-types';
 import {
   Heart,
@@ -26,12 +29,14 @@ import {
 // One per priced assessment, so the copy can't drift when a type is added
 const ASSESSMENT_COUNT = Object.keys(ASSESSMENT_PRICES).length;
 
+const LOWEST_PRICE = formatPrice(lowestReportPriceINR());
+
 // Trust strip data — honest, verifiable stats only
 const TRUST_SIGNALS = [
   { stat: String(ASSESSMENT_COUNT), label: 'compliance domains covered' },
   { stat: '18+', label: 'Indian laws referenced' },
   { stat: '250+', label: 'compliance questions across all tools' },
-  { stat: '15 min', label: 'average to complete' },
+  { stat: LOWEST_PRICE, label: 'full reports from' },
 ];
 
 const fullPriceLabel = (type: AssessmentType) =>
@@ -83,7 +88,7 @@ const assessments: {
     id: 'dpdp-gap-assessment',
     title: 'DPDP Gap Assessment',
     description: 'Data protection compliance for DPDP Act 2023 (effective May 2027). Maturity scoring.',
-    questions: '45',
+    questions: '38',
     fullPrice: fullPriceLabel(ASSESSMENT_TYPES.DPDP),
     isLive: isPaymentLive(ASSESSMENT_TYPES.DPDP),
     href: '/assessments/landing/dpdp-gap-assessment',
@@ -259,6 +264,9 @@ export default function LandingPage() {
         {/* Assessments Section */}
         <AssessmentsSection />
 
+        {/* Why not just ask my CA or ChatGPT? */}
+        <WhyChooseUs />
+
         {/* Free Tools Section */}
         <FreeToolsSection />
 
@@ -267,69 +275,12 @@ export default function LandingPage() {
 
         {/* FAQ Section */}
         <FAQSection />
-
-        {/* Methodology trust strip — replaces the old placeholder testimonials.
-            Real customer quotes (with permission) can be added back as a separate
-            section once they exist; never ship placeholder quotes. */}
-        <MethodologySection />
       </main>
 
       {/* Footer */}
       <Footer />
     </div>
   );
-}
-
-// Methodology trust strip. Every claim here must stay true of the product:
-// no invented quotes, no invented reviewers. Real testimonials (named, with
-// permission) go in their own section when they exist.
-function MethodologySection() {
-  const cards = [
-    {
-      title: 'Cited to the section',
-      body: 'Every gap in a report references the specific act, section or rule it comes from - so you can verify it, or hand it to your CA or lawyer as-is.',
-    },
-    {
-      title: 'Built on current law',
-      body: 'Checklists track the DPDP Act 2023 and its Rules, the four Labour Codes in force since November 2025, the POSH Act 2013, and state-specific requirements.',
-    },
-    {
-      title: 'Honest about limits',
-      body: 'You get a score, your gaps, and a prioritised action plan. It is a structured self-assessment - not legal advice - and every report says so plainly.',
-    },
-  ]
-
-  return (
-    <section className="py-20 bg-gray-50 dark:bg-gray-900/50" aria-labelledby="methodology-heading">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-10">
-          <h2 id="methodology-heading" className="text-3xl font-bold text-gray-900 dark:text-white">
-            How our assessments are built
-          </h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Checklists reviewed against the DPDP Act 2023, the 2025 Labour Codes, and the POSH Act 2013.
-          </p>
-        </div>
-        <div className="grid gap-6 sm:grid-cols-3">
-          {cards.map((card) => (
-            <div
-              key={card.title}
-              className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6"
-            >
-              <h3 className="font-semibold text-gray-900 dark:text-white">{card.title}</h3>
-              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{card.body}</p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-8 text-center text-sm text-gray-600 dark:text-gray-400">
-          Built and maintained by a solo founder in Pune.{' '}
-          <Link href="/about" className="text-blue-600 dark:text-blue-400 hover:underline">
-            Read who is behind ComplianceCheck →
-          </Link>
-        </p>
-      </div>
-    </section>
-  )
 }
 
 // Header Component
@@ -480,14 +431,14 @@ function HeroSection() {
           <span className="bg-gradient-to-r from-blue-600 to-teal-500 bg-clip-text text-transparent">
             Indian compliance
           </span>{' '}
-          — in 15 minutes
+          — in about 15 minutes
         </h1>
 
         <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">
           Answer a guided set of questions and get a free compliance summary instantly:
           your score, category breakdown, and top gaps identified. Unlock the full report —
-          with every gap explained, the exact law cited, and a prioritised action plan —
-          from ₹499. No lawyer appointment needed.
+          with every gap explained, the law behind each legal gap and a prioritised action plan —
+          from {LOWEST_PRICE}. Check it yourself, or hand it to your CA.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
@@ -557,7 +508,7 @@ function AssessmentsSection() {
 
           <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
             Free compliance summary included with every assessment.
-            Full reports from ₹499 — pay once, no subscription.
+            Full reports from {LOWEST_PRICE} — pay once, no subscription.
           </p>
         </header>
 
@@ -737,17 +688,17 @@ function HowItWorksSection() {
     {
       number: '2',
       title: 'Answer the Questions',
-      description: 'Guided questions take 10–45 minutes depending on the assessment. No jargon — plain language throughout.'
+      description: 'Most assessments take 5 to 15 minutes. No jargon — plain language throughout.'
     },
     {
       number: '3',
       title: 'Get Your Free Summary',
-      description: 'Instantly see your compliance score, category breakdown, and the top gaps your business has. No payment needed.'
+      description: 'Tell us where to send your report, then see your compliance score, category breakdown, and the top gaps your business has. No payment needed.'
     },
     {
       number: '4',
       title: 'Unlock the Full Report',
-      description: 'Pay once to access every gap with the exact legal provision, a prioritised fix-it list, and a PDF you can download or get by email.'
+      description: 'Pay once to access every gap, the law behind each legal gap, a prioritised fix-it list, and a PDF you can download or get by email.'
     }
   ];
 

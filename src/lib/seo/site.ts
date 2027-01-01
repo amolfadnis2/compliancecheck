@@ -35,7 +35,7 @@ export function absoluteUrl(path = '/'): string {
  */
 export const DEFAULT_OPEN_GRAPH: NonNullable<Metadata['openGraph']> = {
   title: "ComplianceCheck - Instant Compliance Assessments for Indian Businesses",
-  description: "Pay-as-you-go compliance assessments. Get gap analysis, action items & PDF reports in 15 minutes.",
+  description: "Pay-as-you-go compliance assessments. Get gap analysis, action items & PDF reports in about 15 minutes.",
   siteName: 'ComplianceCheck',
   locale: 'en_IN',
   type: 'website',

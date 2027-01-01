@@ -9,6 +9,9 @@ import { GST_CATEGORIES, GST_QUESTIONS } from '@/lib/assessments/gst-compliance-
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 const PRICE = formatPrice(Math.round(ASSESSMENT_PRICES[ASSESSMENT_TYPES.GST_COMPLIANCE].amountPaise / 100))
 const PATH = '/assessment/gst-compliance'
@@ -16,7 +19,7 @@ const URL = 'https://compliancecheck.co.in/assessments/landing/gst-compliance-he
 
 export const metadata: Metadata = {
   title: 'GST Compliance Health Check: ITC, Returns & Notice Risk',
-  description: `Check your GST process: registration, e-invoice, ITC and IMS reconciliation, reverse charge, GSTR-1/3B/9 and notices. Free summary; full report ${PRICE}.`,
+  description: landingDescription(ASSESSMENT_TYPES.GST_COMPLIANCE),
   alternates: { canonical: URL },
   openGraph: {
     ...DEFAULT_OPEN_GRAPH,
@@ -138,6 +141,8 @@ export default function GstComplianceHealthCheckPage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.GST_COMPLIANCE} containerClassName={styles.container} />
+
       <section className={styles.pricing} style={{ background: '#F0FDFA' }}>
         <div className={styles.container}>
           <div className={styles.sectionHeader}><h2>Simple, Transparent Pricing</h2><p>No subscriptions. Pay only for the full report.</p></div>
@@ -149,6 +154,8 @@ export default function GstComplianceHealthCheckPage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.GST_COMPLIANCE} containerClassName={styles.container} />
 
       <section className={styles.finalCta}>
         <div className={styles.container}>

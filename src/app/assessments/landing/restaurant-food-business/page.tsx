@@ -7,10 +7,13 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 
 export const metadata: Metadata = {
   title: 'Restaurant Compliance Check: FSSAI, Fire NOC, Licences',
-  description: 'Compliance check for restaurants, cloud kitchens and food businesses: FSSAI, Fire NOC, liquor licence, GST and labour. Free summary; full report ₹999.',
+  description: landingDescription(ASSESSMENT_TYPES.FOOD_BUSINESS),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/restaurant-food-business',
   },
@@ -185,6 +188,8 @@ export default function RestaurantFoodBusinessPage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.FOOD_BUSINESS} containerClassName={styles.container} />
+
       <section className={styles.pricing} style={{ background: 'white' }}>
         <div className={styles.container}>
           <div className={styles.sectionHeader}><h2>Simple, Transparent Pricing</h2><p>No subscriptions. Pay only when you need an assessment.</p></div>
@@ -196,6 +201,8 @@ export default function RestaurantFoodBusinessPage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.FOOD_BUSINESS} containerClassName={styles.container} />
 
       <section className={styles.finalCta}>
         <div className={styles.container}>

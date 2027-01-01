@@ -7,11 +7,14 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { LandingSchema } from '@/lib/seo/LandingSchema'
 import { AssessmentLandingTracker } from '@/components/analytics/AssessmentLandingTracker'
 import { LandingPricingCard } from '@/components/site/LandingPricingCard'
+import { LandingFaqs } from '@/components/site/LandingFaqs'
+import { WhyChooseUs } from '@/components/site/WhyChooseUs'
+import { landingDescription } from '@/lib/content/why-us'
 import { QuickCheckLink } from '@/components/site/QuickCheckLink'
 
 export const metadata: Metadata = {
   title: 'State-wise Compliance Check: Professional Tax, LWF, S&E',
-  description: 'Find out which compliance rules apply in your state: Professional Tax, Labour Welfare Fund, Shops & Establishments. Free summary; full report ₹499.',
+  description: landingDescription(ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE),
   alternates: {
     canonical: 'https://compliancecheck.co.in/assessments/landing/state-wise-compliance',
   },
@@ -175,6 +178,8 @@ export default function StateWiseCompliancePage() {
         </div>
       </section>
 
+      <WhyChooseUs type={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} containerClassName={styles.container} />
+
       <section className={styles.pricing} style={{ background: '#F0FDFA' }}>
         <div className={styles.container}>
           <div className={styles.sectionHeader}><h2>Simple, Transparent Pricing</h2><p>No subscriptions. Pay only when you need an assessment.</p></div>
@@ -186,6 +191,8 @@ export default function StateWiseCompliancePage() {
           />
         </div>
       </section>
+
+      <LandingFaqs type={ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE} containerClassName={styles.container} />
 
       <section className={styles.finalCta}>
         <div className={styles.container}>
