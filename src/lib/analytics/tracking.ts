@@ -22,6 +22,7 @@ import {
   PricingPageViewedProps,
   CheckoutStartedProps,
   PaywallViewedProps,
+  ReportOfferClickedProps,
   CheckoutAbandonedProps,
   PaymentSucceededProps,
   PaymentFailedProps,
@@ -198,6 +199,10 @@ export const trackCheckoutStarted = (props: CheckoutStartedProps) => {
 
 export const trackPaywallViewed = (props: PaywallViewedProps) => {
   safeCapture(ANALYTICS_EVENTS.PAYWALL_VIEWED, props);
+};
+
+export const trackReportOfferClicked = (props: ReportOfferClickedProps) => {
+  safeCapture(ANALYTICS_EVENTS.REPORT_OFFER_CLICKED, props);
 };
 
 export const trackCheckoutAbandoned = (props: CheckoutAbandonedProps) => {
@@ -408,6 +413,7 @@ export const analytics = {
   pricingPageViewed: trackPricingPageViewed,
   checkoutStarted: trackCheckoutStarted,
   paywallViewed: trackPaywallViewed,
+  reportOfferClicked: trackReportOfferClicked,
   checkoutAbandoned: trackCheckoutAbandoned,
   paymentSucceeded: trackPaymentSucceeded,
   paymentFailed: trackPaymentFailed,

@@ -183,6 +183,13 @@ export interface PaymentFunnelProps {
 
 export type PaywallViewedProps = PaymentFunnelProps;
 
+/** A click in the offer near the top of the pre-payment summary. */
+export interface ReportOfferClickedProps {
+  assessment_type: AssessmentType;
+  amount_inr: number;
+  target: 'checkout' | 'sample_report';
+}
+
 export type CheckoutStartedProps = PaymentFunnelProps;
 
 export type CheckoutAbandonedProps = PaymentFunnelProps;
@@ -351,6 +358,7 @@ export const ANALYTICS_EVENTS = {
   PRICING_PAGE_VIEWED: 'pricing_page_viewed',
   CHECKOUT_STARTED: 'checkout_started',
   PAYWALL_VIEWED: 'paywall_viewed',
+  REPORT_OFFER_CLICKED: 'report_offer_clicked',
   CHECKOUT_ABANDONED: 'checkout_abandoned',
   PAYMENT_SUCCEEDED: 'payment_succeeded',
   PAYMENT_FAILED: 'payment_failed',
