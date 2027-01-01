@@ -8,6 +8,7 @@
  *   description: "A plain-English checklist..."
  *   date: "2026-06-20"
  *   lastReviewed: "2026-06-20"
+ *   updated: "2026-06-25"              # optional; page edited (links, titles) without a legal re-check
  *   author: "ComplianceCheck Team"
  *   tags: ["labour-code", "compliance"]
  *   relatedAssessment: "labour_code"   # optional AssessmentType for the CTA
@@ -32,7 +33,10 @@ export interface PostFrontmatter {
   title: string
   description: string
   date: string
+  /** Date the facts were last checked against the law. Never bump it for copy or link edits. */
   lastReviewed?: string
+  /** Date of the last page edit that was not a legal review. Only feeds the sitemap. */
+  updated?: string
   author?: string
   tags?: string[]
   relatedAssessment?: AssessmentType
@@ -74,6 +78,11 @@ export function getAllPosts(): PostMeta[] {
     .filter((p) => !p.draft)
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .map(({ content: _content, ...meta }) => meta)
+}
+
+/** Sitemap `lastModified`: the latest of published, reviewed and updated. */
+export function postLastModified(post: PostFrontmatter): string {
+  return [post.date, post.lastReviewed, post.updated].filter((d): d is string => !!d).sort().at(-1)!
 }
 
 /** Slugs for generateStaticParams (published only). */

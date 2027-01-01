@@ -9,7 +9,7 @@ vi.mock('@/lib/calculators/epf/params.server', () => ({
 }))
 
 import sitemap from '@/app/sitemap'
-import { getAllPosts } from '@/lib/blog/posts'
+import { getAllPosts, postLastModified } from '@/lib/blog/posts'
 import { CLUSTER_HUBS, hubPath } from '@/lib/blog/clusters'
 import { SITE_URL } from '@/lib/seo/site'
 
@@ -39,6 +39,14 @@ describe('sitemap', () => {
     expect(expected.filter((u) => !urls.has(u))).toEqual([])
     expect(urls.has(`${SITE_URL}/guides/gst`)).toBe(true)
     expect(urls.has(`${SITE_URL}/calculator/gst-late-fee`)).toBe(true)
+  })
+
+  it('dates each post by its latest change: published, reviewed or updated', async () => {
+    const byUrl = new Map((await sitemap()).map((e) => [e.url, e.lastModified]))
+    for (const p of getAllPosts()) expect(byUrl.get(`${SITE_URL}/blog/${p.slug}`), p.slug).toBe(postLastModified(p))
+    const base = { title: 't', description: 'd', date: '2026-01-01', lastReviewed: '2026-03-01' }
+    expect(postLastModified({ ...base, updated: '2026-04-01' })).toBe('2026-04-01')
+    expect(postLastModified({ ...base, updated: '2026-02-01' })).toBe('2026-03-01')
   })
 
   it('has no duplicate URLs', async () => {

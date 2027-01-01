@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 import type { Root } from 'mdast'
-import { getAllPosts } from '@/lib/blog/posts'
+import { getAllPosts, getPost } from '@/lib/blog/posts'
 import { BLOG_CTA_MAP, getBlogCta } from '@/lib/blog/cta-map'
 import { CLUSTER_HUBS, FEATURED_POST_SLUGS, getClusterPosts, getClusterRelatedPosts } from '@/lib/blog/clusters'
 import { ctaSlotIndexes } from '@/lib/blog/remark-cta-slots'
@@ -24,7 +24,7 @@ describe('BLOG_CTA_MAP', () => {
 
   it('post-specific hooks are short, filled in and carry no arrow (the component adds it)', () => {
     const hooked = Object.entries(BLOG_CTA_MAP).filter(([, e]) => e.hook)
-    expect(hooked.length).toBeGreaterThan(0)
+    expect(posts.filter((p) => !BLOG_CTA_MAP[p.slug]?.hook).map((p) => p.slug)).toEqual([])
     for (const [slug, { hook }] of hooked) {
       expect(hook!.question.trim().length, slug).toBeGreaterThan(20)
       expect(hook!.question.length, slug).toBeLessThanOrEqual(160)
@@ -45,6 +45,25 @@ describe('BLOG_CTA_MAP', () => {
 
   it('falls back to frontmatter for unmapped posts', () => {
     expect(getBlogCta('not-a-post', 'posh')).toEqual({ assessment: 'posh', cluster: 'posh' })
+  })
+})
+
+describe('every published post', () => {
+  it('links to an assessment in its own text', () => {
+    const missing = posts.filter((p) => !/\]\((https:\/\/compliancecheck\.co\.in)?\/assessments?\//.test(getPost(p.slug)!.content))
+    expect(missing.map((p) => p.slug)).toEqual([])
+  })
+
+  it('has a search title of 60 characters or fewer and a description of 155 or fewer', () => {
+    const long = posts.filter(
+      (p) => (p.seoTitle ?? p.title).length > 60 || (p.seoDescription ?? p.description).length > 155,
+    )
+    expect(long.map((p) => p.slug)).toEqual([])
+  })
+
+  it('has a search title no other post uses', () => {
+    const titles = posts.map((p) => (p.seoTitle ?? p.title).toLowerCase())
+    expect(titles.filter((t, i) => titles.indexOf(t) !== i)).toEqual([])
   })
 })
 

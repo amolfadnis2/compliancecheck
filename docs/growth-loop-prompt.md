@@ -69,7 +69,7 @@ Blogs, calculators and SEO exist only to put people into the assessment funnel. 
 
 **Netlify** (observability): failed deploys, function errors, ingest acceptance rate, bot vs human split as a cross-check.
 
-**Search Console**: if not connected, say so and ask me to paste the Queries + Pages export. Pull impressions, clicks, CTR, position; queries at position 8-20; pages with impressions but CTR <1%.
+**Search Console**: synced into PostHog; query it with HogQL (`googlesearchconsole_search_analytics_by_page`, `_by_query`, `_by_query_page`, `googlesearchconsole_sitemaps`). If the tables are missing or stale, say so and ask me to paste the Queries + Pages export. Pull impressions, clicks, CTR, position; queries at position 8-20; pages with impressions but CTR <1%.
 
 Output a **scorecard**: metric | this week | last week | Δ% | MTD | pace vs target. Lead with the assessment funnel, not pageviews.
 
@@ -90,7 +90,7 @@ Check what changed, using Firecrawl / web search, **primary sources first** (Ind
 
 Action is one of:
 - **update assessment** (question, rule, threshold, or scoring)
-- **update post** (+ bump `lastReviewed`)
+- **update post** (+ bump `lastReviewed`; for link, title or copy edits with no legal re-check, bump `updated` instead)
 - **new post** (only if timely and demand exists)
 - **ignore** (say why)
 
@@ -126,7 +126,7 @@ Show the scored table, pick the top 1-3 (at least 2 assessment-focused per the s
 **For all builds:**
 - Follow the shared assessment components and standards in `CLAUDE.md` §11. Don't hand-build what a shared block does.
 - New tracking goes through typed `analytics.*` / `src/lib/analytics/events.ts`. No PII in event properties.
-- Posts need full frontmatter (`title`, `seoTitle` ≤60, `seoDescription` ≤155, `description`, `date`, `lastReviewed`, `tags`, `relatedAssessment`, `related`, `faq`). Cite official sources inline, map in `cta-map.ts`, attach to a cluster hub, 3+ internal links in and out.
+- Posts need full frontmatter (`title`, `seoTitle` ≤60, `seoDescription` ≤155, `description`, `date`, `lastReviewed`, `tags`, `relatedAssessment`, `related`, `faq`). Cite official sources inline, map in `cta-map.ts` with a post-specific `hook`, link to that assessment in the text, promise only what it checks, attach to a cluster hub, 3+ internal links in and out.
 - Use SEO skills where they help (`seo-check`, `on-page-seo`, `schema-markup`, `internal-linking`, `content-brief`).
 - Run lint, `npx vitest run`, build. Check changed pages at mobile width (Playwright). Open one draft PR titled `Growth week {WEEK}: <summary>` with: what changed, why (link to the funnel metric), baseline value, how we measure next week.
 
