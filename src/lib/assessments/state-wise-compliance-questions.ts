@@ -852,7 +852,7 @@ export const PHASE2_QUESTIONS: Question[] = [
     phase: 2,
     applicabilityCodes: ['FSSAI'],
     industries: ['food_beverage'],
-    helpText: 'Basic (<Rs.12L), State (Rs.12L-20Cr), Central (>Rs.20Cr or multi-state).',
+    helpText: 'Registration up to Rs.1.5 crore turnover, State licence up to Rs.50 crore, Central above that (and for the head office if you operate in 2 or more states).',
   },
   {
     id: 'FSSAI_02',

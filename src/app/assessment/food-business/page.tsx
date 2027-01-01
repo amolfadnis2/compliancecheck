@@ -133,8 +133,10 @@ const EMPLOYEE_BUCKETS: Record<string, string> = {
   '500+': '100_plus',
 }
 
-const EMPLOYEE_COUNT_VALUES: string[] =
-  FOOD_BUSINESS_APPLICABILITY_QUESTIONS.find(q => q.id === 'employee_count')?.options?.map(o => o.value) ?? []
+const optionValues = (id: string): string[] =>
+  FOOD_BUSINESS_APPLICABILITY_QUESTIONS.find(q => q.id === id)?.options?.map(o => o.value) ?? []
+const EMPLOYEE_COUNT_VALUES = optionValues('employee_count')
+const TURNOVER_VALUES = optionValues('annual_turnover')
 
 /** Applicability answers already given at Step 0 (state, and size when unambiguous). */
 function prefillFromBusiness(b: BusinessDetailsValue): Record<string, string> {
@@ -147,14 +149,17 @@ function prefillFromBusiness(b: BusinessDetailsValue): Record<string, string> {
 
 /**
  * Drop applicability answers older drafts stored wrongly (`not_applicable` for the
- * pre-filled state / size, or a Step 0 range such as '10-19' as employee_count),
- * then apply the Step 0 pre-fill.
+ * pre-filled state / size, or a Step 0 range such as '10-19' as employee_count) and
+ * turnover bands from before the 2026 FSSAI limits, then apply the Step 0 pre-fill.
  */
 function repairApplicability(responses: Record<string, string>, b: BusinessDetailsValue): Record<string, string> {
   const repaired = { ...responses }
   if (repaired.primary_state === 'not_applicable') delete repaired.primary_state
   if (repaired.employee_count && !EMPLOYEE_COUNT_VALUES.includes(repaired.employee_count)) {
     delete repaired.employee_count
+  }
+  if (repaired.annual_turnover && !TURNOVER_VALUES.includes(repaired.annual_turnover)) {
+    delete repaired.annual_turnover // asked again
   }
   return { ...repaired, ...prefillFromBusiness(b) }
 }
@@ -255,6 +260,13 @@ export default function FoodBusinessAssessmentPage() {
     let phase: QuestionStep =
       d.phase ??
       (legacyStep === 'summary' || legacyStep === 'questions' ? legacyStep : 'applicability')
+
+    // An old turnover band that has to be asked again
+    if (phase !== 'applicability' && !appResponses.annual_turnover) {
+      setApplicabilityIndex(FOOD_BUSINESS_APPLICABILITY_QUESTIONS.findIndex(q => q.id === 'annual_turnover'))
+      setCurrentStep('applicability')
+      return
+    }
 
     if (draft.stage === 'questions' && phase === 'applicability') {
       const open = firstOpenApplicabilityIndex(appResponses)

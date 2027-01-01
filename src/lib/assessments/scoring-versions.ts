@@ -16,7 +16,7 @@ export const SCORING_VERSIONS = {
   [ASSESSMENT_TYPES.LABOUR_CODE]: '2', // 2: ir_7 counts a recorded departure from LIFO as compliant (IR Code s.71)
   [ASSESSMENT_TYPES.DPDP]: '1',
   [ASSESSMENT_TYPES.STATE_WISE_COMPLIANCE]: '1',
-  [ASSESSMENT_TYPES.FOOD_BUSINESS]: '1',
+  [ASSESSMENT_TYPES.FOOD_BUSINESS]: '2', // 2: fssai_validity_check asks about the annual fee and return, not 6 months of validity (licences no longer expire)
   [ASSESSMENT_TYPES.POSH]: '1',
   [ASSESSMENT_TYPES.AUTO_DEALER]: '4', // 3: Professional Tax questions also count for Madhya Pradesh and Punjab; 4: AD_P4_021 (used vehicles) added
   [ASSESSMENT_TYPES.GST_COMPLIANCE]: '1',

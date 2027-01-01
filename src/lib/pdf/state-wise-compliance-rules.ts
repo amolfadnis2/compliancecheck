@@ -13,7 +13,7 @@
 
 import type { ComplianceRule } from '@/types/compliance';
 import { LABOUR_CODE_TEXT } from '@/lib/constants/official-links';
-import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, MATERNITY_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
+import { ESI_LATE_PENALTY, ESI_OLD_DUES_STEP, FSSAI_GENERAL_PENALTY, FSSAI_NO_LICENCE_PENALTY, GRATUITY_UNPAID_PENALTY, IR_OTHER_BREACH_PENALTY, MATERNITY_PENALTY, PF_LATE_PENALTY, PF_OLD_DUES_STEP, SOCIAL_SECURITY_BREACH_PENALTY, SOCIAL_SECURITY_UNREGISTERED_PENALTY } from '@/lib/constants/statutory-penalties';
 
 export type StateWiseComplianceRule = ComplianceRule;
 
@@ -790,14 +790,14 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     penalty: FSSAI_NO_LICENCE_PENALTY,
     actionIfNonCompliant: [
       'Determine license type based on annual turnover:',
-      'Basic Registration: Turnover up to Rs.12 Lakh (free registration)',
-      'State License: Turnover Rs.12 Lakh - Rs.20 Crore',
-      'Central License: Turnover above Rs.20 Crore or operating in multiple states',
+      'Registration: turnover up to Rs.1.5 crore (Rs.100 a year)',
+      'State License: turnover above Rs.1.5 crore and up to Rs.50 crore',
+      'Central License: turnover above Rs.50 crore, and for the head office if you run food businesses in 2 or more states',
       'Apply on FoSCoS portal (foscos.fssai.gov.in)',
       'Submit Food Safety Management System (FSMS) plan',
       'Undergo inspection if required for license category',
     ],
-    actionIfCompliant: 'FSSAI license valid. Track renewal date (1-5 years based on category). Maintain hygiene standards.',
+    actionIfCompliant: 'FSSAI licenses no longer expire. Pay the annual fee on time: a missed fee suspends the license. Maintain hygiene standards.',
   },
 
   FSSAI_02: {
@@ -807,7 +807,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'FSS (Licensing and Registration) Regulations 2011 - Regulation 2.1.4(6) (premises) | FSS (Labelling and Display) Regulations 2020 (products)',
     officialLink: 'https://foscos.fssai.gov.in',
     deadline: 'From date of license - continuous requirement',
-    penalty: 'Up to Rs.5 Lakh fine; product recall; license suspension',
+    penalty: `Premises: ${FSSAI_GENERAL_PENALTY}. Product labels: penalty up to Rs.3 lakh for misbranded food (s.52)`,
     actionIfNonCompliant: [
       'Print 14-digit FSSAI license number on all product packaging',
       'Display FSSAI logo along with license number',
@@ -816,7 +816,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
       'Add to website footer and online ordering platforms',
       'Train kitchen staff on compliance requirements',
     ],
-    actionIfCompliant: 'License displayed correctly. Regular audits for packaging compliance. Update when license renewed.',
+    actionIfCompliant: 'License displayed correctly. Regular audits for packaging compliance. Update when license details change.',
   },
 
   // ==========================================================================

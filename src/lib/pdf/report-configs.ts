@@ -219,8 +219,8 @@ export const FOOD_BUSINESS_CONFIG: ReportConfig = {
     'National Building Code 2016 (Fire Safety)',
   ],
   deadlines: [
-    { item: 'FSSAI Annual Return (Form D-1)', date: 'May 31 annually' },
-    { item: 'FSSAI License Renewal', date: '30 days before expiry' },
+    { item: 'FSSAI Annual Return, licensed manufacturers and importers', date: 'May 31 annually' },
+    { item: 'FSSAI Annual Fee', date: 'Before paid-up period ends' },
     { item: 'EPF/ESI Monthly Deposit', date: '15th of following month' },
     { item: 'GST Returns (GSTR-1, GSTR-3B)', date: '11th/20th monthly' },
     { item: 'Fire NOC Renewal', date: 'Annually (state-specific)' },

@@ -46,7 +46,25 @@ export const SOCIAL_SECURITY_UNREGISTERED_PENALTY =
 export const GRATUITY_UNPAID_PENALTY =
   'Not paying gratuity: interest from the due date, plus imprisonment up to 1 year and/or fine up to Rs.50,000 (Code on Social Security 2020 s.133(g))'
 
-export const FSSAI_NO_LICENCE_PENALTY = 'Penalty up to Rs.10 lakh for running without a licence (FSS Act s.63)'
+// FSSAI licensing (checked 1 Jan 2027):
+// - Regulation 2.1.7 as replaced by the 2026 amendment (notified 10 Mar 2026, Gazette of 11 Mar 2026):
+//   https://www.fssai.gov.in/docs/whatsnew/gazette/69b2a2c804123Notification%20dt%2010.03.2026.pdf
+// - Turnover limits from 1 Apr 2026, FSSAI order of 13 Mar 2026:
+//   https://www.fssai.gov.in/upload/advisories/2026/03/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf
+// - Who needs which licence, and the yearly fee: https://foscos.fssai.gov.in/assets/docs/Revised_2ndApril2026KindofBusinessEligibility.pdf
+// - Regulations as amended, FSSAI compendium of 4 Dec 2026:
+//   https://www.fssai.gov.in/docs/food-law/regulations/Comp_Licensing_Registration_Version_III_04_12_2026.pdf
+export const FSSAI_TURNOVER_TIERS =
+  'registration for turnover up to Rs.1.5 crore, State licence above Rs.1.5 crore and up to Rs.50 crore, Central licence above Rs.50 crore'
+
+/** s.63 does not cover businesses that need only registration (s.31(2)); s.58 is the general penalty. */
+export const FSSAI_NO_LICENCE_PENALTY =
+  'Penalty up to Rs.10 lakh for running without a licence (FSS Act s.63). If you need only registration, s.63 does not apply and the general penalty is up to Rs.2 lakh (s.58)'
+
+/** Breaches of the FSSAI regulations with no penalty of their own. */
+export const FSSAI_GENERAL_PENALTY = 'Penalty up to Rs.2 lakh (FSS Act s.58)'
+export const FSSAI_UNHYGIENIC_PENALTY =
+  'Penalty up to Rs.1 lakh for making food in unhygienic conditions (FSS Act s.56). Selling unsafe food is a criminal offence (s.59)'
 
 export const MATERNITY_PENALTY =
   'Not giving maternity benefit: imprisonment up to 6 months and/or fine up to Rs.50,000 (Code on Social Security 2020 s.133(i))'

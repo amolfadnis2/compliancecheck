@@ -38,7 +38,8 @@ describe('penalty calculator', () => {
 
   it('takes the headline fine from penalties that surely cover this kind of business', () => {
     expect(calculateExposure({ ...base, industry: 'manufacturing' }).highest?.maxFine).toBe(300_000)
-    expect(calculateExposure({ ...base, industry: 'food' }).highest?.maxFine).toBe(1_000_000)
+    // Not the Rs 10 lakh FSSAI fine: s.63 covers only food businesses that need a licence, and most now need registration
+    expect(calculateExposure({ ...base, industry: 'food' }).highest?.maxFine).toBe(300_000)
     expect(calculateExposure({ ...base, employeeCount: 1 }).highest?.id).toBe('wages_underpaid')
   })
 

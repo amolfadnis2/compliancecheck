@@ -182,12 +182,11 @@ export const FOOD_BUSINESS_APPLICABILITY_QUESTIONS: ApplicabilityQuestion[] = [
     category: 'scale_operations',
     required: true,
     options: [
-      { value: 'below_12_lakh', label: 'Below Rs. 12 lakh' },
-      { value: '12_to_20_lakh', label: 'Rs. 12 lakh to Rs. 20 lakh' },
-      { value: '20_lakh_to_1_cr', label: 'Rs. 20 lakh to Rs. 1 crore' },
-      { value: '1_cr_to_5_cr', label: 'Rs. 1 crore to Rs. 5 crore' },
-      { value: '5_cr_to_20_cr', label: 'Rs. 5 crore to Rs. 20 crore' },
-      { value: 'above_20_cr', label: 'Above Rs. 20 crore' },
+      { value: 'below_20_lakh', label: 'Up to Rs. 20 lakh' },
+      { value: '20_lakh_to_1_5_cr', label: 'Rs. 20 lakh to Rs. 1.5 crore' },
+      { value: '1_5_cr_to_5_cr', label: 'Rs. 1.5 crore to Rs. 5 crore' },
+      { value: '5_cr_to_50_cr', label: 'Rs. 5 crore to Rs. 50 crore' },
+      { value: 'above_50_cr', label: 'Above Rs. 50 crore' },
     ],
     helpText: 'Turnover determines FSSAI licence type, GST registration requirement, and audit obligations.',
   },
@@ -533,7 +532,7 @@ export function calculateApplicability(responses: ApplicabilityResponse): Applic
   const results: ApplicabilityResult[] = [];
   
   // Parse responses
-  const turnover = responses.annual_turnover || 'below_12_lakh';
+  const turnover = responses.annual_turnover || 'below_20_lakh';
   const employeeCount = parseEmployeeCount(responses.employee_count || '1_4');
   const servesAlcohol = responses.serves_alcohol === 'yes';
   const primaryState = responses.primary_state || '';
@@ -549,22 +548,26 @@ export function calculateApplicability(responses: ApplicabilityResponse): Applic
   // ---------------------------------------------------------------------------
   // FSSAI (Always applies)
   // ---------------------------------------------------------------------------
-  const fssaiType = getFssaiType(turnover);
+  const fssaiType = getFssaiType(turnover, responses.primary_business_format);
   results.push({
     code: 'FSSAI',
     name: 'Food Safety (FSSAI)',
     applies: true,
-    reason: `${fssaiType} required based on Rs. ${getTurnoverLabel(turnover)} turnover.`,
+    reason:
+      responses.primary_business_format === 'catering' && isUpTo1_5Cr(turnover)
+        ? `${fssaiType} required: caterers need one whatever their turnover.`
+        : `${fssaiType} required based on Rs. ${getTurnoverLabel(turnover)} turnover.`,
     threshold: 'All food businesses',
     keyRequirements: [
       `${fssaiType} on FoSCoS portal`,
-      'FOSTAC trained food safety supervisor',
+      'Annual fee paid on time',
+      'Trained food handlers (FOSTAC supervisor recommended)',
       'Hygiene rating (recommended)',
       'Daily food safety records',
     ],
-    estimatedCost: fssaiType === 'Basic Registration' ? 'Rs. 100/year' : 'Rs. 2,000-5,000/year',
+    estimatedCost: { 'FSSAI Registration': 'Rs. 100/year', 'State Licence': 'Rs. 5,000/year', 'Central Licence': 'Rs. 7,500/year' }[fssaiType],
     timeline: '7-60 days',
-    penaltyRisk: 'Up to Rs. 10 lakh penalty',
+    penaltyRisk: fssaiType === 'FSSAI Registration' ? 'Up to Rs. 2 lakh penalty' : 'Up to Rs. 10 lakh penalty',
     questionCount: 8,
   });
 
@@ -770,29 +773,31 @@ function parseEmployeeCount(countStr: string): number {
   return map[countStr] || 0;
 }
 
-function getFssaiType(turnover: string): string {
-  if (turnover === 'below_12_lakh') return 'Basic Registration';
-  if (['12_to_20_lakh', '20_lakh_to_1_cr', '1_cr_to_5_cr', '5_cr_to_20_cr'].includes(turnover)) {
-    return 'State Licence';
-  }
-  return 'Central Licence';
+function isUpTo1_5Cr(turnover: string): boolean {
+  return ['below_20_lakh', '20_lakh_to_1_5_cr'].includes(turnover);
+}
+
+// Limits from 1 April 2026; sources in src/lib/constants/statutory-penalties.ts
+function getFssaiType(turnover: string, format?: string): 'FSSAI Registration' | 'State Licence' | 'Central Licence' {
+  if (turnover === 'above_50_cr') return 'Central Licence';
+  // FSSAI's eligibility list gives caterers no registration option
+  return isUpTo1_5Cr(turnover) && format !== 'catering' ? 'FSSAI Registration' : 'State Licence';
 }
 
 function getTurnoverLabel(turnover: string): string {
   const labels: Record<string, string> = {
-    'below_12_lakh': '< 12 lakh',
-    '12_to_20_lakh': '12-20 lakh',
-    '20_lakh_to_1_cr': '20L - 1 Cr',
-    '1_cr_to_5_cr': '1-5 Cr',
-    '5_cr_to_20_cr': '5-20 Cr',
-    'above_20_cr': '> 20 Cr',
+    'below_20_lakh': '0-20 lakh',
+    '20_lakh_to_1_5_cr': '20 lakh - 1.5 crore',
+    '1_5_cr_to_5_cr': '1.5-5 crore',
+    '5_cr_to_50_cr': '5-50 crore',
+    'above_50_cr': '50 crore+',
   };
   return labels[turnover] || turnover;
 }
 
 function isGstRequired(turnover: string, isAggregator: boolean): boolean {
   if (isAggregator) return true;
-  return !['below_12_lakh', '12_to_20_lakh'].includes(turnover);
+  return turnover !== 'below_20_lakh';
 }
 
 function isFireNocRequired(seating: string, area: string, alcohol: boolean): boolean {

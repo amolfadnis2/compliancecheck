@@ -108,7 +108,7 @@ export const CLUSTER_HUBS: ClusterHub[] = [
       'Compliance guides for restaurants, QSRs, cloud kitchens and food brands: FSSAI licences, labelling, inspections, fire, liquor and labour rules.',
     intro: [
       'Food businesses sit under several regulators at once: FSSAI for food safety, local bodies for trade and health licences, fire departments, excise for liquor, and labour departments for staff.',
-      'These guides cover choosing and renewing an FSSAI licence, labelling, hygiene ratings, inspections, delivery-platform documents and the labour side of running a kitchen.',
+      'These guides cover choosing and keeping an FSSAI licence, labelling, hygiene ratings, inspections, delivery-platform documents and the labour side of running a kitchen.',
     ],
     assessment: ASSESSMENT_TYPES.FOOD_BUSINESS,
     calculators: ['penalty'],
