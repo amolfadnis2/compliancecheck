@@ -2,7 +2,7 @@
  * Penalties and scope changed by the Jan Vishwas Act 2026, GST Notification
  * 04/2026, the EPF Scheme 2026 and the ESI (General) Regulations 2026. Guards against the superseded wording coming back.
  */
-import { readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import { describe, it, expect } from 'vitest'
 import { APPLICABILITY_QUESTIONS } from '@/lib/assessments/auto-dealer/applicability-questions'
 import { PHASE2_STATUTORY_QUESTIONS } from '@/lib/assessments/auto-dealer/phase-2-statutory'
@@ -212,5 +212,28 @@ describe('factory size, safety, accidents, boilers and pollution consent (OSH Co
     for (const slug of ['factory-licence-under-the-osh-code-thresholds-and-process', 'the-osh-code-what-changed-for-factories-and-sites', 'reporting-a-workplace-accident-forms-deadlines-compensation']) {
       expect(blog(slug)).not.toMatch(/expected around|still in progress through 2026/)
     }
+  })
+})
+
+describe('final Central rules under the four Labour Codes (G.S.R. 342(E)-345(E), 8 May 2026)', () => {
+  const posts = readdirSync('content/blog')
+    .filter((f) => f.endsWith('.mdx'))
+    .map((f) => ({ f, text: readFileSync(`content/blog/${f}`, 'utf8') }))
+
+  it('no post says the final Central rules are still awaited', () => {
+    const stale =
+      /final [Cc]entral (and state )?rules[^.|\n]{0,60}expected|final rules (were )?expected|(Central|central) rules (that are )?still being finali[sz]ed|Central rules pending|Expected around April 2026/
+    expect(posts.filter((p) => stale.test(p.text)).map((p) => p.f)).toEqual([])
+  })
+
+  it('the Central rules post lists all four sets', () => {
+    const post = posts.find((p) => p.f.startsWith('final-central-rules-vs'))!.text
+    for (const no of [342, 343, 344, 345]) expect(post).toContain(`G.S.R. ${no}(E)`)
+  })
+
+  it('gives aggregators the contribution range that is in the Code', () => {
+    const post = posts.find((p) => p.f.startsWith('gig-and-platform-workers'))!.text
+    expect(post).toMatch(/1% to 2% of (its |their )?annual turnover/)
+    expect(post).not.toMatch(/not fixed in the Code itself|still being finalised/)
   })
 })
