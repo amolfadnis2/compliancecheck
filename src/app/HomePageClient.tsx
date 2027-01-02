@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { Footer } from '@/components/site/footer';
+import { NewsletterSignup } from '@/components/newsletter/newsletter-signup';
 import { WhyChooseUs } from '@/components/site/WhyChooseUs';
 import { HOME_FAQS } from '@/lib/content/home-faq';
 import { lowestReportPriceINR } from '@/lib/content/why-us';
@@ -275,6 +276,9 @@ export default function LandingPage() {
 
         {/* FAQ Section */}
         <FAQSection />
+
+        {/* Weekly newsletter sign-up (double opt-in) */}
+        <NewsletterSignup />
       </main>
 
       {/* Footer */}

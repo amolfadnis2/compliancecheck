@@ -10,6 +10,7 @@ import { analytics } from '@/lib/analytics'
 import { watchContactStepExit } from '@/lib/analytics/contact-step-exit'
 import type { AssessmentType } from '@/lib/constants/assessment-types'
 import type { ConsentPayload } from '@/lib/consent/assessment-consent'
+import { requestNewsletterSignup } from '@/lib/newsletter/client'
 import {
   contactLabels,
   contactStepPromise,
@@ -95,7 +96,10 @@ export function ContactDetailsStep({
     if (!payload) return
     exitRef.current?.submitted()
     analytics.contactStepSubmitted(propsRef.current)
-    onSubmit(normalizeContact(contact), payload)
+    const normalized = normalizeContact(contact)
+    // The marketing box is the newsletter opt-in (double opt-in by email).
+    if (consent.marketing) void requestNewsletterSignup(normalized.email, 'contact_step')
+    onSubmit(normalized, payload)
   }
 
   return (
