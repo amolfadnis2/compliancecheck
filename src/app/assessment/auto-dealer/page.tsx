@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Building2, Car, AlertCircle, Loader2, ArrowRight, Info, ToggleLeft, ToggleRight } from 'lucide-react'
+import { ArrowLeft, Building2, Car, AlertCircle, Loader2, ArrowRight, Info } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,7 +17,7 @@ import { ASSESSMENT_TYPES } from '@/lib/constants/assessment-types'
 import { PreparedForClientSection } from '@/components/assessment/prepared-for-client-section'
 import { validatePartnerFirm } from '@/lib/partner/partner-store'
 
-import type { Responses, LabourRegime } from '@/types/auto-dealer'
+import type { Responses } from '@/types/auto-dealer'
 import { getAcquisition } from '@/lib/analytics/entry-source'
 
 // --------------------------------------------------------------------------
@@ -39,7 +39,6 @@ export default function AutoDealerLandingPage() {
   const [assessmentId, setAssessmentId] = useState<string | null>(null)
   const [responses, setResponses] = useState<Responses>({})
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [labourRegime, setLabourRegime] = useState<LabourRegime>('new')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -122,7 +121,7 @@ export default function AutoDealerLandingPage() {
   }, [currentIndex, visibleQuestions.length, assessmentId, router])
 
   const handleApplicabilityAnswer = useCallback((questionId: string, value: string | string[]) => {
-    const newResponses: Responses = { ...responses, [questionId]: value, AD_APP_labour_regime: labourRegime }
+    const newResponses: Responses = { ...responses, [questionId]: value }
     setResponses(newResponses)
     analytics.trackEvent('question_answered', { assessment_type: ASSESSMENT_TYPES.AUTO_DEALER, question_id: questionId, phase: 1 })
 
@@ -131,13 +130,12 @@ export default function AutoDealerLandingPage() {
     if (currentQuestion?.type === 'multi_choice') return
 
     setTimeout(() => { void advanceApplicability(newResponses) }, 600)
-  }, [responses, currentIndex, visibleQuestions, labourRegime, advanceApplicability])
+  }, [responses, currentIndex, visibleQuestions, advanceApplicability])
 
   const handleApplicabilityContinue = useCallback(() => {
     // Called by the Continue button on multi_choice questions
-    const newResponses: Responses = { ...responses, AD_APP_labour_regime: labourRegime }
-    void advanceApplicability(newResponses)
-  }, [responses, labourRegime, advanceApplicability])
+    void advanceApplicability(responses)
+  }, [responses, advanceApplicability])
 
   const handleApplicabilityBack = useCallback(() => {
     if (currentIndex > 0) {
@@ -235,34 +233,6 @@ export default function AutoDealerLandingPage() {
                     This assessment covers Labour Codes, CMVR Trade Certificate, SPCB / Hazardous Waste,
                     IRDAI MISP (EoM Regulations 2024), ELV Rules 2025, GST 2.0, and DPDP Act 2023.
                   </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Labour regime toggle */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Labour Law Regime</CardTitle>
-                <CardDescription>
-                  New Labour Codes (eff. 21 Nov 2025) are the default. Toggle to Legacy if your state has not yet gazetted state rules.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-4">
-                  <button
-                    onClick={() => setLabourRegime(r => r === 'new' ? 'legacy' : 'new')}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    aria-pressed={labourRegime === 'new'}
-                    aria-label="Toggle Labour Codes regime"
-                  >
-                    {labourRegime === 'new'
-                      ? <ToggleRight className="h-6 w-6 text-green-600" aria-hidden="true" />
-                      : <ToggleLeft className="h-6 w-6 text-gray-400" aria-hidden="true" />
-                    }
-                    <span className="text-sm font-medium">
-                      {labourRegime === 'new' ? 'New Labour Codes (default)' : 'Legacy Acts'}
-                    </span>
-                  </button>
                 </div>
               </CardContent>
             </Card>

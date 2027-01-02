@@ -2,8 +2,6 @@
 // Phase 2 — Generic Statutory Compliance (~30 questions)
 // Source: Research §4.2 Labour Codes/EPF/ESI/S&E, §4.5 POSH,
 //         §4.8 GST/TCS (partial), §4.13 Companies Act (partial)
-// Defaults to new Labour Codes regime; legacy-specific questions
-// are gated by p.labourRegime === 'legacy'.
 // ============================================================================
 
 import type { AutoDealerQuestion, ApplicabilityProfile } from '@/types/auto-dealer'
@@ -66,7 +64,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       penaltyExposure: `PF paid short: ${PF_LATE_PENALTY}`,
     },
     compliantAnswers: ['yes'],
-    appliesWhen: (p: ApplicabilityProfile) => p.labourRegime === 'new' && employeeGte(p, 1),
+    appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 1),
   },
   {
     id: 'AD_P2_004',
@@ -366,7 +364,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
     id: 'AD_P2_017',
     phase: 2,
     text: 'Are annual health check-ups provided to all workers aged 40 years or above?',
-    helpText: 'Under OSH Code 2020, employers must provide annual health check-ups to workers >=40 years. This is a new requirement (New Labour Code regime) that most SME dealerships miss.',
+    helpText: 'Under OSH Code 2020, employers must provide annual health check-ups to workers >=40 years. This is a new requirement that most SME dealerships miss.',
     type: 'yes_no',
     weight: 5,
     complianceArea: 'wages',
@@ -378,7 +376,7 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       penaltyExposure: 'Rs.2 lakh fine under OSH Code for each default in health/safety obligation',
     },
     compliantAnswers: ['yes'],
-    appliesWhen: (p: ApplicabilityProfile) => p.labourRegime === 'new' && employeeGte(p, 10),
+    appliesWhen: (p: ApplicabilityProfile) => employeeGte(p, 10),
   },
 
   // --------------------------------------------------------------------------
@@ -596,28 +594,6 @@ export const PHASE2_STATUTORY_QUESTIONS: AutoDealerQuestion[] = [
       p.womenEmployeeCount === '30_49' || p.womenEmployeeCount === 'gte_50' || employeeGte(p, 50),
   },
 
-  // --------------------------------------------------------------------------
-  // Legacy Labour Acts toggle questions
-  // --------------------------------------------------------------------------
-  {
-    id: 'AD_P2_028',
-    phase: 2,
-    text: 'Under the legacy regime (Factories Act 1948 Form IV Annual Registration) — is your factory licence Form 4 current and displayed at the factory entrance?',
-    helpText: 'If operating under the legacy Factories Act (state-specific transition to OSH Code still pending), Form 4 factory licence must be renewed annually or as per state rules, displayed at main entrance.',
-    type: 'yes_no',
-    weight: 8,
-    complianceArea: 'factories_osh',
-    source: 'OSH Code 2020, Section 79',
-    gapTemplate: {
-      finding: 'Factory licence (Form 4) not confirmed as current under legacy regime.',
-      recommendation: 'Renew Form 4 through state Factory Inspector portal. Display at factory entrance. Ensure licence covers current worker count and power load.',
-      timeline: '30_days',
-      penaltyExposure: 'Up to Rs.5 lakh + imprisonment up to 2 yrs for unlicensed factory operation',
-    },
-    compliantAnswers: ['yes'],
-    appliesWhen: (p: ApplicabilityProfile) =>
-      p.labourRegime === 'legacy' && p.hasWorkshop && employeeGte(p, 10),
-  },
   {
     id: 'AD_P2_029',
     phase: 2,

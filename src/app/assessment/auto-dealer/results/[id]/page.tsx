@@ -265,7 +265,6 @@ interface ResultsData {
   phone?: string | null
   companyName: string | null
   fullName: string | null
-  labourRegime: string
   responses: Responses
   phaseScores: PhaseScore[]
   overallScore: OverallScore
@@ -343,7 +342,7 @@ export default function ResultsPage() {
       if (res.ok) {
         const json = await res.json() as {
           email: string; phone?: string | null; companyName: string | null; fullName: string | null;
-          labourRegime: string; responses: Responses; phaseScores: PhaseScore[];
+          responses: Responses; phaseScores: PhaseScore[];
           overallScore: OverallScore; gapAnalysis: GapItem[];
           applicabilityChecks: ApplicabilityCheckResult[];
           profile: ApplicabilityProfile; ptStates: PTReference[];
@@ -403,7 +402,6 @@ export default function ResultsPage() {
         email: details?.email ?? '',
         companyName: details?.companyName ?? null,
         fullName: details?.fullName ?? null,
-        labourRegime: String(responses.AD_APP_labour_regime ?? 'new'),
         responses,
         phaseScores,
         overallScore,
@@ -713,7 +711,7 @@ export default function ResultsPage() {
                   <h2 className="text-xl font-bold text-gray-900">{data.companyName ?? 'Your Dealership'}</h2>
                   <p className="text-sm text-gray-500">{data.fullName} · {data.email}</p>
                   <p className="text-xs text-gray-400 mt-1">
-                    Labour regime: {data.labourRegime === 'new' ? 'New Labour Codes (eff. 21 Nov 2025)' : 'Legacy Acts'} ·{' '}
+                    Labour law: Labour Codes (in force since 21 Nov 2025) ·{' '}
                     Assessment ID: {assessmentId.slice(0, 8)}
                   </p>
                 </div>

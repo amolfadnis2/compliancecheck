@@ -50,7 +50,6 @@ export type WorkshopService =
   | 'glass'
   | 'electricals'
 
-export type LabourRegime = 'new' | 'legacy'
 
 // States that levy Professional Tax
 export type PTState =
@@ -100,9 +99,6 @@ export interface ApplicabilityProfile {
   misp: boolean                        // operates as MISP under one insurer/intermediary
   facilitatesVehicleFinance: boolean   // as DSA
   processesPersonalData: boolean       // always true for any dealership
-
-  // Regime toggle
-  labourRegime: LabourRegime
 }
 
 // ----------------------------------------------------------------------------
@@ -290,7 +286,6 @@ export interface AutoDealerAssessment {
   razorpayPaymentId: string | null
   priceTier: 'basic' | 'standard' | 'premium' | null
   pdfGeneratedAt: string | null
-  labourRegime: LabourRegime
   createdAt: string
   updatedAt: string
 }

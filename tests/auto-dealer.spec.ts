@@ -56,13 +56,10 @@ test.describe('Persona 1: Solo 2-Wheeler dealer', () => {
     await expect(page.locator('input[id="companyName"]')).toHaveCount(0)
   })
 
-  test('labour regime toggle switches between New and Legacy', async ({ page }) => {
+  test('has no switch to the repealed labour Acts', async ({ page }) => {
     await page.goto(ASSESSMENT_URL)
-    await expect(page.getByText('New Labour Codes (default)')).toBeVisible()
-    await page.locator('button[aria-label="Toggle Labour Codes regime"]').click()
-    await expect(page.getByText('Legacy Acts')).toBeVisible()
-    await page.locator('button[aria-label="Toggle Labour Codes regime"]').click()
-    await expect(page.getByText('New Labour Codes (default)')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Start Applicability Check/ })).toBeVisible()
+    await expect(page.getByText('Legacy')).toHaveCount(0)
   })
 
   test('starting shows the applicability phase', async ({ page }) => {
@@ -147,7 +144,6 @@ test.describe('Phase player pages', () => {
         AD_APP_003: '20_49',
         AD_APP_008: '4w_only',
         AD_APP_011: 'yes',
-        AD_APP_labour_regime: 'new',
       }))
     }, fakeId)
     await page.goto(`${BASE_URL}/assessment/auto-dealer/phase/2?id=${fakeId}`)
@@ -175,7 +171,6 @@ test.describe('Results page', () => {
         AD_APP_003: '20_49',
         AD_APP_008: '4w_only',
         AD_APP_011: 'yes',
-        AD_APP_labour_regime: 'new',
       }))
       localStorage.setItem('auto_dealer_details', JSON.stringify({
         email: 'test@example.com',
@@ -198,7 +193,6 @@ test.describe('Results page', () => {
         AD_APP_003: '20_49',
         AD_APP_008: '4w_only',
         AD_APP_011: 'yes',
-        AD_APP_labour_regime: 'new',
       }))
     }, id)
 

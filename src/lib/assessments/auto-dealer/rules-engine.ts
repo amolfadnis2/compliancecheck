@@ -518,9 +518,9 @@ export function generateComplianceCalendar(
     },
     {
       id: 'cal_cto_renewal',
-      title: 'SPCB CTO Renewal',
-      description: 'Renew Consent to Operate (Air + Water Acts) before expiry',
-      dueDate: '>=60 days before expiry',
+      title: 'SPCB Consent to Operate: fee period',
+      description: 'Extend the Consent to Operate fee (Air + Water Acts) before the paid period, or any date printed on the CTO, ends',
+      dueDate: 'Before the paid period ends',
       recurring: 'on_renewal',
       complianceArea: 'spcb',
       phase: 3,
@@ -661,6 +661,5 @@ export function buildApplicabilityProfileFromResponses(
     misp: r('AD_APP_023') === 'yes_misp',
     facilitatesVehicleFinance: b('AD_APP_024'),
     processesPersonalData: true,  // always true for any dealership
-    labourRegime: (r('AD_APP_labour_regime') as 'new' | 'legacy') || 'new',
   }
 }

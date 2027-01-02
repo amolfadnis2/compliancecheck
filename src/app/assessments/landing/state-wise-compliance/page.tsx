@@ -147,7 +147,7 @@ export default function StateWiseCompliancePage() {
                   { name: 'Professional Tax', status: 'required', note: '₹2,500/year max' },
                   { name: 'Labour Welfare Fund', status: 'required', note: '₹12/employee/half-year' },
                   { name: 'Shops & Establishments', status: 'required', note: 'Registration mandatory' },
-                  { name: 'Factory Act', status: 'conditional', note: 'If 10+ workers with power' },
+                  { name: 'Factory Act', status: 'conditional', note: 'If 20+ workers with power' },
                   { name: 'Contract Labour', status: 'conditional', note: 'If 20+ contract workers' },
                   { name: 'Building Workers Cess', status: 'exempt', note: 'Not applicable' }
                 ].map((item, i) => (

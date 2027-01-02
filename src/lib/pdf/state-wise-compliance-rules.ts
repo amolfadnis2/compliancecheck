@@ -875,15 +875,15 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     governmentRef: 'OSH Code 2020 - Section 79 (factory licence) and Section 2(1)(zs) (occupier)',
     officialLink: 'https://shramsuvidha.gov.in',
     deadline: 'Before commencing manufacturing operations',
-    penalty: 'Up to Rs.2 Lakh fine + imprisonment up to 2 years; closure order',
+    penalty: 'Rs.2 lakh to Rs.3 lakh, plus up to Rs.2,000 a day if it continues after conviction (OSH Code s.94)',
     actionIfNonCompliant: [
-      'Factory defined as: 10+ workers with power OR 20+ workers without power',
+      'Check whether you are a factory: 20+ workers with power or 40+ without (OSH Code s.2(1)(w)). If your state law set its own number before 21 Nov 2025, that number applies until the state changes it',
       'Obtain factory plan approval from Chief Inspector of Factories',
       'Apply for factory license on state portal/Shram Suvidha',
       'Appoint Occupier (owner/lessee responsible for factory)',
       'Appoint Factory Manager (qualified person for compliance)',
       'Submit Form 2 for Manager appointment',
-      'Renew license annually before December 31',
+      'Renew before the date printed on the licence (the term is set by your state). A licence issued under the old law stays valid until it expires (s.119(5))',
     ],
     actionIfCompliant: 'Factory license valid. Track renewal. Update when Occupier/Manager changes.',
   },
@@ -918,8 +918,8 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
     requirement: 'Consent to Operate (CTO) from State Pollution Control Board',
     governmentRef: 'Water (Prevention & Control of Pollution) Act 1974 | Air Act 1981 | Environment Protection Act 1986',
     officialLink: 'https://parivesh.nic.in',
-    deadline: 'Before commencing operations; renewal annually/5-yearly based on category',
-    penalty: 'Up to Rs.1 Lakh/day for operation without consent; closure order',
+    deadline: 'Before commencing operations. Since 23 Jan 2026 a CTO stays valid until cancelled (G.S.R. 63(E)); pay the fee again when the period you paid for (5 to 25 years) ends. Your State Board may still be moving to this',
+    penalty: 'Operating without Air Act consent: 18 months to 6 years imprisonment and a fine (s.39D). The Water Act penalty depends on your state. The Board can also order closure',
     actionIfNonCompliant: [
       'Identify pollution category based on activity:',
       'White: IT/Software - No CTO needed, only self-declaration',
@@ -930,7 +930,7 @@ export const STATE_WISE_COMPLIANCE_RULES: Record<string, StateWiseComplianceRule
       'Submit effluent/emission data and control measures',
       'Install required pollution control equipment',
     ],
-    actionIfCompliant: 'CTO valid. Track renewal date. Submit annual environmental statement.',
+    actionIfCompliant: 'CTO valid. Note the date your fee period ends and any date printed on the CTO. Submit annual environmental statement.',
   },
 
   PCB_02: {

@@ -299,7 +299,7 @@ export const PHASE1_QUESTIONS: Question[] = [
     category: 'Operations',
     required: true,
     phase: 1,
-    helpText: 'Factory Act applies to units with 10+ workers (with power) or 20+ (without power).',
+    helpText: 'Under the OSH Code a unit is a factory at 20+ workers with power or 40+ without, unless your state law set its own number.',
   },
   {
     id: 'APP_18',
@@ -911,7 +911,7 @@ export const PHASE2_QUESTIONS: Question[] = [
     complianceAnswer: 'yes',
     phase: 2,
     applicabilityCodes: ['FACTORY_ACT'],
-    helpText: 'License required for 10+ workers (with power) or 20+ (without power).',
+    helpText: 'Licence required at 20+ workers with power or 40+ without, unless your state law set its own number.',
   },
   {
     id: 'FACTORY_02',
@@ -937,7 +937,7 @@ export const PHASE2_QUESTIONS: Question[] = [
     applicabilityCodes: ['POLLUTION_CONTROL'],
     options: [
       { value: 'yes', label: 'Yes, valid CTO' },
-      { value: 'expired', label: 'CTO expired/renewal pending' },
+      { value: 'expired', label: 'CTO held, but its validity or fee period has ended' },
       { value: 'no', label: 'No CTO obtained' },
       { value: 'na', label: 'N/A - White category (IT/Services)' },
     ],
@@ -1303,13 +1303,13 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
   // Factory Act
   results.push({
     code: 'FACTORY_ACT',
-    name: 'Factories Act',
+    name: 'Factory Licence (OSH Code)',
     category: 'industry_specific',
     applies: hasFactory,
     reason: hasFactory ? 'Applicable - You have a manufacturing facility' : 'Not applicable - No factory',
-    threshold: '10 workers (with power) or 20 (without)',
+    threshold: '20 workers (with power) or 40 (without), unless your state law set its own number',
     keyRequirements: ['Factory registration', 'Occupier/Manager appointment', 'Working hours compliance'],
-    penaltyRange: 'Up to Rs.10 lakh + 7 years imprisonment',
+    penaltyRange: 'Rs.2 lakh to Rs.3 lakh, plus up to Rs.2,000 a day if it continues after conviction (OSH Code s.94)',
     priority: hasFactory ? 'critical' : 'low',
   });
 
@@ -1322,8 +1322,8 @@ export function determineApplicability(responses: ApplicabilityResponses): Appli
     applies: needsPCB,
     reason: needsPCB ? `Applicable - ${pollutionCategory} pollution category` : 'Not applicable - IT/Services (White category)',
     threshold: 'Industrial activity above White category',
-    keyRequirements: ['CTE before starting', 'CTO before production', 'Annual renewal'],
-    penaltyRange: 'Closure order + Rs.1 lakh/day fine',
+    keyRequirements: ['CTE before starting', 'CTO before production', 'CTO fee period kept paid'],
+    penaltyRange: 'Closure order; 18 months to 6 years imprisonment and a fine for operating without consent (Air Act s.39D)',
     priority: needsPCB ? 'high' : 'low',
   });
 
