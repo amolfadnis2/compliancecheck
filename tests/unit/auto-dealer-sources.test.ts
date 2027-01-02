@@ -18,8 +18,8 @@ describe('cleanSource', () => {
 })
 
 describe('Auto Dealer sources', () => {
-  it('covers all 101 questions', () => {
-    expect(questions).toHaveLength(101)
+  it('covers all 100 questions', () => {
+    expect(questions).toHaveLength(100)
   })
 
   it('none carries an internal research note', () => {
@@ -47,7 +47,6 @@ describe('gaps saved before the clean-up', () => {
       email: 'a@b.c',
       fullName: null,
       companyName: 'Demo Motors',
-      labourRegime: 'new',
       gapAnalysis: r.gapAnalysis.map((g) => ({ ...g, source: `Research §4.2, ${g.source}` })),
       generatedAt: '27 December 2026',
     })

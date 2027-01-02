@@ -178,7 +178,7 @@ describe('factory size, safety, accidents, boilers and pollution consent (OSH Co
   })
 
   it('unlicensed operation quotes the penalties in force', () => {
-    for (const p of [STATE_WISE_COMPLIANCE_RULES.FACTORY_01.penalty, workshop('AD_P3_001').gapTemplate.penaltyExposure, q('AD_APP_011').gapTemplate.penaltyExposure, q('AD_P2_028').gapTemplate.penaltyExposure]) {
+    for (const p of [STATE_WISE_COMPLIANCE_RULES.FACTORY_01.penalty, workshop('AD_P3_001').gapTemplate.penaltyExposure, q('AD_APP_011').gapTemplate.penaltyExposure]) {
       expect(p).toMatch(/Rs\.2 lakh to Rs\.3 lakh.*s\.94/)
     }
     for (const p of [STATE_WISE_COMPLIANCE_RULES.PCB_01.penalty, workshop('AD_P3_012').gapTemplate.penaltyExposure]) {

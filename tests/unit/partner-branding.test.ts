@@ -106,7 +106,6 @@ describe('partner branding — auto dealer report', () => {
     phone: '9876543210',
     responses: {},
     price_tier: null,
-    labour_regime: 'new',
     payment_status: 'paid',
   }
 

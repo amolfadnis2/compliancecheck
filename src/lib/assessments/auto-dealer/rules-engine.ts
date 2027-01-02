@@ -661,6 +661,5 @@ export function buildApplicabilityProfileFromResponses(
     misp: r('AD_APP_023') === 'yes_misp',
     facilitatesVehicleFinance: b('AD_APP_024'),
     processesPersonalData: true,  // always true for any dealership
-    labourRegime: (r('AD_APP_labour_regime') as 'new' | 'legacy') || 'new',
   }
 }

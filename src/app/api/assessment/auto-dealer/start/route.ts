@@ -47,7 +47,6 @@ export async function POST(request: NextRequest) {
         company_name: null,
         responses: {},
         payment_status: 'pending',
-        labour_regime: 'new',
       })
 
     if (insertError) {

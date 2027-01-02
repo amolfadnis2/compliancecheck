@@ -84,7 +84,6 @@ export async function POST(request: NextRequest) {
       overall_score: overallScore.score,
       compliance_status: overallScore.status,
       price_tier: tier,
-      labour_regime: profile.labourRegime,
     }
 
     const { error: updateError } = await supabase

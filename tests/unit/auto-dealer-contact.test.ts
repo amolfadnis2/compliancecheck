@@ -112,7 +112,6 @@ function baseRow(overrides: Record<string, unknown> = {}) {
     responses: { AD_APP_001: 'pvt_ltd', AD_APP_003: '20_49', AD_APP_008: '4w_only', AD_APP_011: 'yes' },
     gap_analysis: [],
     price_tier: null,
-    labour_regime: 'new',
     payment_status: 'pending',
     organization_id: null,
     question_set_version: '2026-11-30',

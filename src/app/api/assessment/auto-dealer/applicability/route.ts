@@ -70,7 +70,6 @@ export async function POST(request: NextRequest) {
         applicability_profile: profile,
         responses,
         price_tier: tier,
-        labour_regime: profile.labourRegime,
       })
       .eq('id', assessmentId)
 

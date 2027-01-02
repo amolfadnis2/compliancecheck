@@ -59,7 +59,6 @@ export interface AutoDealerRow {
   phone: string | null
   responses: Responses
   price_tier: string | null
-  labour_regime: string
   payment_status: string
   /** Partner-mode branding snapshot (absent before the partner-mode migration). */
   prepared_by?: unknown
@@ -97,7 +96,6 @@ export function generateAutoDealerPdfForRow(
     email: row.user_email ?? '',
     fullName: row.full_name,
     companyName: row.company_name,
-    labourRegime: row.labour_regime,
     profile: r.profile,
     phaseScores: r.phaseScores,
     peerAverages,
@@ -232,7 +230,6 @@ export interface AutoDealerReportData {
   email: string
   fullName: string | null
   companyName: string | null
-  labourRegime: string
   profile: ApplicabilityProfile
   phaseScores: PhaseScore[]
   /** Peer average score per phase (key: phase number), when enough peers exist. */
@@ -313,7 +310,7 @@ export function generateAutoDealerPdf(data: AutoDealerReportData): Uint8Array {
     doc.text(ascii(data.email), ML + 5, 150)
   }
   doc.text(
-    `Labour Regime: ${data.labourRegime === 'new' ? (preparer ? 'New Labour Codes' : 'New Labour Codes (eff. 21 Nov 2025)') : 'Legacy Acts'}`,
+    preparer ? 'Labour law: Labour Codes' : 'Labour law: Labour Codes (in force since 21 Nov 2025)',
     ML + 5, 157
   )
   doc.text(`Price Tier: ${ascii(PRICE_TIERS.find(t => t.id === data.priceTier)?.label ?? data.priceTier)}`, ML + 5, 164)

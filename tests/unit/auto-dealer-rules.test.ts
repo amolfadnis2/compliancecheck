@@ -90,7 +90,6 @@ const SOLO_2W: ApplicabilityProfile = {
   misp: false,
   facilitatesVehicleFinance: false,
   processesPersonalData: true,
-  labourRegime: 'new',
 }
 
 const MID_4W: ApplicabilityProfile = {
@@ -127,7 +126,6 @@ const MID_4W: ApplicabilityProfile = {
   misp: true,
   facilitatesVehicleFinance: true,
   processesPersonalData: true,
-  labourRegime: 'new',
 }
 
 const MULTI_STATE: ApplicabilityProfile = {
@@ -164,7 +162,6 @@ const MULTI_STATE: ApplicabilityProfile = {
   misp: true,
   facilitatesVehicleFinance: true,
   processesPersonalData: true,
-  labourRegime: 'new',
 }
 
 // ---------------------------------------------------------------------------
@@ -218,18 +215,20 @@ describe('buildApplicabilityProfileFromResponses', () => {
       AD_APP_008: '4w_only',
       AD_APP_011: 'yes',
       AD_APP_012: 'general_service,body_shop_paint',
-      AD_APP_labour_regime: 'new',
     }
     const profile = buildApplicabilityProfileFromResponses(responses)
     expect(profile.legalForm).toBe('pvt_ltd')
     expect(profile.employeeCount).toBe('20_49')
     expect(profile.hasWorkshop).toBe(true)
-    expect(profile.labourRegime).toBe('new')
   })
 
-  it('defaults labour regime to new when not specified', () => {
-    const profile = buildApplicabilityProfileFromResponses({})
-    expect(profile.labourRegime).toBe('new')
+  it('asks the Labour Codes questions even when an old draft says "legacy": the old Acts are repealed', () => {
+    const base: Responses = { AD_APP_001: 'pvt_ltd', AD_APP_003: '20_49', AD_APP_011: 'yes' }
+    const ids = (r: Responses) => getApplicableQuestions(buildApplicabilityProfileFromResponses(r), ALL_QUESTIONS).map(q => q.id)
+    const legacy = ids({ ...base, AD_APP_labour_regime: 'legacy' })
+    expect(legacy).toEqual(ids({ ...base, AD_APP_labour_regime: 'new' }))
+    expect(legacy).toEqual(expect.arrayContaining(['AD_P2_017', 'AD_P3_001'])) // health check-ups, factory licence
+    expect(legacy).not.toContain('AD_P2_028')
   })
 
   it('always sets processesPersonalData to true', () => {

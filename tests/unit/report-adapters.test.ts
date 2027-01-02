@@ -169,7 +169,7 @@ describe('auto-dealer report', () => {
     const row = {
       id: 'abcdef12-0000', user_email: 'a@b.c', email_verified: true, full_name: null,
       company_name: 'Demo Motors', phone: null, responses, price_tier: null,
-      labour_regime: 'new', payment_status: 'paid',
+      payment_status: 'paid',
     }
     expect(computeAutoDealerResults(row).gapAnalysis.length).toBeGreaterThan(0)
     const bytes = generateAutoDealerPdfForRow(row)
